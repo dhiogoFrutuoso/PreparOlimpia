@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
-import { isDatabaseConnected } from "../config/db.js";
+import { connectDatabase, isDatabaseConnected } from "../config/db.js";
 import { env } from "../config/env.js";
 
 export interface AuthPayload {
@@ -13,7 +13,15 @@ export interface AuthenticatedRequest extends Request {
   user?: AuthPayload;
 }
 
-export function requireDatabase(_req: Request, res: Response, next: NextFunction): void {
+export async function requireDatabase(
+  _req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  if (!isDatabaseConnected()) {
+    await connectDatabase();
+  }
+
   if (!isDatabaseConnected()) {
     res.status(503).json({
       error: "Banco de dados MongoDB não conectado. Configure MONGODB_URI no servidor.",

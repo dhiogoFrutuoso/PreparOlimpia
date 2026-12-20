@@ -39,6 +39,14 @@ Plataforma educacional gratuita para ajudar estudantes do Ensino Fundamental e M
    - Frontend: `http://localhost:5173`
    - API: `http://localhost:4000/api/health`
 
+## Deploy na Vercel (1 projeto único)
+
+O repositório está pronto para rodar frontend e backend juntos em um único projeto na Vercel usando [vercel.json](vercel.json) e o entrypoint serverless [api/index.js](api/index.js):
+
+- **Static output:** `client/dist`
+- **API Serverless:** `/api/*` → Express (`server/dist/app.js`) com cache de conexão Mongoose
+- **Variáveis de ambiente na Vercel:** `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN` (ex.: `7d`) e `CLIENT_ORIGIN` (opcional se mesmo domínio; use a URL final caso tenha domínio customizado)
+
 ## Direitos autorais e curadoria
 
 O projeto não hospeda PDFs de provas de terceiros — todos os botões redirecionam para os portais oficiais das instituições organizadoras (Mandacaru, Canguru de Matemática Brasil, OBMEP/IMPA e OBM). Questões cadastradas no MongoDB devem ser autorais da equipe.

@@ -2,6 +2,7 @@
   "name": "preparolimpia",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "Plataforma educacional PreparOlímpia em TypeScript, React, Express e MongoDB",
   "scripts": {
     "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
