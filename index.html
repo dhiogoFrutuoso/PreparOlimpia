@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PreparOlímpia — Prepare-se para as Olimpíadas de Matemática</title>
+  <meta
+    name="description"
+    content="Plataforma educacional gratuita de curadoria para estudantes do Ensino Fundamental e Médio se prepararem para Mandacaru, Canguru, OBMEP e OBM com links oficiais."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Decorative mathematical background layer -->
+  <div class="bg-decor" aria-hidden="true">
+    <div class="bg-wave bg-wave-top"></div>
+    <div class="bg-wave bg-wave-bottom"></div>
+    <span class="math-glyph g1">π</span>
+    <span class="math-glyph g2">Σ</span>
+    <span class="math-glyph g3">△</span>
+    <span class="math-glyph g4">+</span>
+    <span class="math-glyph g5">√x</span>
+    <span class="math-glyph g6">∑</span>
+    <span class="math-glyph g7">π</span>
+    <span class="math-glyph g8">∫</span>
+    <span class="math-glyph g9">≠</span>
+    <span class="math-glyph g10">α</span>
+  </div>
+
+  <div class="page-shell">
+    <!-- HEADER -->
+    <header class="site-header">
+      <a href="#inicio" class="brand-logo" data-route="inicio" aria-label="PreparOlímpia — Página inicial">
+        <svg viewBox="0 0 360 92" class="logo-svg" role="img" aria-label="PreparOlímpia">
+          <!-- Top golden arc -->
+          <path d="M 88 22 Q 180 2 272 22" fill="none" stroke="#f7b718" stroke-width="4.5" stroke-linecap="round" />
+          <!-- Bottom golden arc -->
+          <path d="M 72 68 Q 180 94 288 68" fill="none" stroke="#f7b718" stroke-width="5" stroke-linecap="round" />
+          <!-- "P" -->
+          <text x="58" y="59" font-family="Georgia, serif" font-weight="900" font-size="42" fill="#102c6c">P</text>
+          <!-- Stylized yellow pi/r -->
+          <g transform="translate(86, 28)">
+            <path d="M 2 7 Q 16 1 32 4" fill="none" stroke="#f7b718" stroke-width="5.5" stroke-linecap="round" />
+            <path d="M 10 5 Q 8 20 5 30" fill="none" stroke="#f7b718" stroke-width="5.5" stroke-linecap="round" />
+            <path d="M 22 5 Q 20 19 23 28 Q 25 31 29 29" fill="none" stroke="#f7b718" stroke-width="5.5" stroke-linecap="round" />
+          </g>
+          <!-- "epar" -->
+          <text x="115" y="59" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="36" fill="#102c6c" letter-spacing="-1">epar</text>
+          <!-- Olympic-style rings forming "O" -->
+          <g transform="translate(194, 24)">
+            <circle cx="19" cy="19" r="17.5" fill="#ffffff" fill-opacity="0.92" stroke="#d5deed" stroke-width="1.5" />
+            <circle cx="13" cy="15" r="5.5" fill="none" stroke="#1d65c1" stroke-width="2.1" />
+            <circle cx="24" cy="15" r="5.5" fill="none" stroke="#e23b2f" stroke-width="2.1" />
+            <circle cx="18.5" cy="21" r="5.5" fill="none" stroke="#f4b400" stroke-width="2.1" />
+            <circle cx="11" cy="22" r="4.8" fill="none" stroke="#1f2937" stroke-width="1.9" />
+            <circle cx="26" cy="22" r="4.8" fill="none" stroke="#1a9c4a" stroke-width="1.9" />
+          </g>
+          <!-- "límpia" -->
+          <text x="234" y="59" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="36" fill="#102c6c" letter-spacing="-1">límpia</text>
+        </svg>
+      </a>
+
+      <!-- Floating glass pill navbar -->
+      <nav class="pill-nav" aria-label="Navegação principal">
+        <a href="#inicio" class="nav-link active" data-route="inicio">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 3.2 3 10.6v10.2h6.2v-6.2h5.6v6.2H21V10.6L12 3.2z" />
+          </svg>
+          <span>Início</span>
+        </a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <a href="#nivel-1" class="nav-link" data-route="nivel-1">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+            <path d="M4 22h16" />
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+          </svg>
+          <span>Nível 1</span>
+        </a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <a href="#nivel-2" class="nav-link" data-route="nivel-2">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M19.5 6.8c-.4-.3-1-.2-1.4-.1l-1.8-.9-.6-1.9c-.1-.4-.6-.5-.9-.2l-1.1 1.4-2.5 2.5c-.9.9-1.9 1.6-3.2 1.8l-3.9.6c-.9.1-1.6.9-1.6 1.8 0 .7.4 1.3 1 1.6l3.4 1.6-1.8 4.4c-.2.5.1 1 .6 1.1h2.9c.4 0 .7-.2.9-.5l1.6-3 2.5 1.1 1.7 3.8c.2.4.7.6 1.1.4.4-.2.6-.7.4-1.1l-1.5-4.3c.7-1.2 1.2-2.6 1.3-4.1.1-1.2.9-2.2 2-2.7l1-.4c.4-.2.6-.7.4-1.1-.1-.4-.3-.7-.5-.9Z" />
+          </svg>
+          <span>Nível 2</span>
+        </a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <a href="#nivel-3" class="nav-link" data-route="nivel-3" data-nav-group="nivel-3">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M7 3h10v2h3v2.5A4.5 4.5 0 0 1 15.8 12 5 5 0 0 1 13 14.6V18h3.5v2.5h-9V18H11v-3.4A5 5 0 0 1 8.2 12 4.5 4.5 0 0 1 4 7.5V5h3V3Zm-1 4v.5A2.5 2.5 0 0 0 7.4 9.7 7 7 0 0 1 7 7.5V7H6Zm12 0h-1v.5c0 .8-.1 1.5-.4 2.2A2.5 2.5 0 0 0 18 7.5V7Z" />
+          </svg>
+          <span>Nível 3</span>
+        </a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <a href="#sobre" class="nav-link" data-route="sobre">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm1 15h-2v-6h2Zm0-8h-2V7h2Z" />
+          </svg>
+          <span>Sobre</span>
+        </a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <a href="#contato" class="nav-link" data-route="contato">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm0 2v.4l8 5.2 8-5.2V7l-8 5-8-5Z" />
+          </svg>
+          <span>Contato</span>
+        </a>
+      </nav>
+    </header>
+
+    <main class="content-area">
+      <!-- ==================== INÍCIO ==================== -->
+      <section id="view-inicio" class="view active" data-view="inicio" aria-labelledby="hero-title">
+        <div class="hero-block">
+          <div class="hero-copy">
+            <div class="accent-bar" aria-hidden="true"></div>
+            <div>
+              <h1 id="hero-title">
+                Prepare-se para<br />
+                as <span class="text-gold">Olimpíadas!</span>
+              </h1>
+              <p class="hero-subtitle">
+                Estude, treine e desafie seus conhecimentos com a gente! Curadoria gratuita com acesso direto às provas e gabaritos oficiais.
+              </p>
+            </div>
+          </div>
+
+          <div class="hero-trophy" aria-hidden="true">
+            <svg viewBox="0 0 220 220" class="trophy-glow-svg">
+              <defs>
+                <linearGradient id="trophyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ffe47a" stop-opacity="0.88" />
+                  <stop offset="55%" stop-color="#f5b316" stop-opacity="0.58" />
+                  <stop offset="100%" stop-color="#c98000" stop-opacity="0.22" />
+                </linearGradient>
+                <radialGradient id="trophyAura" cx="50%" cy="45%" r="50%">
+                  <stop offset="0%" stop-color="#ffc83b" stop-opacity="0.45" />
+                  <stop offset="100%" stop-color="#ffc83b" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <circle cx="110" cy="100" r="88" fill="url(#trophyAura)" />
+              <path
+                d="M72 42h76v16h26v18c0 22-14 38-34 42-6 12-16 20-25 23v27h24c4 0 8 3 8 8v8H73v-8c0-5 4-8 8-8h24v-27c-9-3-19-11-25-23-20-4-34-20-34-42V58h26V42Zm-10 30v4c0 12 7 22 17 26-4-10-6-20-7-30H62Zm96 0h-10c-1 10-3 20-7 30 10-4 17-14 17-26v-4Z"
+                fill="url(#trophyGrad)"
+              />
+            </svg>
+          </div>
+        </div>
+
+        <!-- 3 Level Cards -->
+        <div class="level-cards-grid">
+          <article class="level-card">
+            <span class="level-pill">Nível 1</span>
+            <div class="level-emblem">
+              <svg viewBox="0 0 110 110" class="emblem-svg" role="img" aria-label="Cacto da Olimpíada Mandacaru">
+                <path d="M 65 18 A 39 39 0 0 1 78 88" fill="none" stroke="#f7b718" stroke-width="5.5" stroke-linecap="round" />
+                <path
+                  d="M52 24a8 8 0 0 0-8 8v30h-6V46a7 7 0 0 0-14 0v18c0 8 6.5 14 14.5 14H44v14h16V70h6.5C74.5 70 81 63.5 81 55.5V40a7 7 0 0 0-14 0v14h-7V32a8 8 0 0 0-8-8Z"
+                  fill="#1f8a4c"
+                />
+              </svg>
+            </div>
+            <h2>Olimpíada<br />Mandacaru</h2>
+            <p class="card-desc">Raciocínio lógico e cultura nordestina para Fundamental e Médio.</p>
+            <a href="#nivel-1" class="btn-gold" data-route="nivel-1">
+              <span>Acessar</span>
+              <span aria-hidden="true">›</span>
+            </a>
+          </article>
+
+          <article class="level-card">
+            <span class="level-pill">Nível 2</span>
+            <div class="level-emblem">
+              <svg viewBox="0 0 120 110" class="emblem-svg" role="img" aria-label="Canguru da Olimpíada Canguru">
+                <path
+                  d="M99 28c-3-3-7-2-10-1l-9-5-4-11c-.6-2-3-2.5-4.3-.8l-5.7 7.6-13 12c-5 4.6-10 7.6-16 8.5L18 42c-5.5.8-9.5 5.4-9.5 10.8 0 4.2 2.4 7.8 6 9.6l16 7.5-9.5 22c-1.2 2.8.8 6 3.8 6h14.5c2.2 0 4.2-1.2 5.2-3.2l8.5-15.8 12.8 5.6 9.2 19.6c1.2 2.4 4 3.4 6.4 2.2 2.4-1.2 3.3-4 2.2-6.4l-7.8-22c3.8-6.4 6.4-13.8 7-21.6.5-6.2 4.5-11.6 10.2-14l5-2.2c2.2-1 3.3-3.5 2.4-5.7-.6-1.5-1.5-2.6-2.5-3.6Z"
+                  fill="#eb7822"
+                />
+              </svg>
+            </div>
+            <h2>Olimpíada<br />Canguru</h2>
+            <p class="card-desc">Competição internacional com desafios criativos de múltipla escolha.</p>
+            <a href="#nivel-2" class="btn-gold" data-route="nivel-2">
+              <span>Acessar</span>
+              <span aria-hidden="true">›</span>
+            </a>
+          </article>
+
+          <article class="level-card">
+            <span class="level-pill">Nível 3</span>
+            <div class="level-emblem level-emblem-obmep-obm">
+              <svg viewBox="0 0 150 96" class="emblem-svg" role="img" aria-label="OBMEP e OBM">
+                <path d="M 108 18 Q 138 28 112 52" fill="none" stroke="#1670c7" stroke-width="3.2" stroke-linecap="round" />
+                <circle cx="122" cy="40" r="3.5" fill="#f7b718" />
+                <text x="72" y="38" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="900" font-size="27" fill="#0d2b6b">OBMEP</text>
+                <path d="M 42 54 Q 20 72 48 80 Q 68 85 95 79" fill="none" stroke="#1670c7" stroke-width="3" stroke-linecap="round" />
+                <text x="78" y="75" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="900" font-size="27" fill="#0d2b6b">OBM</text>
+              </svg>
+            </div>
+            <h2>OBMEP<br />&amp; OBM</h2>
+            <p class="card-desc">As maiores olimpíadas nacionais de matemática do Brasil.</p>
+            <a href="#nivel-3" class="btn-gold" data-route="nivel-3">
+              <span>Acessar</span>
+              <span aria-hidden="true">›</span>
+            </a>
+          </article>
+        </div>
+
+        <!-- Feature strip -->
+        <div class="features-bar" aria-label="Recursos de preparação">
+          <div class="feature-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-2Z" />
+              <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-2Z" />
+            </svg>
+            <span>Questões<br />Antigas</span>
+          </div>
+          <div class="feature-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="3" width="20" height="14" rx="2" />
+              <path d="M8 21h8M12 17v4" />
+              <path d="m10 8 5 2.5L10 13V8Z" />
+            </svg>
+            <span>Simulados<br />e Treinos</span>
+          </div>
+          <div class="feature-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 3v18h18" />
+              <path d="M7 16v-4M12 16V9M17 16v-7" />
+              <path d="m7 9 5-4 5 2" />
+            </svg>
+            <span>Dicas e<br />Estratégias</span>
+          </div>
+          <div class="feature-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+            <span>Desenvolva<br />seu Potencial</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== NÍVEL 1: MANDACARU ==================== -->
+      <section id="view-nivel-1" class="view" data-view="nivel-1" aria-labelledby="mandacaru-title">
+        <div class="olympiad-hero">
+          <div class="olympiad-badge-icon">
+            <svg viewBox="0 0 110 110" class="emblem-svg-lg" role="img" aria-label="Emblema Olimpíada Mandacaru">
+              <path d="M 65 16 A 40 40 0 0 1 78 90" fill="none" stroke="#f7b718" stroke-width="6" stroke-linecap="round" />
+              <path
+                d="M52 24a8 8 0 0 0-8 8v30h-6V46a7 7 0 0 0-14 0v18c0 8 6.5 14 14.5 14H44v14h16V70h6.5C74.5 70 81 63.5 81 55.5V40a7 7 0 0 0-14 0v14h-7V32a8 8 0 0 0-8-8Z"
+                fill="#1f8a4c"
+              />
+            </svg>
+          </div>
+          <div class="vertical-divider" aria-hidden="true"></div>
+          <div>
+            <span class="eyebrow">— Nível 1 —</span>
+            <h1 id="mandacaru-title">
+              Olimpíada<br />Mandacaru<br /><span class="text-gold">de Matemática</span>
+            </h1>
+          </div>
+        </div>
+
+        <div class="glass-panel">
+          <p class="panel-lead">
+            A <strong>Olimpíada Mandacaru de Matemática</strong> é uma competição que incentiva o aprendizado da matemática e valoriza a cultura nordestina. Ela propõe desafios para estudantes do Ensino Fundamental e do Ensino Médio, estimulando o raciocínio lógico, a criatividade e a resolução de problemas.
+          </p>
+        </div>
+
+        <div class="glass-panel">
+          <h2 class="section-heading">Conheça os níveis oficiais</h2>
+          <div class="sublevel-grid cols-4">
+            <div class="sublevel-card">
+              <strong>Cajuína</strong>
+              <span>4º e 5º anos</span>
+            </div>
+            <div class="sublevel-card">
+              <strong>Luiz Gonzaga</strong>
+              <span>6º e 7º anos</span>
+            </div>
+            <div class="sublevel-card">
+              <strong>Zumbi dos Palmares</strong>
+              <span>8º e 9º anos</span>
+            </div>
+            <div class="sublevel-card">
+              <strong>Lampião</strong>
+              <span>Ensino Médio</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-panel">
+          <h2 class="section-heading">Prepare-se para a prova</h2>
+          <div class="prep-grid">
+            <div class="prep-step">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                <path d="M14 2v6h6M8 13h8M8 17h5" />
+              </svg>
+              <span>Resolva provas<br />anteriores</span>
+            </div>
+            <div class="prep-step">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="m8.5 12.5 2.5 2.5 4.5-5" />
+              </svg>
+              <span>Confira os<br />gabaritos</span>
+            </div>
+            <div class="prep-step">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-2Z" />
+                <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-2Z" />
+              </svg>
+              <span>Treine seu<br />raciocínio</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="cta-wrap">
+          <a
+            href="https://olimpiadamandacaru.com.br/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-cta-lg"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+              <polyline points="15 3 21 3 21 9" />
+              <line x1="10" y1="14" x2="21" y2="3" />
+            </svg>
+            <span>ACESSAR BANCO DE QUESTÕES</span>
+          </a>
+          <p class="cta-note">Abre o portal oficial da Olimpíada Mandacaru (Provas e gabaritos de edições anteriores).</p>
+        </div>
+
+        <div class="tagline-row">
+          <span class="tagline-line"></span>
+          <p>Estude, pratique e evolua!</p>
+          <span class="tagline-line"></span>
+        </div>
+      </section>
+
+      <!-- ==================== NÍVEL 2: CANGURU ==================== -->
+      <section id="view-nivel-2" class="view" data-view="nivel-2" aria-labelledby="canguru-title">
+        <div class="olympiad-hero">
+          <div class="olympiad-badge-icon">
+            <svg viewBox="0 0 120 110" class="emblem-svg-lg" role="img" aria-label="Emblema Olimpíada Canguru">
+              <path
+                d="M99 28c-3-3-7-2-10-1l-9-5-4-11c-.6-2-3-2.5-4.3-.8l-5.7 7.6-13 12c-5 4.6-10 7.6-16 8.5L18 42c-5.5.8-9.5 5.4-9.5 10.8 0 4.2 2.4 7.8 6 9.6l16 7.5-9.5 22c-1.2 2.8.8 6 3.8 6h14.5c2.2 0 4.2-1.2 5.2-3.2l8.5-15.8 12.8 5.6 9.2 19.6c1.2 2.4 4 3.4 6.4 2.2 2.4-1.2 3.3-4 2.2-6.4l-7.8-22c3.8-6.4 6.4-13.8 7-21.6.5-6.2 4.5-11.6 10.2-14l5-2.2c2.2-1 3.3-3.5 2.4-5.7-.6-1.5-1.5-2.6-2.5-3.6Z"
+                fill="#f7a018"
+              />
+            </svg>
+          </div>
+          <div class="vertical-divider" aria-hidden="true"></div>
+          <div>
+            <span class="eyebrow">— Nível 2 —</span>
+            <h1 id="canguru-title">
+              Olimpíada<br /><span class="text-gold">Canguru</span>
+            </h1>
+          </div>
+        </div>
+
+        <div class="glass-panel">
+          <p class="panel-lead">
+            A <strong>Olimpíada Canguru de Matemática</strong> é uma <span class="text-gold">competição internacional</span> que desafia estudantes com questões criativas de raciocínio lógico em diferentes faixas etárias.
+          </p>
+        </div>
+
+        <div class="glass-panel">
+          <h2 class="section-heading">Conheça os 6 níveis oficiais (Brasil)</h2>
+          <div class="sublevel-grid cols-3">
+            <div class="sublevel-card">
+              <strong>Nível P (Pre-Ecolier)</strong>
+              <span>3º e 4º anos (EF)</span>
+            </div>
+            <div class="sublevel-card">
+              <strong>Nível E (Ecolier)</strong>
+              <span>5º e 6º anos (EF)</span>
+            </div>
+            <div class="sublevel-card">
+              <strong>Nível B (Benjamin)</strong>
+              <span>7º e 8º anos (EF)</span>
+            </div>
+            <div class="sublevel-card">
+              <strong>Nível C (Cadet)</strong>
+              <span>9º ano (EF)</span>
+            </div>
+            <div class="sublevel-card">
+              <strong>Nível J (Junior)</strong>
+              <span>1ª e 2ª séries (EM)</span>
+            </div>
+            <div class="sublevel-card">
+              <strong>Nível S (Student)</strong>
+              <span>3ª série (EM)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-panel">
+          <h2 class="section-heading">Prepare-se para a prova</h2>
+          <div class="prep-grid">
+            <div class="prep-step">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                <path d="M14 2v6h6M8 13h8M8 17h5" />
+              </svg>
+              <span>Resolva provas<br />anteriores</span>
+            </div>
+            <div class="prep-step">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="m8.5 12.5 2.5 2.5 4.5-5" />
+              </svg>
+              <span>Confira os<br />gabaritos</span>
+            </div>
+            <div class="prep-step">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-2Z" />
+                <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-2Z" />
+              </svg>
+              <span>Treine seu<br />raciocínio</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="cta-wrap">
+          <a
+            href="https://www.cangurudematematicabrasil.com.br/pt-br/o-concurso/provas-anteriores"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-cta-lg"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+              <polyline points="15 3 21 3 21 9" />
+              <line x1="10" y1="14" x2="21" y2="3" />
+            </svg>
+            <span>ACESSAR PROVAS ANTERIORES E GABARITOS</span>
+          </a>
+          <p class="cta-note">Direcionamento direto ao portal oficial Canguru de Matemática Brasil (respeitando direitos da Kangourou sans Frontières).</p>
+        </div>
+
+        <div class="tagline-row">
+          <span class="tagline-line"></span>
+          <p>Estude, pratique e evolua!</p>
+          <span class="tagline-line"></span>
+        </div>
+      </section>
+
+      <!-- ==================== NÍVEL 3: ESCOLHA ==================== -->
+      <section id="view-nivel-3" class="view" data-view="nivel-3" aria-labelledby="nivel3-title">
+        <div class="olympiad-hero centered-hero">
+          <div class="trophy-line-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+              <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+              <path d="M4 22h16" />
+              <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+              <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+              <circle cx="12" cy="8" r="2" fill="#f7b718" stroke="#f7b718" />
+            </svg>
+          </div>
+          <div>
+            <span class="eyebrow">— Nível 3 —</span>
+            <h1 id="nivel3-title">
+              Escolha sua<br /><span class="text-gold">Olimpíada</span>
+            </h1>
+          </div>
+        </div>
+
+        <div class="glass-panel narrow-panel text-center">
+          <p class="panel-lead">
+            No Nível 3, você pode se preparar para a <strong class="text-gold">OBMEP</strong> ou a <strong class="text-gold">OBM</strong>.<br />
+            Escolha a competição que deseja estudar:
+          </p>
+        </div>
+
+        <div class="choice-stack">
+          <article class="choice-card">
+            <div class="choice-logo obmep-sketch" aria-hidden="true">
+              <svg viewBox="0 0 120 110">
+                <text x="16" y="42" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="30" fill="#0e1e3f">U</text>
+                <text x="42" y="38" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="24" fill="#0e1e3f">N</text>
+                <text x="66" y="40" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="28" fill="#0e1e3f">T</text>
+                <text x="86" y="34" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="22" fill="#0e1e3f">7</text>
+                <text x="16" y="72" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="30" fill="#0e1e3f">2</text>
+                <text x="42" y="64" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="24" fill="#0e1e3f">÷</text>
+                <text x="56" y="74" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="28" fill="#0e1e3f">0</text>
+                <text x="80" y="72" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="30" fill="#0e1e3f">3</text>
+                <text x="28" y="98" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="26" fill="#0e1e3f">1</text>
+                <text x="52" y="96" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="22" fill="#0e1e3f">&gt;</text>
+                <text x="72" y="98" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="26" fill="#0e1e3f">1</text>
+              </svg>
+            </div>
+            <div class="choice-divider" aria-hidden="true"></div>
+            <div class="choice-body">
+              <h2>OBMEP</h2>
+              <p>Olimpíada Brasileira de Matemática das Escolas Públicas.</p>
+              <a href="#obmep" class="btn-gold wide" data-route="obmep">
+                <span>Selecionar OBMEP</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </article>
+
+          <article class="choice-card">
+            <div class="choice-logo obm-infinity" aria-hidden="true">
+              <svg viewBox="0 0 130 96">
+                <path
+                  d="M22 44 C22 22, 52 22, 65 44 C78 66, 108 66, 108 44 C108 22, 78 22, 65 44 C52 66, 22 66, 22 44 Z"
+                  fill="none"
+                  stroke="#0d2b6b"
+                  stroke-width="8"
+                  stroke-linecap="round"
+                />
+                <path d="M22 44 C22 28, 38 22, 52 31" fill="none" stroke="#f7b718" stroke-width="6.5" stroke-linecap="round" />
+                <text x="65" y="88" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="900" font-size="28" fill="#0d2b6b">OBM</text>
+              </svg>
+            </div>
+            <div class="choice-divider" aria-hidden="true"></div>
+            <div class="choice-body">
+              <h2>OBM</h2>
+              <p>Olimpíada Brasileira de Matemática.</p>
+              <a href="#obm" class="btn-gold wide" data-route="obm">
+                <span>Selecionar OBM</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </article>
+        </div>
+
+        <div class="tagline-row">
+          <span class="tagline-line"></span>
+          <p>Prepare-se, estude e evolua!</p>
+          <span class="tagline-line"></span>
+        </div>
+      </section>
+
+      <!-- ==================== NÍVEL 3: OBMEP ==================== -->
+      <section id="view-obmep" class="view" data-view="obmep" aria-labelledby="obmep-title">
+        <div class="olympiad-hero">
+          <div class="olympiad-badge-icon light-sketch" aria-hidden="true">
+            <svg viewBox="0 0 120 110">
+              <text x="14" y="42" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="29" fill="#ffffff">U</text>
+              <text x="40" y="38" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="24" fill="#ffffff">N</text>
+              <text x="64" y="40" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="28" fill="#ffffff">I</text>
+              <text x="82" y="34" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="23" fill="#ffffff">Z</text>
+              <text x="14" y="76" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="30" fill="#ffffff">2</text>
+              <text x="38" y="62" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="22" fill="#f7b718">+</text>
+              <text x="54" y="76" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="29" fill="#ffffff">1</text>
+              <text x="80" y="74" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="31" fill="#ffffff">3</text>
+            </svg>
+          </div>
+          <div class="vertical-divider" aria-hidden="true"></div>
+          <div>
+            <span class="eyebrow">— Nível 3 —</span>
+            <h1 id="obmep-title">OBMEP</h1>
+            <p class="hero-subline">
+              Olimpíada Brasileira de <span class="text-gold">Matemática</span> das Escolas Públicas
+            </p>
+          </div>
+        </div>
+
+        <div class="glass-panel">
+          <p class="panel-lead">
+            A OBMEP é a maior olimpíada de matemática do Brasil, organizada pelo <strong class="text-gold">IMPA</strong>, e tem como objetivo estimular o estudo da matemática e revelar talentos em todo o país.
+          </p>
+        </div>
+
+        <div class="glass-panel">
+          <h2 class="section-heading">Níveis da OBMEP</h2>
+          <p class="panel-caption">A competição é dividida em três níveis, de acordo com o ano escolar:</p>
+          <div class="sublevel-grid cols-3">
+            <div class="sublevel-card">
+              <span class="mini-pill">Nível 1</span>
+              <span>6º e 7º anos</span>
+            </div>
+            <div class="sublevel-card">
+              <span class="mini-pill">Nível 2</span>
+              <span>8º e 9º anos</span>
+            </div>
+            <div class="sublevel-card">
+              <span class="mini-pill">Nível 3</span>
+              <span>Ensino Médio</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="cta-stack">
+          <a
+            href="https://www.obmep.org.br/provas.htm"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-cta-lg"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+              <path d="M14 2v6h6M8 13h8M8 17h5" />
+            </svg>
+            <span>Acessar provas anteriores e gabaritos</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <div class="secondary-links">
+            <a href="https://www.obmep.org.br/banco.htm" target="_blank" rel="noopener noreferrer" class="btn-outline-light">
+              Banco de Questões (OBMEP) ↗
+            </a>
+            <a href="https://portaldaobmep.impa.br/" target="_blank" rel="noopener noreferrer" class="btn-outline-light">
+              Portal da OBMEP (IMPA) ↗
+            </a>
+          </div>
+        </div>
+
+        <div class="light-card tips-card">
+          <div class="tips-header">
+            <span class="bulb-icon" aria-hidden="true">💡</span>
+            <h2>Dicas de Preparação</h2>
+          </div>
+          <ul class="checklist" data-checklist="obmep">
+            <li><label><input type="checkbox" data-key="obmep-1" /> <span>Resolva questões de edições anteriores.</span></label></li>
+            <li><label><input type="checkbox" data-key="obmep-2" /> <span>Estude os conteúdos de matemática básica e avançada.</span></label></li>
+            <li><label><input type="checkbox" data-key="obmep-3" /> <span>Treine o raciocínio lógico e a resolução de problemas.</span></label></li>
+            <li><label><input type="checkbox" data-key="obmep-4" /> <span>Revise os principais tópicos antes da prova.</span></label></li>
+          </ul>
+          <p class="checklist-hint">Marque os itens concluídos — seu progresso fica salvo neste navegador.</p>
+        </div>
+
+        <div class="back-wrap">
+          <a href="#nivel-3" class="btn-back" data-route="nivel-3">← Voltar ao Nível 3</a>
+        </div>
+      </section>
+
+      <!-- ==================== NÍVEL 3: OBM ==================== -->
+      <section id="view-obm" class="view" data-view="obm" aria-labelledby="obm-title">
+        <div class="olympiad-hero reverse-mobile">
+          <div>
+            <span class="eyebrow">— Nível 3 —</span>
+            <h1 id="obm-title">OBM</h1>
+            <p class="hero-subline">Olimpíada Brasileira de Matemática</p>
+          </div>
+          <div class="vertical-divider" aria-hidden="true"></div>
+          <div class="obm-badge-card" aria-hidden="true">
+            <svg viewBox="0 0 110 100">
+              <polygon points="55,8 96,74 14,74" fill="none" stroke="#1670c7" stroke-width="6" stroke-linejoin="round" />
+              <polygon points="55,28 79,68 31,68" fill="#0d2b6b" fill-opacity="0.16" />
+              <path d="M55 8 L76 74 L55 58 Z" fill="#1b82d6" fill-opacity="0.85" />
+              <path d="M55 8 L34 74 L55 58 Z" fill="#0d3c7a" fill-opacity="0.92" />
+              <text x="55" y="92" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="900" font-size="22" fill="#0d2b6b">OBM</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="glass-panel">
+          <p class="panel-lead">
+            A OBM é uma competição nacional que busca desenvolver o <strong class="text-gold">raciocínio lógico</strong>, a criatividade e o domínio da <strong class="text-gold">matemática</strong> entre estudantes de todo o Brasil.
+          </p>
+        </div>
+
+        <div class="glass-panel">
+          <h2 class="section-heading">Conheça os níveis oficiais</h2>
+          <div class="sublevel-grid cols-3">
+            <div class="sublevel-card">
+              <strong>Nível 1</strong>
+              <span>6º e 7º anos</span>
+            </div>
+            <div class="sublevel-card">
+              <strong>Nível 2</strong>
+              <span>8º e 9º anos</span>
+            </div>
+            <div class="sublevel-card">
+              <strong>Nível 3</strong>
+              <span>Ensino Médio</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="cta-wrap">
+          <a
+            href="https://www.obm.org.br/provas-e-gabaritos/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-cta-lg"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+              <path d="M14 2v6h6M8 13h8M8 17h5" />
+            </svg>
+            <span>Acessar provas anteriores e gabaritos</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <p class="cta-note">Abre diretamente o acervo oficial de provas e gabaritos em obm.org.br.</p>
+        </div>
+
+        <div class="glass-panel tips-panel-dark">
+          <div class="tips-header">
+            <span class="bulb-icon" aria-hidden="true">💡</span>
+            <h2>Dicas de Preparação</h2>
+          </div>
+          <ul class="checklist" data-checklist="obm">
+            <li><label><input type="checkbox" data-key="obm-1" /> <span>Resolva questões de anos anteriores.</span></label></li>
+            <li><label><input type="checkbox" data-key="obm-2" /> <span>Desenvolva o raciocínio lógico.</span></label></li>
+            <li><label><input type="checkbox" data-key="obm-3" /> <span>Treine com simulados cronometrados.</span></label></li>
+          </ul>
+          <p class="checklist-hint">Marque os itens concluídos — seu progresso fica salvo neste navegador.</p>
+        </div>
+
+        <div class="back-wrap">
+          <a href="#nivel-3" class="btn-back" data-route="nivel-3">← Voltar ao Nível 3</a>
+        </div>
+      </section>
+
+      <!-- ==================== SOBRE ==================== -->
+      <section id="view-sobre" class="view" data-view="sobre" aria-labelledby="sobre-title">
+        <div class="olympiad-hero centered-hero">
+          <div>
+            <span class="eyebrow">— Projeto Educacional —</span>
+            <h1 id="sobre-title">Sobre o <span class="text-gold">PreparOlímpia</span></h1>
+          </div>
+        </div>
+
+        <div class="glass-panel">
+          <h2 class="section-heading">Nossa Missão</h2>
+          <p class="panel-lead">
+            O <strong>PreparOlímpia</strong> é uma iniciativa educacional gratuita e sem fins lucrativos criada para ajudar estudantes do Ensino Fundamental e Médio a se organizarem para olimpíadas de matemática e conhecimento.
+          </p>
+        </div>
+
+        <div class="glass-panel">
+          <h2 class="section-heading">Curadoria e Direitos Autorais</h2>
+          <p class="panel-caption">
+            Seguindo boas práticas da Lei de Direitos Autorais do Brasil (Lei nº 9.610/98):
+          </p>
+          <ul class="info-list">
+            <li><strong>Links oficiais diretos:</strong> não hospedamos PDFs de terceiros neste site; todos os botões apontam diretamente para os portais oficiais das instituições organizadoras.</li>
+            <li><strong>Créditos e fontes:</strong> cada olimpíada é devidamente identificada com nome, níveis e endereço oficial.</li>
+            <li><strong>100% gratuito:</strong> nenhum material de terceiros é colocado atrás de paywall ou comercializado.</li>
+            <li><strong>Conteúdo autoral futuro:</strong> eventuais dicas e resoluções comentadas adicionadas pela equipe serão sempre originais.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ==================== CONTATO ==================== -->
+      <section id="view-contato" class="view" data-view="contato" aria-labelledby="contato-title">
+        <div class="olympiad-hero centered-hero">
+          <div>
+            <span class="eyebrow">— Fale Conosco —</span>
+            <h1 id="contato-title"><span class="text-gold">Contato</span></h1>
+          </div>
+        </div>
+
+        <div class="glass-panel narrow-panel">
+          <p class="panel-lead">
+            Tem sugestões de novas olimpíadas, encontrou algum link fora do ar ou quer contribuir com o projeto de extensão? Envie uma mensagem abaixo.
+          </p>
+          <form id="contact-form" class="contact-form" novalidate>
+            <div class="form-field">
+              <label for="nome">Seu nome</label>
+              <input id="nome" name="nome" type="text" placeholder="Ex: Ana Silva" required />
+            </div>
+            <div class="form-field">
+              <label for="email">Seu e-mail</label>
+              <input id="email" name="email" type="email" placeholder="ana@exemplo.com" required />
+            </div>
+            <div class="form-field">
+              <label for="mensagem">Mensagem</label>
+              <textarea id="mensagem" name="mensagem" rows="4" placeholder="Escreva sua dúvida, sugestão ou feedback..." required></textarea>
+            </div>
+            <button type="submit" class="btn-cta-lg form-submit">Enviar mensagem</button>
+            <p id="form-feedback" class="form-feedback" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <a href="#inicio" class="footer-logo" data-route="inicio" aria-label="Voltar ao início">
+        <svg viewBox="0 0 360 92" class="logo-svg small" role="img" aria-label="PreparOlímpia">
+          <path d="M 88 22 Q 180 2 272 22" fill="none" stroke="#f7b718" stroke-width="4.5" stroke-linecap="round" />
+          <path d="M 72 68 Q 180 94 288 68" fill="none" stroke="#f7b718" stroke-width="5" stroke-linecap="round" />
+          <text x="58" y="59" font-family="Georgia, serif" font-weight="900" font-size="42" fill="#102c6c">P</text>
+          <g transform="translate(86, 28)">
+            <path d="M 2 7 Q 16 1 32 4" fill="none" stroke="#f7b718" stroke-width="5.5" stroke-linecap="round" />
+            <path d="M 10 5 Q 8 20 5 30" fill="none" stroke="#f7b718" stroke-width="5.5" stroke-linecap="round" />
+            <path d="M 22 5 Q 20 19 23 28 Q 25 31 29 29" fill="none" stroke="#f7b718" stroke-width="5.5" stroke-linecap="round" />
+          </g>
+          <text x="115" y="59" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="36" fill="#102c6c" letter-spacing="-1">epar</text>
+          <g transform="translate(194, 24)">
+            <circle cx="19" cy="19" r="17.5" fill="#ffffff" fill-opacity="0.92" stroke="#d5deed" stroke-width="1.5" />
+            <circle cx="13" cy="15" r="5.5" fill="none" stroke="#1d65c1" stroke-width="2.1" />
+            <circle cx="24" cy="15" r="5.5" fill="none" stroke="#e23b2f" stroke-width="2.1" />
+            <circle cx="18.5" cy="21" r="5.5" fill="none" stroke="#f4b400" stroke-width="2.1" />
+            <circle cx="11" cy="22" r="4.8" fill="none" stroke="#1f2937" stroke-width="1.9" />
+            <circle cx="26" cy="22" r="4.8" fill="none" stroke="#1a9c4a" stroke-width="1.9" />
+          </g>
+          <text x="234" y="59" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="36" fill="#102c6c" letter-spacing="-1">límpia</text>
+        </svg>
+      </a>
+      <p class="footer-note">
+        Projeto educacional gratuito • Curadoria de links oficiais: Mandacaru, Canguru de Matemática Brasil, OBMEP/IMPA e OBM.
+      </p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
