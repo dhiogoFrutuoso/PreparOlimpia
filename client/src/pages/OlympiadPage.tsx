@@ -6,6 +6,7 @@ import {
   ObmepSketch,
   ObmTriangleLogo,
 } from "../components/Emblems";
+import { Breadcrumb } from "../components/layout/Breadcrumb";
 import { useAuth } from "../context/AuthContext";
 import { OLYMPIADS_FALLBACK } from "../data/olympiads";
 import { api } from "../lib/api";
@@ -33,11 +34,17 @@ export function OlympiadPage({ slug }: { slug: OlympiadSlug }) {
 
   const primaryLink = data.links.find((l) => l.primary) || data.links[0];
   const secondaryLinks = data.links.filter((l) => l !== primaryLink);
-  const showBackToNivel3 = slug === "obmep" || slug === "obm";
   const gridColsClass = data.levels.length === 4 ? "cols-4" : "cols-3";
 
   return (
     <section className="view active" aria-labelledby={`title-${slug}`}>
+      <Breadcrumb
+        items={[
+          { label: "Início", to: "/" },
+          { label: "Olimpíadas", to: "/olimpiadas" },
+          { label: data.title },
+        ]}
+      />
       <div className={`olympiad-hero${slug === "obm" ? " reverse-mobile" : ""}`}>
         {slug === "mandacaru" && (
           <div className="olympiad-badge-icon">
@@ -58,7 +65,7 @@ export function OlympiadPage({ slug }: { slug: OlympiadSlug }) {
         {slug !== "obm" && <div className="vertical-divider" aria-hidden="true" />}
 
         <div>
-          <span className="eyebrow">{data.eyebrow}</span>
+          <span className="eyebrow">— Olimpíada de Matemática —</span>
           <h1 id={`title-${slug}`}>{data.title}</h1>
           <p className="hero-subline">{data.subtitle}</p>
         </div>
@@ -201,19 +208,16 @@ export function OlympiadPage({ slug }: { slug: OlympiadSlug }) {
         </p>
       </div>
 
-      {showBackToNivel3 ? (
-        <div className="back-wrap">
-          <Link to="/nivel-3" className="btn-back">
-            ← Voltar ao Nível 3
-          </Link>
-        </div>
-      ) : (
-        <div className="tagline-row">
-          <span className="tagline-line" />
-          <p>Estude, pratique e evolua!</p>
-          <span className="tagline-line" />
-        </div>
-      )}
+      <div className="back-wrap">
+        <Link to="/olimpiadas" className="btn-back">
+          ← Voltar para Olimpíadas
+        </Link>
+      </div>
+      <div className="tagline-row">
+        <span className="tagline-line" />
+        <p>Estude, pratique e evolua!</p>
+        <span className="tagline-line" />
+      </div>
     </section>
   );
 }

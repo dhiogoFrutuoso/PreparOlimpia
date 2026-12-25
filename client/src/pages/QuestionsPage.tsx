@@ -1,13 +1,21 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { Breadcrumb } from "../components/layout/Breadcrumb";
 import { api } from "../lib/api";
 import type { QuestionItem } from "../types";
 
 export function QuestionsPage() {
-  const [olympiad, setOlympiad] = useState("");
+  const [searchParams] = useSearchParams();
+  const [olympiad, setOlympiad] = useState(searchParams.get("olympiad") || "");
   const [difficulty, setDifficulty] = useState("");
   const [items, setItems] = useState<QuestionItem[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [errorMessage, setErrorMessage] = useState("");
+
+  useEffect(() => {
+    const fromUrl = searchParams.get("olympiad") || "";
+    if (fromUrl) setOlympiad(fromUrl);
+  }, [searchParams]);
 
   useEffect(() => {
     let cancelled = false;
@@ -44,14 +52,23 @@ export function QuestionsPage() {
 
   return (
     <section className="view active" aria-labelledby="questoes-title">
+      <Breadcrumb
+        items={[
+          { label: "Início", to: "/" },
+          { label: "Atividades", to: "/atividades" },
+          { label: "Matemática", to: "/atividades/matematica" },
+          { label: "Mistos" },
+        ]}
+      />
       <div className="olympiad-hero centered-hero">
         <div>
-          <span className="eyebrow">— Em Construção —</span>
+          <span className="eyebrow">— Matemática • Treino Misto —</span>
           <h1 id="questoes-title">
             Banco de <span className="text-gold">Questões Autorais</span>
           </h1>
           <p className="hero-subline">
-            Estrutura conectada ao MongoDB pronta para receber questões inéditas e resoluções da equipe.
+            Questões inéditas filtráveis por olimpíada e dificuldade para
+            praticar vários temas em sequência.
           </p>
         </div>
       </div>
@@ -108,7 +125,9 @@ export function QuestionsPage() {
         <div className="glass-panel text-center">
           <h2 className="section-heading">Nenhuma questão publicada ainda</h2>
           <p className="panel-lead">
-            A API e o modelo MongoDB já estão prontos. Quando a equipe publicar questões autorais, elas ficarão disponíveis com filtros por olimpíada, nível e dificuldade.
+            A estrutura do banco de questões já está pronta. Conforme novas
+            questões autorais forem publicadas, elas aparecerão aqui com filtros
+            por olimpíada, nível e dificuldade.
           </p>
         </div>
       )}
