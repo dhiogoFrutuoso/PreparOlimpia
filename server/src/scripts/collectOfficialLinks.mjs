@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT_FILE = path.resolve(__dirname, "../data/seeds/pastExams.json");
+const CANGURU_FILE = path.resolve(__dirname, "../data/seeds/canguru.json");
 
 const OBMEP_PORTAL = "https://www.obmep.org.br/provas.htm";
 const OBM_PORTAL = "https://www.obm.org.br/como-se-preparar/provas-e-gabaritos/";
@@ -354,12 +355,25 @@ async function collectOba(map) {
   console.log(`[OBA/OBAFOG] PDFs processados: ${count}`);
 }
 
+async function collectCanguruFromFile(map) {
+  try {
+    const raw = JSON.parse(await fs.readFile(CANGURU_FILE, "utf8"));
+    for (const item of raw) {
+      upsertMap(map, item);
+    }
+    console.log(`[Canguru] Registros mesclados de canguru.json: ${raw.length}`);
+  } catch {
+    console.log("[Canguru] Nenhum arquivo canguru.json encontrado.");
+  }
+}
+
 async function main() {
   const map = new Map();
   await collectObmep(map);
   await collectMandacaru(map);
   await collectObm(map);
   await collectOba(map);
+  await collectCanguruFromFile(map);
 
   // Mantém apenas itens que têm pelo menos a URL da prova ou gabarito (se só tiver gabarito, usa como referência principal)
   const items = [];
