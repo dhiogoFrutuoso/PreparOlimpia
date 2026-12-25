@@ -6,7 +6,7 @@ import { Breadcrumb } from "../../components/layout/Breadcrumb";
 import { ATIVIDADES_MATEMATICA_ITEMS } from "../../config/navigation";
 
 export function MatematicaHubPage() {
-  const readyItem = ATIVIDADES_MATEMATICA_ITEMS.find((item) => !item.comingSoon);
+  const readyItems = ATIVIDADES_MATEMATICA_ITEMS.filter((item) => !item.comingSoon);
   const upcomingItems = ATIVIDADES_MATEMATICA_ITEMS.filter((item) => item.comingSoon);
 
   return (
@@ -22,25 +22,26 @@ export function MatematicaHubPage() {
       <header className="page-intro">
         <h1 id="matematica-title">Matemática</h1>
         <p>
-          Escolha como praticar: treino misto disponível agora ou navegue pelas
-          demais frentes previstas (conteúdos, olimpíadas, ENEM, vestibulares e
-          concursos).
+          Estude por conteúdos específicos, pratique no banco misto ou acompanhe
+          as próximas frentes (olimpíadas, ENEM, vestibulares e concursos).
         </p>
       </header>
 
-      {readyItem && (
-        <Link to={readyItem.to} className="featured-action-card">
-          <div className="featured-action-body">
-            <span className="featured-kicker">Disponível agora</span>
-            <h2>{readyItem.label}</h2>
-            <p>{readyItem.description}</p>
-          </div>
-          <span className="btn-gold">
-            <span>Abrir banco</span>
-            <LuArrowRight className="inline-icon" aria-hidden="true" />
-          </span>
-        </Link>
-      )}
+      <div className="editorial-section">
+        {readyItems.map((item) => (
+          <Link key={item.to} to={item.to} className="featured-action-card">
+            <div className="featured-action-body">
+              <span className="featured-kicker">Disponível agora</span>
+              <h2>{item.label}</h2>
+              <p>{item.description}</p>
+            </div>
+            <span className="btn-gold">
+              <span>Abrir</span>
+              <LuArrowRight className="inline-icon" aria-hidden="true" />
+            </span>
+          </Link>
+        ))}
+      </div>
 
       <div className="section-block">
         <div className="section-title-row">

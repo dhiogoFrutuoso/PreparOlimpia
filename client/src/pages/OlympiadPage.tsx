@@ -4,7 +4,6 @@ import {
   LuArrowUpRight,
   LuBrain,
   LuCircleCheck,
-  LuExternalLink,
   LuFileText,
   LuLightbulb,
 } from "react-icons/lu";
@@ -135,32 +134,34 @@ export function OlympiadPage({ slug }: { slug: OlympiadSlug }) {
 
       {primaryLink && (
         <div className="cta-stack">
-          <a
-            href={primaryLink.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-cta-lg"
-          >
-            <LuExternalLink aria-hidden="true" />
-            <span>{primaryLink.label}</span>
-          </a>
+          <Link to={`/olimpiadas/${slug}/provas`} className="btn-cta-lg">
+            <LuFileText aria-hidden="true" />
+            <span>Ver provas antigas organizadas</span>
+          </Link>
 
-          {secondaryLinks.length > 0 && (
-            <div className="secondary-links">
-              {secondaryLinks.map((link) => (
-                <a
-                  key={link.url}
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-outline-light"
-                >
-                  <span>{link.label}</span>
-                  <LuArrowUpRight className="inline-icon" aria-hidden="true" />
-                </a>
-              ))}
-            </div>
-          )}
+          <div className="secondary-links">
+            <a
+              href={primaryLink.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-outline-light"
+            >
+              <span>{primaryLink.label}</span>
+              <LuArrowUpRight className="inline-icon" aria-hidden="true" />
+            </a>
+            {secondaryLinks.map((link) => (
+              <a
+                key={link.url}
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-outline-light"
+              >
+                <span>{link.label}</span>
+                <LuArrowUpRight className="inline-icon" aria-hidden="true" />
+              </a>
+            ))}
+          </div>
 
           <p className="cta-note">{data.copyrightNote}</p>
         </div>

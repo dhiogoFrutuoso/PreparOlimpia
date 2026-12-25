@@ -1,5 +1,23 @@
 export type OlympiadSlug = "mandacaru" | "canguru" | "obmep" | "obm";
 
+export type PastExamOlympiadSlug =
+  | "mandacaru"
+  | "canguru"
+  | "obmep"
+  | "obm"
+  | "oba"
+  | "obafog";
+
+export type MathTopicSlug =
+  | "algebra"
+  | "geometria"
+  | "combinatoria"
+  | "teoria-dos-numeros"
+  | "logica"
+  | "probabilidade-estatistica";
+
+export type QuestionDifficulty = "facil" | "medio" | "dificil";
+
 export interface OlympiadLevel {
   label: string;
   grades: string;
@@ -45,11 +63,70 @@ export interface QuestionItem {
   olympiad: OlympiadSlug | "geral";
   level: string;
   topic: string;
-  difficulty: "facil" | "medio" | "dificil";
+  difficulty: QuestionDifficulty;
   type: "multipla_escolha" | "dissertativa";
   options: QuestionOption[];
   correctOption?: string;
   authorSolution?: string;
   isOriginal: boolean;
   sourceNote: string;
+}
+
+export interface PastExamItem {
+  _id: string;
+  olympiad: PastExamOlympiadSlug;
+  year: number;
+  edition?: string;
+  phase: string;
+  level: string;
+  variant?: string;
+  examPdfUrl: string;
+  answerKeyUrl?: string;
+  solutionUrl?: string;
+  officialPortalUrl: string;
+}
+
+export interface PastExamsResponse {
+  olympiad: PastExamOlympiadSlug;
+  items: PastExamItem[];
+  total: number;
+  filters: {
+    years: number[];
+    levels: string[];
+    phases: string[];
+  };
+}
+
+export interface ExamQuestionTagItem {
+  _id: string;
+  pastExamId?: string | null;
+  olympiad: PastExamOlympiadSlug;
+  year: number;
+  phase: string;
+  level: string;
+  questionNumber: number;
+  title: string;
+  summary?: string;
+  topic: MathTopicSlug;
+  subtopics: string[];
+  difficulty: QuestionDifficulty;
+  examPdfUrl: string;
+  answerKeyUrl?: string;
+  solutionUrl?: string;
+  officialPortalUrl?: string;
+}
+
+export interface ExamQuestionsResponse {
+  items: ExamQuestionTagItem[];
+  total: number;
+  filters: {
+    years: number[];
+    levels: string[];
+    olympiads: string[];
+  };
+}
+
+export interface ExamQuestionsSummaryResponse {
+  counts: Record<string, number>;
+  total: number;
 }

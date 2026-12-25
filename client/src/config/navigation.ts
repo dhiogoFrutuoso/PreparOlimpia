@@ -134,7 +134,6 @@ export const ATIVIDADES_MATEMATICA_ITEMS: NavItem[] = [
     description:
       "Álgebra, Geometria, Combinatória, Lógica, Teoria dos Números e Probabilidade.",
     icon: "layers",
-    comingSoon: true,
   },
   {
     label: "Mistos",

@@ -1,53 +1,22 @@
-import { BrowserRouter, Navigate, Route, Routes, useParams } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { ComingSoonPage } from "./components/common/ComingSoonPage";
 import { AppShell } from "./components/layout/AppShell";
-import { MATEMATICA_TOPICOS } from "./config/navigation";
 import { AuthProvider } from "./context/AuthContext";
 import { AstronomiaHubPage } from "./pages/atividades/AstronomiaHubPage";
 import { AtividadesHubPage } from "./pages/atividades/AtividadesHubPage";
 import { ConteudosListPage } from "./pages/atividades/ConteudosListPage";
+import { ConteudoTopicPage } from "./pages/atividades/ConteudoTopicPage";
 import { MatematicaHubPage } from "./pages/atividades/MatematicaHubPage";
 import { OlimpiadasAtividadesPage } from "./pages/atividades/OlimpiadasAtividadesPage";
 import { AuthPage } from "./pages/AuthPage";
 import { ContatoPage } from "./pages/ContatoPage";
 import { LandingPage } from "./pages/home/LandingPage";
 import { OlimpiadasCatalogPage } from "./pages/olimpiadas/OlimpiadasCatalogPage";
+import { PastExamsPage } from "./pages/olimpiadas/PastExamsPage";
 import { OlympiadPage } from "./pages/OlympiadPage";
 import { QuestionsPage } from "./pages/QuestionsPage";
 import { SobrePage } from "./pages/SobrePage";
 import { TrilhasHubPage } from "./pages/trilhas/TrilhasHubPage";
-
-function TopicoPreviewRoute() {
-  const { topico } = useParams<{ topico: string }>();
-  const found = MATEMATICA_TOPICOS.find((item) => item.slug === topico);
-  const label = found?.label || "Conteúdo de Matemática";
-
-  return (
-    <ComingSoonPage
-      title={label}
-      description={
-        found?.description ||
-        "Estudo direcionado reunindo resumo, questões filtradas e videoaulas gratuitas."
-      }
-      icon="layers"
-      plannedFeatures={[
-        `Resumo objetivo dos conceitos principais de ${label}.`,
-        "Questões autorais filtradas por dificuldade e nível de prova.",
-        "Videoaulas e cursos gratuitos selecionados para reforçar o tema.",
-        "Indicador de progresso por tópico.",
-      ]}
-      breadcrumbs={[
-        { label: "Início", to: "/" },
-        { label: "Atividades", to: "/atividades" },
-        { label: "Matemática", to: "/atividades/matematica" },
-        { label: "Conteúdos específicos", to: "/atividades/matematica/conteudos" },
-        { label },
-      ]}
-      backTo="/atividades/matematica/conteudos"
-      backLabel="Voltar para Conteúdos"
-    />
-  );
-}
 
 export function App() {
   return (
@@ -134,6 +103,7 @@ export function App() {
             <Route path="/olimpiadas/canguru" element={<OlympiadPage slug="canguru" />} />
             <Route path="/olimpiadas/obmep" element={<OlympiadPage slug="obmep" />} />
             <Route path="/olimpiadas/obm" element={<OlympiadPage slug="obm" />} />
+            <Route path="/olimpiadas/:slug/provas" element={<PastExamsPage />} />
             <Route
               path="/olimpiadas/oba"
               element={
@@ -186,8 +156,8 @@ export function App() {
             <Route path="/atividades/matematica" element={<MatematicaHubPage />} />
             <Route path="/atividades/matematica/conteudos" element={<ConteudosListPage />} />
             <Route
-              path="/atividades/matematica/conteudos/:topico"
-              element={<TopicoPreviewRoute />}
+              path="/atividades/matematica/conteudos/:slug"
+              element={<ConteudoTopicPage />}
             />
             <Route path="/atividades/matematica/mistos" element={<QuestionsPage />} />
             <Route

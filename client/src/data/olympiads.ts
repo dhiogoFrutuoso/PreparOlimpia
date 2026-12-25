@@ -121,7 +121,7 @@ export const OLYMPIADS_FALLBACK: Record<OlympiadInfo["slug"], OlympiadInfo> = {
     links: [
       {
         label: "Acessar provas anteriores e gabaritos",
-        url: "https://www.obm.org.br/provas-e-gabaritos/",
+        url: "https://www.obm.org.br/como-se-preparar/provas-e-gabaritos/",
         primary: true,
       },
     ],

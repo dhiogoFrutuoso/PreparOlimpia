@@ -12,6 +12,7 @@
     "build:client": "npm --prefix client run build",
     "build:server": "npm --prefix server run build",
     "typecheck": "npm --prefix server run typecheck && npm --prefix client run typecheck",
+    "seed": "npm --prefix server run seed",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui"
   },

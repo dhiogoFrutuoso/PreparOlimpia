@@ -1,4 +1,13 @@
-import type { OlympiadInfo, OlympiadSlug, QuestionItem, UserProfile } from "../types";
+import type {
+  ExamQuestionsResponse,
+  ExamQuestionsSummaryResponse,
+  OlympiadInfo,
+  OlympiadSlug,
+  PastExamOlympiadSlug,
+  PastExamsResponse,
+  QuestionItem,
+  UserProfile,
+} from "../types";
 
 const API_BASE = "/api";
 const TOKEN_KEY = "preparolimpia_token";
@@ -59,6 +68,21 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 export const api = {
   getOlympiad(slug: OlympiadSlug) {
     return request<OlympiadInfo>(`/olympiads/${slug}`);
+  },
+  getOlympiadExams(slug: PastExamOlympiadSlug, params: Record<string, string> = {}) {
+    const query = new URLSearchParams(params).toString();
+    return request<PastExamsResponse>(
+      `/olympiads/${slug}/exams${query ? `?${query}` : ""}`
+    );
+  },
+  getExamQuestions(params: Record<string, string> = {}) {
+    const query = new URLSearchParams(params).toString();
+    return request<ExamQuestionsResponse>(
+      `/exam-questions${query ? `?${query}` : ""}`
+    );
+  },
+  getExamQuestionsSummary() {
+    return request<ExamQuestionsSummaryResponse>("/exam-questions/summary");
   },
   getQuestions(params: Record<string, string> = {}) {
     const query = new URLSearchParams(params).toString();

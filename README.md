@@ -240,3 +240,4 @@ Ative apenas quando a tarefa específica exigir:
 3. **Sem segredos no código:** nunca commitar `server/.env`, tokens ou chaves de API.
 4. **Atualizar documentação:** sempre que adicionar novas rotas, modelos ou páginas, atualizar este `README.md`.
 5. **Consultar o roadmap antes de propor arquitetura:** todas as 8 ideias planejadas estão registradas em [ROADMAP_IDEIAS.md](ROADMAP_IDEIAS.md).
+6. **Commit automático sem coautoria:** ao concluir alterações e validar com `typecheck`/`build`, a IA deve fazer o commit automaticamente no Git **sem** adicionar o Antigravity como coautor/parceiro (não incluir trailers `Co-authored-by:` na mensagem do commit).

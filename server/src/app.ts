@@ -3,6 +3,7 @@ import express, { type NextFunction, type Request, type Response } from "express
 import helmet from "helmet";
 import { env } from "./config/env.js";
 import { authRouter } from "./routes/auth.js";
+import { examQuestionsRouter } from "./routes/examQuestions.js";
 import { healthRouter } from "./routes/health.js";
 import { olympiadsRouter } from "./routes/olympiads.js";
 import { questionsRouter } from "./routes/questions.js";
@@ -31,6 +32,7 @@ app.use(express.json({ limit: "1mb" }));
 
 app.use("/api/health", healthRouter);
 app.use("/api/olympiads", olympiadsRouter);
+app.use("/api/exam-questions", examQuestionsRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/questions", questionsRouter);
 
