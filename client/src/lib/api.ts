@@ -1,4 +1,5 @@
 import type {
+  ExamQuestionFacetsResponse,
   ExamQuestionsResponse,
   ExamQuestionsSummaryResponse,
   OlympiadInfo,
@@ -79,6 +80,12 @@ export const api = {
     const query = new URLSearchParams(params).toString();
     return request<ExamQuestionsResponse>(
       `/exam-questions${query ? `?${query}` : ""}`
+    );
+  },
+  getExamQuestionFacets(params: Record<string, string> = {}) {
+    const query = new URLSearchParams(params).toString();
+    return request<ExamQuestionFacetsResponse>(
+      `/exam-questions/facets${query ? `?${query}` : ""}`
     );
   },
   getExamQuestionsSummary() {

@@ -41,6 +41,230 @@ const createExamQuestionSchema = z.object({
 
 const updateExamQuestionSchema = createExamQuestionSchema.partial();
 
+type FacetField =
+  | "olympiad"
+  | "year"
+  | "level"
+  | "phase"
+  | "topic"
+  | "difficulty";
+
+interface ParsedExamQuestionFilters {
+  olympiad: string[];
+  year: number[];
+  level: string[];
+  phase: string[];
+  topic: string[];
+  difficulty: string[];
+}
+
+interface FacetCountRow<T extends string | number = string> {
+  _id: T;
+  count: number;
+}
+
+interface RawFacetResult {
+  olympiads: FacetCountRow<string>[];
+  years: FacetCountRow<number>[];
+  levels: FacetCountRow<string>[];
+  phases: FacetCountRow<string>[];
+  topics: FacetCountRow<string>[];
+  difficulties: FacetCountRow<string>[];
+  total: { count: number }[];
+}
+
+export interface FacetOption<T extends string | number = string> {
+  value: T;
+  count: number;
+}
+
+function parseQueryList(raw: unknown): string[] {
+  const values: string[] = [];
+  const rawItems = Array.isArray(raw) ? raw : typeof raw === "string" ? [raw] : [];
+  for (const item of rawItems) {
+    if (typeof item !== "string") continue;
+    for (const part of item.split(",")) {
+      const trimmed = part.trim();
+      if (trimmed && !values.includes(trimmed)) {
+        values.push(trimmed);
+      }
+    }
+  }
+  return values;
+}
+
+function parseExamQuestionFilters(
+  query: Record<string, unknown>
+):
+  | { ok: true; data: ParsedExamQuestionFilters }
+  | { ok: false; error: string } {
+  const rawTopics = parseQueryList(query.topic);
+  for (const topic of rawTopics) {
+    if (!(MATH_TOPICS as readonly string[]).includes(topic)) {
+      return { ok: false, error: "Conteúdo inválido." };
+    }
+  }
+
+  const rawOlympiads = parseQueryList(query.olympiad).map((item) =>
+    item.toLowerCase()
+  );
+  const olympiads: string[] = [];
+  for (const olympiad of rawOlympiads) {
+    if (!(PAST_EXAM_OLYMPIADS as readonly string[]).includes(olympiad)) {
+      return { ok: false, error: "Olimpíada inválida." };
+    }
+    if (!olympiads.includes(olympiad)) {
+      olympiads.push(olympiad);
+    }
+  }
+
+  const levels = parseQueryList(query.level);
+  const phases = parseQueryList(query.phase);
+
+  const rawYears = parseQueryList(query.year);
+  const years: number[] = [];
+  for (const rawYear of rawYears) {
+    const parsedYear = Number(rawYear);
+    if (!Number.isInteger(parsedYear) || parsedYear < 1979 || parsedYear > 2100) {
+      return { ok: false, error: "Ano inválido." };
+    }
+    if (!years.includes(parsedYear)) {
+      years.push(parsedYear);
+    }
+  }
+
+  const difficulties = parseQueryList(query.difficulty);
+  for (const diff of difficulties) {
+    if (!(QUESTION_DIFFICULTIES as readonly string[]).includes(diff)) {
+      return { ok: false, error: "Dificuldade inválida." };
+    }
+  }
+
+  return {
+    ok: true,
+    data: {
+      olympiad: olympiads,
+      year: years,
+      level: levels,
+      phase: phases,
+      topic: rawTopics,
+      difficulty: difficulties,
+    },
+  };
+}
+
+function buildMatchFilter(
+  parsed: ParsedExamQuestionFilters,
+  excludeField?: FacetField
+): Record<string, unknown> {
+  const match: Record<string, unknown> = { published: true };
+
+  const assign = <T extends string | number>(field: FacetField, values: T[]) => {
+    if (field === excludeField || values.length === 0) return;
+    match[field] = values.length === 1 ? values[0] : { $in: values };
+  };
+
+  assign("olympiad", parsed.olympiad);
+  assign("year", parsed.year);
+  assign("level", parsed.level);
+  assign("phase", parsed.phase);
+  assign("topic", parsed.topic);
+  assign("difficulty", parsed.difficulty);
+
+  return match;
+}
+
+function mapFacetRows<T extends string | number>(
+  rows: FacetCountRow<T>[] | undefined,
+  compare: (a: FacetOption<T>, b: FacetOption<T>) => number
+): FacetOption<T>[] {
+  return (rows || [])
+    .filter((row) => row._id !== null && row._id !== undefined)
+    .map((row) => ({ value: row._id, count: row.count }))
+    .sort(compare);
+}
+
+async function computeExamQuestionFacets(parsed: ParsedExamQuestionFilters) {
+  const topicOrder = new Map<string, number>(
+    MATH_TOPICS.map((topic, index) => [topic, index])
+  );
+  const difficultyOrder = new Map<string, number>(
+    QUESTION_DIFFICULTIES.map((diff, index) => [diff, index])
+  );
+
+  const [raw] = await ExamQuestionTag.aggregate<RawFacetResult>([
+    { $match: { published: true } },
+    {
+      $facet: {
+        olympiads: [
+          { $match: buildMatchFilter(parsed, "olympiad") },
+          { $group: { _id: "$olympiad", count: { $sum: 1 } } },
+        ],
+        years: [
+          { $match: buildMatchFilter(parsed, "year") },
+          { $group: { _id: "$year", count: { $sum: 1 } } },
+        ],
+        levels: [
+          { $match: buildMatchFilter(parsed, "level") },
+          { $group: { _id: "$level", count: { $sum: 1 } } },
+        ],
+        phases: [
+          { $match: buildMatchFilter(parsed, "phase") },
+          { $group: { _id: "$phase", count: { $sum: 1 } } },
+        ],
+        topics: [
+          { $match: buildMatchFilter(parsed, "topic") },
+          { $group: { _id: "$topic", count: { $sum: 1 } } },
+        ],
+        difficulties: [
+          { $match: buildMatchFilter(parsed, "difficulty") },
+          { $group: { _id: "$difficulty", count: { $sum: 1 } } },
+        ],
+        total: [
+          { $match: buildMatchFilter(parsed) },
+          { $count: "count" },
+        ],
+      },
+    },
+  ]);
+
+  const facets = {
+    olympiads: mapFacetRows(raw?.olympiads, (a, b) =>
+      a.value.localeCompare(b.value, "pt-BR")
+    ),
+    years: mapFacetRows(raw?.years, (a, b) => b.value - a.value),
+    levels: mapFacetRows(raw?.levels, (a, b) =>
+      a.value.localeCompare(b.value, "pt-BR", { numeric: true })
+    ),
+    phases: mapFacetRows(raw?.phases, (a, b) =>
+      a.value.localeCompare(b.value, "pt-BR", { numeric: true })
+    ),
+    topics: mapFacetRows(
+      raw?.topics,
+      (a, b) => (topicOrder.get(a.value) ?? 99) - (topicOrder.get(b.value) ?? 99)
+    ),
+    difficulties: mapFacetRows(
+      raw?.difficulties,
+      (a, b) =>
+        (difficultyOrder.get(a.value) ?? 99) -
+        (difficultyOrder.get(b.value) ?? 99)
+    ),
+  };
+
+  return {
+    total: raw?.total?.[0]?.count ?? 0,
+    facets,
+    filters: {
+      olympiads: facets.olympiads.map((opt) => opt.value),
+      years: facets.years.map((opt) => opt.value),
+      levels: facets.levels.map((opt) => opt.value),
+      phases: facets.phases.map((opt) => opt.value),
+      topics: facets.topics.map((opt) => opt.value),
+      difficulties: facets.difficulties.map((opt) => opt.value),
+    },
+  };
+}
+
 examQuestionsRouter.get("/summary", requireDatabase, async (_req, res) => {
   const rows = await ExamQuestionTag.aggregate<{ _id: string; count: number }>([
     { $match: { published: true } },
@@ -60,75 +284,44 @@ examQuestionsRouter.get("/summary", requireDatabase, async (_req, res) => {
   res.json({ counts, total });
 });
 
+examQuestionsRouter.get("/facets", requireDatabase, async (req, res) => {
+  const parsed = parseExamQuestionFilters(req.query as Record<string, unknown>);
+  if (!parsed.ok) {
+    res.status(400).json({ error: parsed.error });
+    return;
+  }
+
+  const facetData = await computeExamQuestionFacets(parsed.data);
+  res.json(facetData);
+});
+
 examQuestionsRouter.get("/", requireDatabase, async (req, res) => {
-  const facetBase: Record<string, unknown> = { published: true };
-
-  if (typeof req.query.topic === "string" && req.query.topic.trim()) {
-    const topic = req.query.topic.trim();
-    if (!(MATH_TOPICS as readonly string[]).includes(topic)) {
-      res.status(400).json({ error: "Conteúdo inválido." });
-      return;
-    }
-    facetBase.topic = topic;
+  const parsed = parseExamQuestionFilters(req.query as Record<string, unknown>);
+  if (!parsed.ok) {
+    res.status(400).json({ error: parsed.error });
+    return;
   }
 
-  const filter: Record<string, unknown> = { ...facetBase };
+  const rawLimit = Number(req.query.limit);
+  const limit =
+    Number.isInteger(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 500) : 200;
 
-  if (typeof req.query.olympiad === "string" && req.query.olympiad.trim()) {
-    const olympiad = req.query.olympiad.trim().toLowerCase();
-    if (!(PAST_EXAM_OLYMPIADS as readonly string[]).includes(olympiad)) {
-      res.status(400).json({ error: "Olimpíada inválida." });
-      return;
-    }
-    filter.olympiad = olympiad;
-  }
+  const filter = buildMatchFilter(parsed.data);
 
-  if (typeof req.query.level === "string" && req.query.level.trim()) {
-    filter.level = req.query.level.trim();
-  }
-
-  if (typeof req.query.phase === "string" && req.query.phase.trim()) {
-    filter.phase = req.query.phase.trim();
-  }
-
-  if (typeof req.query.year === "string" && req.query.year.trim()) {
-    const parsedYear = Number(req.query.year.trim());
-    if (!Number.isInteger(parsedYear) || parsedYear < 1979 || parsedYear > 2100) {
-      res.status(400).json({ error: "Ano inválido." });
-      return;
-    }
-    filter.year = parsedYear;
-  }
-
-  if (typeof req.query.difficulty === "string" && req.query.difficulty.trim()) {
-    const diff = req.query.difficulty.trim();
-    if (!(QUESTION_DIFFICULTIES as readonly string[]).includes(diff)) {
-      res.status(400).json({ error: "Dificuldade inválida." });
-      return;
-    }
-    filter.difficulty = diff;
-  }
-
-  const [items, years, levels, olympiads] = await Promise.all([
+  const [items, facetData] = await Promise.all([
     ExamQuestionTag.find(filter)
       .sort({ year: -1, phase: 1, level: 1, questionNumber: 1 })
-      .limit(200)
+      .limit(limit)
       .lean(),
-    ExamQuestionTag.distinct("year", facetBase),
-    ExamQuestionTag.distinct("level", facetBase),
-    ExamQuestionTag.distinct("olympiad", facetBase),
+    computeExamQuestionFacets(parsed.data),
   ]);
 
   res.json({
     items,
-    total: items.length,
-    filters: {
-      years: (years as number[]).sort((a, b) => b - a),
-      levels: (levels as string[]).sort((a, b) =>
-        a.localeCompare(b, "pt-BR", { numeric: true })
-      ),
-      olympiads: (olympiads as string[]).sort((a, b) => a.localeCompare(b, "pt-BR")),
-    },
+    total: facetData.total,
+    returned: items.length,
+    facets: facetData.facets,
+    filters: facetData.filters,
   });
 });
 

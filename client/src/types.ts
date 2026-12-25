@@ -116,13 +116,45 @@ export interface ExamQuestionTagItem {
   officialPortalUrl?: string;
 }
 
+export interface ExamFacetOption<T extends string | number = string> {
+  value: T;
+  count: number;
+}
+
+export interface ExamQuestionFacets {
+  olympiads: ExamFacetOption<string>[];
+  years: ExamFacetOption<number>[];
+  levels: ExamFacetOption<string>[];
+  phases: ExamFacetOption<string>[];
+  topics: ExamFacetOption<string>[];
+  difficulties: ExamFacetOption<string>[];
+}
+
+export interface ExamQuestionFacetsResponse {
+  total: number;
+  facets: ExamQuestionFacets;
+  filters: {
+    olympiads: string[];
+    years: number[];
+    levels: string[];
+    phases: string[];
+    topics: string[];
+    difficulties: string[];
+  };
+}
+
 export interface ExamQuestionsResponse {
   items: ExamQuestionTagItem[];
   total: number;
+  returned?: number;
+  facets?: ExamQuestionFacets;
   filters: {
     years: number[];
     levels: string[];
     olympiads: string[];
+    phases?: string[];
+    topics?: string[];
+    difficulties?: string[];
   };
 }
 

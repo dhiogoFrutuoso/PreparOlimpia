@@ -3518,6 +3518,201 @@ body {
   grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
 }
 
+/* Multifaceted dependent multi-select filter panel */
+.faceted-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 0 20px;
+  border-top: 1px solid var(--navy-border);
+  border-bottom: 1px solid var(--navy-border);
+}
+
+.faceted-filters-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.faceted-filters-hint {
+  font-size: 0.88rem;
+  color: #c5d6f5;
+  line-height: 1.45;
+  max-width: 62ch;
+}
+
+.faceted-mobile-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f4f7fd;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.faceted-mobile-toggle .chevron {
+  transition: transform 0.16s ease;
+}
+
+.faceted-mobile-toggle .chevron.open {
+  transform: rotate(180deg);
+}
+
+.active-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.active-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--gold);
+  background: rgba(242, 179, 24, 0.16);
+  color: #ffe399;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.active-chip:hover {
+  background: var(--gold);
+  color: #0e1e40;
+}
+
+.faceted-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.facet-group {
+  border: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.facet-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #cfe0fc;
+  padding: 0;
+  margin-bottom: 2px;
+}
+
+.facet-selected-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #0e1e40;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.facet-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.facet-group.compact .facet-options {
+  max-height: 152px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.facet-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e4eeff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.facet-chip:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+.facet-chip input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.facet-chip:has(input:focus-visible) {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 2px;
+}
+
+.facet-chip.checked {
+  background: #f4f7fc;
+  border-color: var(--gold);
+  color: #0e2458;
+  font-weight: 700;
+}
+
+.facet-chip.empty {
+  opacity: 0.52;
+}
+
+.facet-chip-count {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #adc4ec;
+}
+
+.facet-chip.checked .facet-chip-count {
+  color: #1648a6;
+}
+
+.facet-empty {
+  font-size: 0.84rem;
+  color: #a9bfe6;
+}
+
 .editorial-filter-bar .form-field label {
   font-size: 0.78rem;
   font-weight: 700;
@@ -3958,6 +4153,27 @@ body {
 
   .btn-filter-clear {
     grid-column: 1 / -1;
+  }
+
+  .faceted-mobile-toggle {
+    display: inline-flex;
+  }
+
+  .faceted-filters-hint {
+    display: none;
+  }
+
+  .faceted-groups {
+    display: none;
+  }
+
+  .faceted-groups.open {
+    display: flex;
+  }
+
+  .facet-chip,
+  .active-chip {
+    min-height: 44px;
   }
 
   .exam-row {
