@@ -11,57 +11,62 @@ async function runSeed() {
     process.exit(1);
   }
 
-  let examUpserts = 0;
+  const examOps = PAST_EXAMS_SEED.map((exam) => ({
+    updateOne: {
+      filter: {
+        olympiad: exam.olympiad,
+        year: exam.year,
+        phase: exam.phase,
+        level: exam.level,
+        variant: exam.variant,
+      },
+      update: { $set: { ...exam, published: true } },
+      upsert: true,
+    },
+  }));
+
+  if (examOps.length > 0) {
+    await PastExam.bulkWrite(examOps, { ordered: false });
+  }
+
+  const allExams = await PastExam.find({}, { _id: 1, olympiad: 1, year: 1, phase: 1, level: 1, variant: 1 }).lean();
   const examIdMap = new Map<string, mongoose.Types.ObjectId>();
-
-  for (const exam of PAST_EXAMS_SEED) {
-    const filter = {
-      olympiad: exam.olympiad,
-      year: exam.year,
-      phase: exam.phase,
-      level: exam.level,
-      variant: exam.variant,
-    };
-
-    const doc = await PastExam.findOneAndUpdate(
-      filter,
-      { $set: { ...exam, published: true } },
-      { upsert: true, new: true }
-    );
-
-    const key = `${exam.olympiad}|${exam.year}|${exam.phase}|${exam.level}|${exam.variant}`;
+  for (const doc of allExams) {
+    const key = `${doc.olympiad}|${doc.year}|${doc.phase}|${doc.level}|${doc.variant || ""}`;
     examIdMap.set(key, doc._id);
-    // Also index without variant for fallback matching
-    const baseKey = `${exam.olympiad}|${exam.year}|${exam.phase}|${exam.level}|`;
+    const baseKey = `${doc.olympiad}|${doc.year}|${doc.phase}|${doc.level}|`;
     if (!examIdMap.has(baseKey)) {
       examIdMap.set(baseKey, doc._id);
     }
-    examUpserts += 1;
   }
 
-  let tagUpserts = 0;
-  for (const item of EXAM_QUESTION_TAGS_SEED) {
+  const tagOps = EXAM_QUESTION_TAGS_SEED.map((item) => {
     const { variant = "", ...rest } = item;
     const examKey = `${item.olympiad}|${item.year}|${item.phase}|${item.level}|${variant}`;
     const fallbackKey = `${item.olympiad}|${item.year}|${item.phase}|${item.level}|`;
     const pastExamId = examIdMap.get(examKey) || examIdMap.get(fallbackKey) || null;
 
-    await ExamQuestionTag.findOneAndUpdate(
-      {
-        olympiad: item.olympiad,
-        year: item.year,
-        phase: item.phase,
-        level: item.level,
-        questionNumber: item.questionNumber,
+    return {
+      updateOne: {
+        filter: {
+          olympiad: item.olympiad,
+          year: item.year,
+          phase: item.phase,
+          level: item.level,
+          questionNumber: item.questionNumber,
+        },
+        update: { $set: { ...rest, pastExamId, published: true } },
+        upsert: true,
       },
-      { $set: { ...rest, pastExamId, published: true } },
-      { upsert: true, new: true }
-    );
-    tagUpserts += 1;
+    };
+  });
+
+  if (tagOps.length > 0) {
+    await ExamQuestionTag.bulkWrite(tagOps, { ordered: false });
   }
 
   console.log(
-    `[Seed] Concluído: ${examUpserts} provas antigas e ${tagUpserts} questões mapeadas sincronizadas.`
+    `[Seed] Concluído: ${examOps.length} provas antigas e ${tagOps.length} questões mapeadas sincronizadas.`
   );
   await mongoose.disconnect();
 }

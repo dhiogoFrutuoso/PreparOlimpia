@@ -1,0 +1,398 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const OUT_FILE = path.resolve(__dirname, "../data/seeds/pastExams.json");
+
+const OBMEP_PORTAL = "https://www.obmep.org.br/provas.htm";
+const OBM_PORTAL = "https://www.obm.org.br/como-se-preparar/provas-e-gabaritos/";
+const MANDACARU_PORTAL = "https://olimpiadamandacaru.com.br/provas-anteriores/";
+const OBA_PORTAL = "https://site.oba.org.br/provas-e-gabaritos";
+
+function stripTags(html) {
+  return html
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#8211;|&ndash;/gi, "-")
+    .replace(/&#8217;/gi, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function keyOf(item) {
+  return [item.olympiad, item.year, item.phase, item.level, item.variant || ""].join("|");
+}
+
+function upsertMap(map, item) {
+  const k = keyOf(item);
+  const existing = map.get(k);
+  if (!existing) {
+    map.set(k, item);
+    return;
+  }
+  if (!existing.examPdfUrl && item.examPdfUrl) existing.examPdfUrl = item.examPdfUrl;
+  if (!existing.answerKeyUrl && item.answerKeyUrl) existing.answerKeyUrl = item.answerKeyUrl;
+  if (!existing.solutionUrl && item.solutionUrl) existing.solutionUrl = item.solutionUrl;
+  if (!existing.edition && item.edition) existing.edition = item.edition;
+}
+
+async function fetchText(url) {
+  const res = await fetch(url, {
+    headers: { "User-Agent": "Mozilla/5.0 (compatible; PreparOlimpiaBot/1.0)" },
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+  return await res.text();
+}
+
+async function collectObmep(map) {
+  const home = await fetchText(OBMEP_PORTAL);
+  const years = [...new Set([...home.matchAll(/provas-(\d{4})\.htm/g)].map((m) => Number(m[1])))].sort(
+    (a, b) => b - a
+  );
+  console.log(`[OBMEP] Anos encontrados: ${years.length}`);
+
+  for (const year of years) {
+    let html;
+    try {
+      html = await fetchText(`https://www.obmep.org.br/provas-${year}.htm`);
+    } catch (err) {
+      console.warn(`[OBMEP] Falha em ${year}:`, err.message);
+      continue;
+    }
+
+    const cleaned = html
+      .replace(/<script[\s\S]*?<\/script>/gi, "")
+      .replace(/<style[\s\S]*?<\/style>/gi, "");
+
+    const tokens = [
+      ...cleaned.matchAll(
+        /<h2[^>]*>([\s\S]*?)<\/h2>|<div[^>]*class="[^"]*line-title[^"]*"[^>]*>([\s\S]*?)<\/div>|<a[^>]*href="(https?:\/\/drive\.google\.com\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/gi
+      ),
+    ];
+
+    let edition = "";
+    let phase = "1ª Fase";
+    let mode = ""; // "PROVA" | "SOLUCAO" | ""
+    let currentLevel = "";
+    let pairCount = new Map();
+    let pendingExam = null;
+
+    for (const m of tokens) {
+      if (m[1] !== undefined) {
+        const heading = stripTags(m[1]);
+        if (/MIRIM/i.test(heading)) {
+          edition = heading.split("-")[0]?.trim() || `OBMEP Mirim ${year}`;
+          phase = /2[ªa]/i.test(heading) ? "2ª Fase (Mirim)" : "1ª Fase (Mirim)";
+        } else {
+          const edMatch = heading.match(/(\d+[ªa]\s*OBMEP)/i);
+          edition = edMatch ? edMatch[1].replace(/\s+/g, " ") : `OBMEP ${year}`;
+          phase = /2[ªa]/i.test(heading) ? "2ª Fase" : "1ª Fase";
+        }
+        mode = "";
+        currentLevel = "";
+        pairCount = new Map();
+        pendingExam = null;
+      } else if (m[2] !== undefined) {
+        const title = stripTags(m[2]).toUpperCase();
+        if (title === "PROVAS" || title === "PROVA") {
+          mode = "PROVA";
+        } else if (title.includes("SOLU")) {
+          mode = "SOLUCAO";
+        } else if (title.includes("NÍVEL 1") || title.includes("NIVEL 1")) {
+          currentLevel = "Nível 1";
+          mode = "PAIR";
+        } else if (title.includes("NÍVEL 2") || title.includes("NIVEL 2")) {
+          currentLevel = "Nível 2";
+          mode = "PAIR";
+        } else if (title.includes("NÍVEL 3") || title.includes("NIVEL 3")) {
+          currentLevel = "Nível 3";
+          mode = "PAIR";
+        } else if (title.includes("MIRIM 1")) {
+          currentLevel = "Mirim 1";
+          mode = "PAIR";
+        } else if (title.includes("MIRIM 2")) {
+          currentLevel = "Mirim 2";
+          mode = "PAIR";
+        }
+      } else if (m[3]) {
+        const url = m[3].trim();
+        const label = stripTags(m[4] || "").toUpperCase();
+
+        if (mode === "PAIR" && currentLevel) {
+          if (label.includes("PROVA")) {
+            const nextIdx = (pairCount.get(currentLevel) || 0) + 1;
+            pairCount.set(currentLevel, nextIdx);
+            pendingExam = {
+              olympiad: "obmep",
+              year,
+              edition,
+              phase,
+              level: currentLevel,
+              variant: `Caderno ${nextIdx}`,
+              examPdfUrl: url,
+              answerKeyUrl: "",
+              solutionUrl: "",
+              officialPortalUrl: OBMEP_PORTAL,
+            };
+            upsertMap(map, pendingExam);
+          } else if (label.includes("SOLU") && pendingExam && pendingExam.level === currentLevel) {
+            pendingExam.solutionUrl = url;
+            upsertMap(map, pendingExam);
+          }
+          continue;
+        }
+
+        let level = "";
+        if (label.includes("NÍVEL 1") || label.includes("NIVEL 1")) level = "Nível 1";
+        else if (label.includes("NÍVEL 2") || label.includes("NIVEL 2")) level = "Nível 2";
+        else if (label.includes("NÍVEL 3") || label.includes("NIVEL 3")) level = "Nível 3";
+        else if (label.includes("MIRIM 1")) level = "Mirim 1";
+        else if (label.includes("MIRIM 2")) level = "Mirim 2";
+        if (!level) continue;
+
+        if (mode === "PROVA" || (!mode && !label.includes("SOLU"))) {
+          upsertMap(map, {
+            olympiad: "obmep",
+            year,
+            edition,
+            phase,
+            level,
+            variant: "",
+            examPdfUrl: url,
+            answerKeyUrl: "",
+            solutionUrl: "",
+            officialPortalUrl: OBMEP_PORTAL,
+          });
+        } else if (mode === "SOLUCAO") {
+          upsertMap(map, {
+            olympiad: "obmep",
+            year,
+            edition,
+            phase,
+            level,
+            variant: "",
+            examPdfUrl: "",
+            answerKeyUrl: "",
+            solutionUrl: url,
+            officialPortalUrl: OBMEP_PORTAL,
+          });
+        }
+      }
+    }
+  }
+}
+
+async function collectMandacaru(map) {
+  const html = (await fetchText(MANDACARU_PORTAL))
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/<style[\s\S]*?<\/style>/gi, "");
+
+  const tokens = [
+    ...html.matchAll(
+      /<h[1-4][^>]*>([\s\S]*?)<\/h[1-4]>|<a[^>]*href="(https?:\/\/drive\.google\.com\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/gi
+    ),
+  ];
+
+  let currentYear = 0;
+  let currentPhase = "";
+  const sections = [];
+  let active = null;
+
+  for (const m of tokens) {
+    if (m[1] !== undefined) {
+      const hdr = stripTags(m[1]);
+      const ym = hdr.match(/(20\d{2})/);
+      if (ym) {
+        currentYear = Number(ym[1]);
+        currentPhase = /presencial/i.test(hdr) ? "Presencial" : /on-?line/i.test(hdr) ? "On-line" : "Fase Única";
+        active = { year: currentYear, phase: currentPhase, exams: [], answerKeyUrl: "" };
+        sections.push(active);
+      }
+    } else if (m[2] && active) {
+      const url = m[2].trim();
+      const label = stripTags(m[3] || "");
+      if (/gabarito/i.test(label)) {
+        active.answerKeyUrl = url;
+      } else {
+        let level = "";
+        if (/caju[ií]na/i.test(label)) level = "Cajuína";
+        else if (/luiz\s+gonzaga/i.test(label)) level = "Luiz Gonzaga";
+        else if (/zumbi/i.test(label)) level = "Zumbi dos Palmares";
+        else if (/lampi[aã]o/i.test(label)) level = "Lampião";
+        if (level) {
+          active.exams.push({ level, examPdfUrl: url });
+        }
+      }
+    }
+  }
+
+  for (const sec of sections) {
+    for (const ex of sec.exams) {
+      upsertMap(map, {
+        olympiad: "mandacaru",
+        year: sec.year,
+        edition: `Mandacaru ${sec.year}`,
+        phase: sec.phase,
+        level: ex.level,
+        variant: "",
+        examPdfUrl: ex.examPdfUrl,
+        answerKeyUrl: sec.answerKeyUrl,
+        solutionUrl: "",
+        officialPortalUrl: MANDACARU_PORTAL,
+      });
+    }
+  }
+  console.log(`[Mandacaru] Seções processadas: ${sections.length}`);
+}
+
+async function collectObm(map) {
+  const html = await fetchText(OBM_PORTAL);
+  const links = [...html.matchAll(/<a[^>]*href="(https:\/\/www\.obm\.org\.br\/content\/uploads\/[^"]+\.pdf)"[^>]*>([\s\S]*?)<\/a>/gi)];
+  let count = 0;
+
+  for (const m of links) {
+    const url = m[1].trim();
+    const fname = url.split("/").pop() || "";
+    const text = stripTags(m[2] || "");
+
+    // Apenas provas nacionais da OBM (ignora internacionais como IMO, EGMO, Cone Sul, etc.)
+    const isObmFile = /(?:^|[_-])obm(?:[_-]|\d)/i.test(fname) || /_OBM_/i.test(fname) || /OBM\d{4}/i.test(fname);
+    if (!isObmFile) continue;
+    if (/imom|ibero|cone|egmo|pagmo|ciim|omcplp|maio|igo|elon|jacob/i.test(fname)) continue;
+
+    const yearMatch = (fname + " " + text).match(/(199\d|20[0-2]\d)/);
+    if (!yearMatch) continue;
+    const year = Number(yearMatch[1]);
+
+    const phaseMatch = fname.match(/([123])[ªa]?[-_]?fase/i) || text.match(/([123])[ªa]\s*fase/i);
+    const phase = phaseMatch ? `${phaseMatch[1]}ª Fase` : "Fase Única";
+
+    let level = "";
+    if (/nivel[-_]?1|_n1(?:_|\.)|n1_/i.test(fname) || /n[ií]vel\s*1/i.test(text)) level = "Nível 1";
+    else if (/nivel[-_]?2|_n2(?:_|\.)|n2_/i.test(fname) || /n[ií]vel\s*2/i.test(text)) level = "Nível 2";
+    else if (/nivel[-_]?3|_n3(?:_|\.)|n3_/i.test(fname) || /n[ií]vel\s*3/i.test(text)) level = "Nível 3";
+    else if (/nivel[-_]?u|_nu(?:_|\.)|nu_|universit/i.test(fname) || /universit/i.test(text)) level = "Universitário";
+    else if (/todos|n1.*n2.*n3|123u/i.test(fname)) level = "Todos os níveis";
+    if (!level) level = "Geral";
+
+    let variant = "";
+    if (/dia[-_]?1/i.test(fname)) variant = "Dia 1";
+    else if (/dia[-_]?2/i.test(fname)) variant = "Dia 2";
+
+    const isAnswerKey = /gabarito/i.test(fname) || /gabarito/i.test(text);
+    const isSolution = /solu[cç]/i.test(fname) || /solu[cç]/i.test(text);
+
+    upsertMap(map, {
+      olympiad: "obm",
+      year,
+      edition: `OBM ${year}`,
+      phase,
+      level,
+      variant,
+      examPdfUrl: isAnswerKey || isSolution ? "" : url,
+      answerKeyUrl: isAnswerKey ? url : "",
+      solutionUrl: isSolution ? url : "",
+      officialPortalUrl: OBM_PORTAL,
+    });
+    count += 1;
+  }
+  console.log(`[OBM] Links nacionais processados: ${count}`);
+}
+
+async function collectOba(map) {
+  const html = await fetchText(OBA_PORTAL);
+  const pdfUrls = [
+    ...new Set(
+      [...html.matchAll(/https?:\/\/[^"'\s<>]+\.pdf/gi)].map((m) => m[0].trim())
+    ),
+  ];
+
+  let count = 0;
+  for (const url of pdfUrls) {
+    let decoded;
+    try {
+      decoded = decodeURIComponent(url.split("/").pop() || "");
+    } catch {
+      decoded = url.split("/").pop() || "";
+    }
+
+    const isObafog = /obafog|mobfog|foguete/i.test(decoded);
+    const yearMatch = decoded.match(/(199\d|20[0-2]\d)/);
+    if (!yearMatch) continue;
+    const year = Number(yearMatch[1]);
+
+    const levelMatch = decoded.match(/n[ií]vel\s*[-_]?\s*([1-4])/i);
+    const level = levelMatch ? `Nível ${levelMatch[1]}` : "Geral";
+
+    const isGabarito = /gabarito/i.test(decoded);
+    const isComentado = /comentad/i.test(decoded);
+    const phase = /seletiva/i.test(decoded) ? "Seletiva" : "Fase Única";
+    const edMatch = decoded.match(/(\d+)\s*[ªa°]?\s*OBA/i);
+    const edition = isObafog
+      ? `OBAFOG ${year}`
+      : edMatch
+        ? `${edMatch[1]}ª OBA`
+        : `OBA ${year}`;
+
+    upsertMap(map, {
+      olympiad: isObafog ? "obafog" : "oba",
+      year,
+      edition,
+      phase,
+      level,
+      variant: "",
+      examPdfUrl: isGabarito ? "" : url,
+      answerKeyUrl: isGabarito ? url : "",
+      solutionUrl: isComentado ? url : "",
+      officialPortalUrl: OBA_PORTAL,
+    });
+    count += 1;
+  }
+  console.log(`[OBA/OBAFOG] PDFs processados: ${count}`);
+}
+
+async function main() {
+  const map = new Map();
+  await collectObmep(map);
+  await collectMandacaru(map);
+  await collectObm(map);
+  await collectOba(map);
+
+  // Mantém apenas itens que têm pelo menos a URL da prova ou gabarito (se só tiver gabarito, usa como referência principal)
+  const items = [];
+  for (const raw of map.values()) {
+    const examPdfUrl = raw.examPdfUrl || raw.answerKeyUrl || raw.solutionUrl;
+    if (!examPdfUrl) continue;
+    items.push({
+      ...raw,
+      examPdfUrl,
+    });
+  }
+
+  items.sort((a, b) => {
+    if (a.olympiad !== b.olympiad) return a.olympiad.localeCompare(b.olympiad);
+    if (a.year !== b.year) return b.year - a.year;
+    if (a.phase !== b.phase) return a.phase.localeCompare(b.phase, "pt-BR");
+    if (a.level !== b.level) return a.level.localeCompare(b.level, "pt-BR", { numeric: true });
+    return (a.variant || "").localeCompare(b.variant || "", "pt-BR", { numeric: true });
+  });
+
+  await fs.mkdir(path.dirname(OUT_FILE), { recursive: true });
+  await fs.writeFile(OUT_FILE, JSON.stringify(items, null, 2) + "\n", "utf8");
+
+  const byOlympiad = {};
+  for (const it of items) {
+    byOlympiad[it.olympiad] = (byOlympiad[it.olympiad] || 0) + 1;
+  }
+  console.log(`[Seed JSON] Salvo em ${OUT_FILE}`);
+  console.log("[Seed JSON] Totais por olimpíada:", byOlympiad);
+  console.log(`[Seed JSON] Total geral: ${items.length}`);
+}
+
+main().catch((err) => {
+  console.error("[Collect] Erro:", err);
+  process.exit(1);
+});

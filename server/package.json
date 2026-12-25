@@ -8,6 +8,7 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
+    "collect:exams": "node src/scripts/collectOfficialLinks.mjs",
     "seed": "tsx src/scripts/seed.ts"
   },
   "dependencies": {
