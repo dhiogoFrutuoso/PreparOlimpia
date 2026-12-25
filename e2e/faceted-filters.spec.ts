@@ -140,86 +140,91 @@ test.describe("Filtros multifacetados dependentes (examquestiontags)", () => {
     });
   });
 
-  test("permite multi-seleção, cálculo cruzado, sincronização na URL e PDF oficial", async ({
+  test("permite multi-seleção via select, linhas agrupadas por categoria, URL sync e PDF oficial", async ({
     page,
-    isMobile,
   }) => {
     await page.goto("/atividades/matematica/conteudos/algebra", {
       waitUntil: "networkidle",
     });
 
-    if (isMobile) {
-      await page.getByRole("button", { name: /Filtros/i }).click();
-    }
+    const olympiadSelect = page.locator("#topic-filter-olympiad");
+    const yearSelect = page.locator("#topic-filter-year");
+    const levelSelect = page.locator("#topic-filter-level");
 
-    // 1. Selecionar Canguru → deve manter apenas anos/níveis existentes para a Canguru
-    const olympiadGroup = page.locator("fieldset.facet-group").filter({
-      has: page.locator("legend", { hasText: /^Olimpíada/ }),
-    });
-    const yearGroup = page.locator("fieldset.facet-group").filter({
-      has: page.locator("legend", { hasText: /^Ano/ }),
-    });
-    const levelGroup = page.locator("fieldset.facet-group").filter({
-      has: page.locator("legend", { hasText: /^Nível/ }),
-    });
+    // Apenas a linha de Tema (padrão da rota) deve aparecer inicialmente
+    await expect(
+      page.locator(".facet-group").filter({ hasText: /^Olimpíada/i })
+    ).toHaveCount(0);
+    await expect(
+      page.locator(".facet-group").filter({ hasText: /^Ano/i })
+    ).toHaveCount(0);
+    await expect(
+      page.locator(".facet-group").filter({ hasText: /^Tema/i })
+    ).toHaveCount(1);
 
-    await olympiadGroup.getByText("Canguru", { exact: true }).click();
+    // 1. Selecionar Canguru → cria linha Olimpíada e filtra anos/níveis da Canguru
+    await olympiadSelect.selectOption("canguru");
     await expect(page).toHaveURL(/olympiad=canguru/);
 
-    // Nível exclusivo da OBMEP não deve aparecer para Canguru
-    await expect(levelGroup.getByText("Nível 1", { exact: true })).toHaveCount(0);
-    // Nível da Canguru deve aparecer
-    await expect(levelGroup.getByText(/Nível B \(Benjamin\)/)).toBeVisible();
+    await expect(
+      levelSelect.locator("option", { hasText: /^Nível 1 \(/ })
+    ).toHaveCount(0);
+    await expect(
+      levelSelect.locator("option", { hasText: /Nível B \(Benjamin\)/ })
+    ).toHaveCount(1);
 
     // 2. Empilhar OBMEP junto com Canguru (união dentro do mesmo filtro)
-    await olympiadGroup.getByText("OBMEP", { exact: true }).click();
+    await olympiadSelect.selectOption("obmep");
     await expect(page).toHaveURL(/olympiad=canguru%2Cobmep|olympiad=canguru,obmep/);
-    await expect(levelGroup.getByText("Nível 1", { exact: true })).toBeVisible();
+    await expect(
+      levelSelect.locator("option", { hasText: /^Nível 1 \(/ })
+    ).toHaveCount(1);
 
-    // 3. Selecionar múltiplos anos (2023 + 2024)
-    await yearGroup.getByText("2024", { exact: true }).click();
-    await yearGroup.getByText("2023", { exact: true }).click();
+    // 3. Selecionar múltiplos anos (2024 + 2023) → cria linha Ano separada abaixo de Olimpíada
+    await yearSelect.selectOption("2024");
+    await yearSelect.selectOption("2023");
     await expect(page).toHaveURL(/year=2024%2C2023|year=2024,2023/);
+
+    // Ordem das linhas selecionadas: Olimpíada, Ano, Tema
+    const groupTitles = await page.locator(".facet-group .facet-legend").allTextContents();
+    expect(groupTitles).toEqual(["Olimpíada", "Ano", "Tema"]);
 
     // 4. Recarregar página → estado deve permanecer sincronizado pela URL
     await page.reload({ waitUntil: "networkidle" });
     await expect(
-      page.locator(".active-filter-chips").getByRole("button", {
-        name: /Olimpíada: Canguru/i,
-      })
+      page.getByRole("button", { name: /Remover filtro Olimpíada: Canguru/i })
     ).toBeVisible();
     await expect(
-      page.locator(".active-filter-chips").getByRole("button", {
-        name: /Olimpíada: OBMEP/i,
-      })
+      page.getByRole("button", { name: /Remover filtro Olimpíada: OBMEP/i })
     ).toBeVisible();
     await expect(
-      page.locator(".active-filter-chips").getByRole("button", {
-        name: /Ano: 2024/i,
-      })
+      page.getByRole("button", { name: /Remover filtro Ano: 2024/i })
     ).toBeVisible();
 
-    // 5. Verificar que os links de abertura continuam apontando para PDF oficial externo
+    // 5. Remover filtro pelo X do card
+    await page.getByRole("button", { name: /Remover filtro Ano: 2023/i }).click();
+    await expect(page).toHaveURL(/year=2024(?!,)/);
+
+    // 6. Verificar que os links de abertura continuam apontando para PDF oficial externo
     const pdfLinks = page.locator("a.btn-exam-primary");
     await expect(pdfLinks.first()).toBeVisible();
     const href = await pdfLinks.first().getAttribute("href");
     expect(href).toMatch(/^https?:\/\//);
     await expect(pdfLinks.first()).toHaveAttribute("target", "_blank");
 
-    // 6. Zero overflow horizontal
+    // 7. Zero overflow horizontal
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth + 1
     );
     expect(overflow).toBe(false);
 
-    // 7. Limpar filtros deve remover parâmetros da URL
+    // 8. Limpar filtros deve remover parâmetros da URL
     await page.getByRole("button", { name: "Limpar filtros" }).first().click();
     await expect(page).toHaveURL(/\/atividades\/matematica\/conteudos\/algebra$/);
   });
 
   test("selecionar ano 2018 remove olimpíadas sem questões em 2018", async ({
     page,
-    isMobile,
   }) => {
     const sample2018 = seedData.filter((q) => q.year === 2018);
     const olympiadsIn2018 = new Set(sample2018.map((q) => q.olympiad));
@@ -228,25 +233,20 @@ test.describe("Filtros multifacetados dependentes (examquestiontags)", () => {
       waitUntil: "networkidle",
     });
 
-    if (isMobile) {
-      await page.getByRole("button", { name: /Filtros/i }).click();
-    }
-
-    const yearGroup = page.locator("fieldset.facet-group").filter({
-      has: page.locator("legend", { hasText: /^Ano/ }),
-    });
-    const olympiadGroup = page.locator("fieldset.facet-group").filter({
-      has: page.locator("legend", { hasText: /^Olimpíada/ }),
-    });
-
-    await yearGroup.getByText("2018", { exact: true }).click();
+    await page.locator("#topic-filter-year").selectOption("2018");
     await expect(page).toHaveURL(/year=2018/);
 
+    const olympiadSelect = page.locator("#topic-filter-olympiad");
+
     if (!olympiadsIn2018.has("mandacaru")) {
-      await expect(olympiadGroup.getByText("Mandacaru", { exact: true })).toHaveCount(0);
+      await expect(
+        olympiadSelect.locator("option", { hasText: /^Mandacaru/ })
+      ).toHaveCount(0);
     }
     if (!olympiadsIn2018.has("canguru")) {
-      await expect(olympiadGroup.getByText("Canguru", { exact: true })).toHaveCount(0);
+      await expect(
+        olympiadSelect.locator("option", { hasText: /^Canguru/ })
+      ).toHaveCount(0);
     }
   });
 });

@@ -1,13 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   LuArrowLeft,
-  LuChevronDown,
   LuExternalLink,
   LuFileCheck2,
   LuFileText,
   LuFilterX,
   LuLightbulb,
-  LuSlidersHorizontal,
   LuX,
 } from "react-icons/lu";
 import { Link, useParams, useSearchParams } from "react-router-dom";
@@ -176,7 +174,6 @@ export function ConteudoTopicPage() {
   const [facets, setFacets] = useState<ExamQuestionFacets>(EMPTY_FACETS);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [errorMessage, setErrorMessage] = useState("");
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   useEffect(() => {
     if (!topicMeta) return;
@@ -239,12 +236,33 @@ export function ConteudoTopicPage() {
     difficultyParam,
   ]);
 
-  function toggleFilterValue(key: FilterKey, value: string) {
+  function addFilterValue(key: FilterKey, value: string) {
+    if (!value) return;
     const current = selectedByKey[key];
-    const exists = current.includes(value);
-    const nextValues = exists
-      ? current.filter((item) => item !== value)
-      : [...current, value];
+    if (current.includes(value)) return;
+    const nextValues = [...current, value];
+
+    const next = new URLSearchParams(searchParams);
+    if (key === "topic") {
+      if (
+        nextValues.length === 1 &&
+        topicMeta &&
+        nextValues[0] === topicMeta.slug
+      ) {
+        next.delete("topic");
+      } else {
+        next.set("topic", nextValues.join(","));
+      }
+    } else {
+      next.set(key, nextValues.join(","));
+    }
+
+    setSearchParams(next, { replace: true });
+  }
+
+  function removeFilterValue(key: FilterKey, value: string) {
+    const current = selectedByKey[key];
+    const nextValues = current.filter((item) => item !== value);
 
     const next = new URLSearchParams(searchParams);
     if (key === "topic") {
@@ -283,28 +301,6 @@ export function ConteudoTopicPage() {
       extraTopicFilter
   );
 
-  const activeChips = useMemo(() => {
-    const chips: Array<{ key: FilterKey; value: string; label: string }> = [];
-    const order: FilterKey[] = [
-      "olympiad",
-      "year",
-      "level",
-      "phase",
-      "topic",
-      "difficulty",
-    ];
-    for (const key of order) {
-      for (const value of selectedByKey[key]) {
-        chips.push({
-          key,
-          value,
-          label: `${FILTER_LABELS[key]}: ${formatOptionLabel(key, value)}`,
-        });
-      }
-    }
-    return chips;
-  }, [selectedByKey]);
-
   const facetGroups = useMemo(() => {
     const topicOrder = new Map(MATEMATICA_TOPICOS.map((t, i) => [t.slug, i]));
     const diffOrder = new Map([
@@ -317,6 +313,7 @@ export function ConteudoTopicPage() {
       {
         key: "olympiad" as FilterKey,
         title: "Olimpíada",
+        placeholder: "Selecionar olimpíada",
         options: mergeSelectedWithOptions(
           facets.olympiads,
           selectedOlympiads,
@@ -326,16 +323,17 @@ export function ConteudoTopicPage() {
       {
         key: "year" as FilterKey,
         title: "Ano",
+        placeholder: "Selecionar ano",
         options: mergeSelectedWithOptions(
           facets.years,
           selectedYears,
           (a, b) => Number(b.value) - Number(a.value)
         ),
-        compact: true,
       },
       {
         key: "level" as FilterKey,
         title: "Nível",
+        placeholder: "Selecionar nível",
         options: mergeSelectedWithOptions(
           facets.levels,
           selectedLevels,
@@ -345,6 +343,7 @@ export function ConteudoTopicPage() {
       {
         key: "phase" as FilterKey,
         title: "Fase",
+        placeholder: "Selecionar fase",
         options: mergeSelectedWithOptions(
           facets.phases,
           selectedPhases,
@@ -354,6 +353,7 @@ export function ConteudoTopicPage() {
       {
         key: "topic" as FilterKey,
         title: "Tema",
+        placeholder: "Selecionar tema",
         options: mergeSelectedWithOptions(
           facets.topics,
           selectedTopics,
@@ -363,6 +363,7 @@ export function ConteudoTopicPage() {
       {
         key: "difficulty" as FilterKey,
         title: "Dificuldade",
+        placeholder: "Selecionar dificuldade",
         options: mergeSelectedWithOptions(
           facets.difficulties,
           selectedDifficulties,
@@ -379,6 +380,25 @@ export function ConteudoTopicPage() {
     selectedTopics,
     selectedDifficulties,
   ]);
+
+  const activeCategoryRows = useMemo(
+    () =>
+      facetGroups
+        .filter((group) => selectedByKey[group.key].length > 0)
+        .map((group) => ({
+          key: group.key,
+          title: group.title,
+          values: selectedByKey[group.key].map((value) => {
+            const match = group.options.find((opt) => opt.value === value);
+            return {
+              value,
+              label: formatOptionLabel(group.key, value),
+              count: match?.count,
+            };
+          }),
+        })),
+    [facetGroups, selectedByKey]
+  );
 
   if (!topicMeta) {
     return (
@@ -405,10 +425,6 @@ export function ConteudoTopicPage() {
       </section>
     );
   }
-
-  const activeNonDefaultCount = activeChips.filter(
-    (chip) => !(chip.key === "topic" && chip.value === topicMeta.slug && !extraTopicFilter)
-  ).length;
 
   return (
     <section className="view active editorial-section" aria-labelledby="topic-title">
@@ -445,111 +461,88 @@ export function ConteudoTopicPage() {
         role="region"
         aria-label="Filtros multifacetados de questões"
       >
-        <div className="faceted-filters-header">
-          <button
-            type="button"
-            className="faceted-mobile-toggle"
-            aria-expanded={mobileFiltersOpen}
-            aria-controls="faceted-groups-panel"
-            onClick={() => setMobileFiltersOpen((prev) => !prev)}
-          >
-            <LuSlidersHorizontal className="inline-icon" aria-hidden="true" />
-            <span>
-              Filtros
-              {activeNonDefaultCount > 0 ? ` (${activeNonDefaultCount})` : ""}
-            </span>
-            <LuChevronDown
-              className={`inline-icon chevron${mobileFiltersOpen ? " open" : ""}`}
-              aria-hidden="true"
-            />
-          </button>
-
-          <p className="faceted-filters-hint">
-            Combine vários valores no mesmo filtro e cruze olimpíadas, anos, níveis,
-            fases, temas e dificuldades.
-          </p>
-
-          {hasFilters && (
-            <button
-              type="button"
-              className="btn-filter-clear"
-              onClick={clearFilters}
-            >
-              <LuFilterX className="inline-icon" aria-hidden="true" />
-              <span>Limpar filtros</span>
-            </button>
-          )}
-        </div>
-
-        {activeChips.length > 0 && (
-          <div className="active-filter-chips" aria-label="Filtros ativos">
-            {activeChips.map((chip) => (
-              <button
-                key={`${chip.key}:${chip.value}`}
-                type="button"
-                className="active-chip"
-                onClick={() => toggleFilterValue(chip.key, chip.value)}
-                aria-label={`Remover filtro ${chip.label}`}
-              >
-                <span>{chip.label}</span>
-                <LuX className="inline-icon" aria-hidden="true" />
-              </button>
-            ))}
-          </div>
-        )}
-
-        <div
-          id="faceted-groups-panel"
-          className={`faceted-groups${mobileFiltersOpen ? " open" : ""}`}
-        >
+        <div className="editorial-filter-bar cols-6">
           {facetGroups.map((group) => {
             const selected = selectedByKey[group.key];
-            return (
-              <fieldset
-                key={group.key}
-                className={`facet-group${group.compact ? " compact" : ""}`}
-              >
-                <legend className="facet-legend">
-                  <span>{group.title}</span>
-                  {selected.length > 0 && (
-                    <span className="facet-selected-count tabular-num">
-                      {selected.length}
-                    </span>
-                  )}
-                </legend>
+            const availableOptions = group.options.filter(
+              (opt) => !selected.includes(opt.value)
+            );
+            const selectId = `topic-filter-${group.key}`;
 
-                {group.options.length === 0 ? (
-                  <p className="facet-empty">Sem opções disponíveis</p>
-                ) : (
-                  <div className="facet-options">
-                    {group.options.map((opt) => {
-                      const isChecked = selected.includes(opt.value);
-                      const label = formatOptionLabel(group.key, opt.value);
-                      return (
-                        <label
-                          key={opt.value}
-                          className={`facet-chip${isChecked ? " checked" : ""}${
-                            opt.count === 0 && !isChecked ? " empty" : ""
-                          }`}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={isChecked}
-                            onChange={() => toggleFilterValue(group.key, opt.value)}
-                          />
-                          <span className="facet-chip-label">{label}</span>
-                          <span className="facet-chip-count tabular-num">
-                            {opt.count}
-                          </span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                )}
-              </fieldset>
+            return (
+              <div key={group.key} className="form-field">
+                <label htmlFor={selectId}>{group.title}</label>
+                <select
+                  id={selectId}
+                  value=""
+                  disabled={availableOptions.length === 0}
+                  onChange={(e) => addFilterValue(group.key, e.target.value)}
+                >
+                  <option value="">
+                    {availableOptions.length === 0
+                      ? "Todas selecionadas"
+                      : group.placeholder}
+                  </option>
+                  {availableOptions.map((opt) => {
+                    const label = formatOptionLabel(group.key, opt.value);
+                    return (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.count > 0 ? `${label} (${opt.count})` : label}
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
             );
           })}
         </div>
+
+        {(activeCategoryRows.length > 0 || hasFilters) && (
+          <div className="faceted-selected-area">
+            <div className="faceted-selected-header">
+              <span className="faceted-selected-label">Filtros selecionados</span>
+              {hasFilters && (
+                <button
+                  type="button"
+                  className="btn-filter-clear"
+                  onClick={clearFilters}
+                >
+                  <LuFilterX className="inline-icon" aria-hidden="true" />
+                  <span>Limpar filtros</span>
+                </button>
+              )}
+            </div>
+
+            {activeCategoryRows.length > 0 && (
+              <div className="faceted-groups" aria-label="Filtros ativos por categoria">
+                {activeCategoryRows.map((row) => (
+                  <div
+                    key={row.key}
+                    className="facet-group"
+                    role="group"
+                    aria-label={row.title}
+                  >
+                    <span className="facet-legend">{row.title}</span>
+                    <div className="facet-options">
+                      {row.values.map((item) => (
+                        <button
+                          key={`${row.key}:${item.value}`}
+                          type="button"
+                          className="facet-chip selected-card"
+                          onClick={() => removeFilterValue(row.key, item.value)}
+                          aria-label={`Remover filtro ${FILTER_LABELS[row.key]}: ${item.label}`}
+                        >
+                          <span className="facet-chip-label">{item.label}</span>
+                          <LuX className="facet-chip-remove" aria-hidden="true" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {status === "loading" && (
