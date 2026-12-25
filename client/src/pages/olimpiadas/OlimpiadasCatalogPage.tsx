@@ -1,11 +1,13 @@
+import { LuArrowRight } from "react-icons/lu";
 import { Link } from "react-router-dom";
 import { ComingSoonBadge } from "../../components/common/ComingSoonBadge";
-import { NavIcon } from "../../components/common/NavIcon";
 import {
   CanguruEmblem,
   MandacaruEmblem,
-  ObmepSketch,
-  ObmInfinityLogo,
+  ObaEmblem,
+  ObafogEmblem,
+  ObmepLogo,
+  ObmLogo,
 } from "../../components/Emblems";
 import { Breadcrumb } from "../../components/layout/Breadcrumb";
 import { OLIMPIADAS_ASTRONOMIA_ITEMS } from "../../config/navigation";
@@ -58,15 +60,18 @@ export function OlimpiadasCatalogPage() {
         <div className="olympiad-catalog-grid">
           {MATH_CARDS.map((card) => (
             <Link key={card.slug} to={card.to} className="olympiad-item-card">
-              <div className="catalog-emblem" aria-hidden="true">
+              <div className="catalog-emblem">
                 {card.slug === "mandacaru" && <MandacaruEmblem />}
                 {card.slug === "canguru" && <CanguruEmblem />}
-                {card.slug === "obmep" && <ObmepSketch />}
-                {card.slug === "obm" && <ObmInfinityLogo />}
+                {card.slug === "obmep" && <ObmepLogo />}
+                {card.slug === "obm" && <ObmLogo />}
               </div>
               <h3>{card.title}</h3>
               <p>{card.subtitle}</p>
-              <span className="olympiad-item-cta">Acessar guia →</span>
+              <span className="olympiad-item-cta">
+                <span>Acessar guia</span>
+                <LuArrowRight className="inline-icon" aria-hidden="true" />
+              </span>
             </Link>
           ))}
         </div>
@@ -81,8 +86,9 @@ export function OlimpiadasCatalogPage() {
         <div className="upcoming-rows">
           {OLIMPIADAS_ASTRONOMIA_ITEMS.map((item) => (
             <Link key={item.to} to={item.to} className="upcoming-row">
-              <span className="upcoming-row-icon" aria-hidden="true">
-                <NavIcon name={item.icon} className="category-icon" />
+              <span className="upcoming-row-logo">
+                {item.to.endsWith("/oba") && <ObaEmblem />}
+                {item.to.endsWith("/obafog") && <ObafogEmblem />}
               </span>
               <div className="upcoming-row-body">
                 <strong>{item.label}</strong>
@@ -90,7 +96,7 @@ export function OlimpiadasCatalogPage() {
               </div>
               <div className="upcoming-row-end">
                 <ComingSoonBadge compact />
-                <span aria-hidden="true">→</span>
+                <LuArrowRight className="inline-icon" aria-hidden="true" />
               </div>
             </Link>
           ))}

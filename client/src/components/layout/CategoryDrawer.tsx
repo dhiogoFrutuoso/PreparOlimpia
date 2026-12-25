@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { LuChevronDown, LuX } from "react-icons/lu";
 import { Link, useLocation } from "react-router-dom";
 import {
   ACCOUNT_LINKS,
@@ -18,10 +19,7 @@ interface CategoryDrawerProps {
 export function CategoryDrawer({ open, onClose }: CategoryDrawerProps) {
   const location = useLocation();
   const { user, logout } = useAuth();
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({
-    olimpiadas: true,
-    atividades: true,
-  });
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     onClose();
@@ -74,7 +72,7 @@ export function CategoryDrawer({ open, onClose }: CategoryDrawerProps) {
             onClick={onClose}
             aria-label="Fechar menu"
           >
-            ✕
+            <LuX aria-hidden="true" />
           </button>
         </div>
 
@@ -93,29 +91,21 @@ export function CategoryDrawer({ open, onClose }: CategoryDrawerProps) {
               const isOpen = !!expanded[group.id];
               return (
                 <div key={group.id} className="drawer-group">
-                  <div className="drawer-group-row">
-                    <Link
-                      to={group.to}
-                      className="drawer-group-link"
-                      onClick={onClose}
-                    >
-                      <NavIcon name={group.icon} className="drawer-group-icon" />
-                      <span>{group.label}</span>
-                      {group.comingSoon && <ComingSoonBadge compact />}
-                    </Link>
-                    <button
-                      type="button"
-                      className={`drawer-accordion-btn${isOpen ? " open" : ""}`}
-                      onClick={() => toggleGroup(group.id)}
-                      aria-expanded={isOpen}
-                      aria-label={isOpen ? `Recolher ${group.label}` : `Expandir ${group.label}`}
-                    >
-                      <span aria-hidden="true">▾</span>
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    className={`drawer-group-toggle${isOpen ? " open" : ""}`}
+                    onClick={() => toggleGroup(group.id)}
+                    aria-expanded={isOpen}
+                    aria-controls={`drawer-sub-${group.id}`}
+                  >
+                    <NavIcon name={group.icon} className="drawer-group-icon" />
+                    <span className="drawer-group-label">{group.label}</span>
+                    {group.comingSoon && <ComingSoonBadge compact />}
+                    <LuChevronDown className="drawer-accordion-chevron" aria-hidden="true" />
+                  </button>
 
                   {isOpen && (
-                    <ul className="drawer-sublist">
+                    <ul id={`drawer-sub-${group.id}`} className="drawer-sublist">
                       {group.items.map((item) => {
                         const isActive = location.pathname === item.to;
                         return (

@@ -1,3 +1,4 @@
+import { LuArrowRight } from "react-icons/lu";
 import { Link } from "react-router-dom";
 import { ObmepSketch, ObmInfinityLogo } from "../components/Emblems";
 
@@ -46,7 +47,7 @@ export function Nivel3Page() {
             <p>Olimpíada Brasileira de Matemática das Escolas Públicas.</p>
             <Link to="/obmep" className="btn-gold wide">
               <span>Selecionar OBMEP</span>
-              <span aria-hidden="true">→</span>
+              <LuArrowRight className="inline-icon" aria-hidden="true" />
             </Link>
           </div>
         </article>
@@ -61,7 +62,7 @@ export function Nivel3Page() {
             <p>Olimpíada Brasileira de Matemática.</p>
             <Link to="/obm" className="btn-gold wide">
               <span>Selecionar OBM</span>
-              <span aria-hidden="true">→</span>
+              <LuArrowRight className="inline-icon" aria-hidden="true" />
             </Link>
           </div>
         </article>

@@ -1,3 +1,4 @@
+import { LuArrowRight } from "react-icons/lu";
 import { Link } from "react-router-dom";
 import { ComingSoonBadge } from "../../components/common/ComingSoonBadge";
 import {
@@ -106,7 +107,7 @@ export function LandingPage() {
           <div className="hero-cta-row">
             <Link to="/olimpiadas" className="btn-gold">
               <span>Explorar Olimpíadas</span>
-              <span aria-hidden="true">→</span>
+              <LuArrowRight className="inline-icon" aria-hidden="true" />
             </Link>
             <a href="#motivo" className="btn-outline-light">
               Por que o site existe
@@ -236,7 +237,10 @@ export function LandingPage() {
               Mandacaru, Canguru, OBMEP e OBM disponíveis agora. OBA e OBAFOG em
               preparação.
             </p>
-            <span className="entry-link-cta">Explorar olimpíadas →</span>
+            <span className="entry-link-cta">
+              <span>Explorar olimpíadas</span>
+              <LuArrowRight className="inline-icon" aria-hidden="true" />
+            </span>
           </Link>
 
           <Link to="/atividades" className="entry-card">
@@ -246,7 +250,10 @@ export function LandingPage() {
               Matemática (conteúdos, mistos, olimpíadas, ENEM, vestibulares e
               concursos) e Astronomia/Foguetes.
             </p>
-            <span className="entry-link-cta">Abrir atividades →</span>
+            <span className="entry-link-cta">
+              <span>Abrir atividades</span>
+              <LuArrowRight className="inline-icon" aria-hidden="true" />
+            </span>
           </Link>
 
           <Link to="/trilhas" className="entry-card entry-card-muted">
@@ -259,7 +266,10 @@ export function LandingPage() {
               Todas as trilhas, minhas trilhas e metas semanais organizadas por
               prova.
             </p>
-            <span className="entry-link-cta">Ver prévia →</span>
+            <span className="entry-link-cta">
+              <span>Ver prévia</span>
+              <LuArrowRight className="inline-icon" aria-hidden="true" />
+            </span>
           </Link>
         </div>
       </section>
@@ -300,7 +310,7 @@ export function LandingPage() {
         <div className="hero-cta-row">
           <Link to="/olimpiadas" className="btn-gold">
             <span>Ir para Olimpíadas</span>
-            <span aria-hidden="true">→</span>
+            <LuArrowRight className="inline-icon" aria-hidden="true" />
           </Link>
           <Link to="/entrar" className="btn-outline-light">
             Criar conta

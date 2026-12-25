@@ -1,3 +1,4 @@
+import { LuArrowRight } from "react-icons/lu";
 import { Link } from "react-router-dom";
 import { ComingSoonBadge } from "../../components/common/ComingSoonBadge";
 import { NavIcon } from "../../components/common/NavIcon";
@@ -36,7 +37,7 @@ export function MatematicaHubPage() {
           </div>
           <span className="btn-gold">
             <span>Abrir banco</span>
-            <span aria-hidden="true">→</span>
+            <LuArrowRight className="inline-icon" aria-hidden="true" />
           </span>
         </Link>
       )}
@@ -59,7 +60,7 @@ export function MatematicaHubPage() {
               </div>
               <div className="upcoming-row-end">
                 <ComingSoonBadge compact />
-                <span aria-hidden="true">→</span>
+                <LuArrowRight className="inline-icon" aria-hidden="true" />
               </div>
             </Link>
           ))}

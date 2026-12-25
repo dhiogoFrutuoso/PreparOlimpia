@@ -1,3 +1,4 @@
+import { LuArrowRight } from "react-icons/lu";
 import { Link } from "react-router-dom";
 import type { NavIconName } from "../../config/navigation";
 import { ComingSoonBadge } from "./ComingSoonBadge";
@@ -44,7 +45,7 @@ export function CategoryCard({
 
       <span className="category-card-arrow" aria-hidden="true">
         <span>{ctaLabel || (comingSoon ? "Ver prévia" : "Acessar")}</span>
-        <span className="arrow-glyph">→</span>
+        <LuArrowRight className="arrow-glyph inline-icon" />
       </span>
     </Link>
   );

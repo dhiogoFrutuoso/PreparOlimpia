@@ -1,3 +1,4 @@
+import { LuArrowLeft, LuArrowRight } from "react-icons/lu";
 import { Link } from "react-router-dom";
 import type { NavIconName } from "../../config/navigation";
 import { Breadcrumb, type BreadcrumbItem } from "../layout/Breadcrumb";
@@ -49,11 +50,12 @@ export function ComingSoonPage({
 
       <div className="soon-actions left-aligned">
         <Link to={backTo} className="btn-back">
-          ← {backLabel}
+          <LuArrowLeft className="inline-icon" aria-hidden="true" />
+          <span>{backLabel}</span>
         </Link>
         <Link to="/olimpiadas" className="btn-gold">
           <span>Explorar Olimpíadas</span>
-          <span aria-hidden="true">→</span>
+          <LuArrowRight className="inline-icon" aria-hidden="true" />
         </Link>
       </div>
     </section>

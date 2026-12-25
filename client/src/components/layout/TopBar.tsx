@@ -114,15 +114,11 @@ export function TopBar({ onOpenMenu, isMenuOpen }: TopBarProps) {
               <div className="grouped-dropdown" role="menu" aria-label="Menu agrupado de categorias">
                 {NAV_GROUPS.map((group) => (
                   <div key={group.id} className="dropdown-group">
-                    <Link
-                      to={group.to}
-                      className="dropdown-group-title"
-                      onClick={() => setDesktopMenuOpen(false)}
-                    >
+                    <div className="dropdown-group-title">
                       <NavIcon name={group.icon} className="dropdown-group-icon" />
                       <span>{group.label}</span>
                       {group.comingSoon && <ComingSoonBadge compact />}
-                    </Link>
+                    </div>
                     <ul className="dropdown-sublist">
                       {group.items.map((item) => (
                         <li key={item.to}>

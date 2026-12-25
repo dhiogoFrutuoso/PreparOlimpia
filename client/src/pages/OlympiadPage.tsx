@@ -1,10 +1,19 @@
 import { useEffect, useState } from "react";
+import {
+  LuArrowLeft,
+  LuArrowUpRight,
+  LuBrain,
+  LuCircleCheck,
+  LuExternalLink,
+  LuFileText,
+  LuLightbulb,
+} from "react-icons/lu";
 import { Link } from "react-router-dom";
 import {
   CanguruEmblem,
   MandacaruEmblem,
-  ObmepSketch,
-  ObmTriangleLogo,
+  ObmepLogo,
+  ObmLogo,
 } from "../components/Emblems";
 import { Breadcrumb } from "../components/layout/Breadcrumb";
 import { useAuth } from "../context/AuthContext";
@@ -36,6 +45,15 @@ export function OlympiadPage({ slug }: { slug: OlympiadSlug }) {
   const secondaryLinks = data.links.filter((l) => l !== primaryLink);
   const gridColsClass = data.levels.length === 4 ? "cols-4" : "cols-3";
 
+  const logoElement = (
+    <div className="olympiad-logo-tile">
+      {slug === "mandacaru" && <MandacaruEmblem />}
+      {slug === "canguru" && <CanguruEmblem />}
+      {slug === "obmep" && <ObmepLogo />}
+      {slug === "obm" && <ObmLogo />}
+    </div>
+  );
+
   return (
     <section className="view active" aria-labelledby={`title-${slug}`}>
       <Breadcrumb
@@ -46,22 +64,7 @@ export function OlympiadPage({ slug }: { slug: OlympiadSlug }) {
         ]}
       />
       <div className={`olympiad-hero${slug === "obm" ? " reverse-mobile" : ""}`}>
-        {slug === "mandacaru" && (
-          <div className="olympiad-badge-icon">
-            <MandacaruEmblem className="emblem-svg-lg" />
-          </div>
-        )}
-        {slug === "canguru" && (
-          <div className="olympiad-badge-icon">
-            <CanguruEmblem color="#f7a018" className="emblem-svg-lg" />
-          </div>
-        )}
-        {slug === "obmep" && (
-          <div className="olympiad-badge-icon">
-            <ObmepSketch color="#ffffff" />
-          </div>
-        )}
-
+        {slug !== "obm" && logoElement}
         {slug !== "obm" && <div className="vertical-divider" aria-hidden="true" />}
 
         <div>
@@ -73,9 +76,7 @@ export function OlympiadPage({ slug }: { slug: OlympiadSlug }) {
         {slug === "obm" && (
           <>
             <div className="vertical-divider" aria-hidden="true" />
-            <div className="obm-badge-card" aria-hidden="true">
-              <ObmTriangleLogo />
-            </div>
+            {logoElement}
           </>
         )}
       </div>
@@ -105,10 +106,7 @@ export function OlympiadPage({ slug }: { slug: OlympiadSlug }) {
           <h2 className="section-heading">Prepare-se para a prova</h2>
           <div className="prep-grid">
             <div className="prep-step">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
-                <path d="M14 2v6h6M8 13h8M8 17h5" />
-              </svg>
+              <LuFileText aria-hidden="true" />
               <span>
                 Resolva provas
                 <br />
@@ -116,10 +114,7 @@ export function OlympiadPage({ slug }: { slug: OlympiadSlug }) {
               </span>
             </div>
             <div className="prep-step">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="9" />
-                <path d="m8.5 12.5 2.5 2.5 4.5-5" />
-              </svg>
+              <LuCircleCheck aria-hidden="true" />
               <span>
                 Confira os
                 <br />
@@ -127,10 +122,7 @@ export function OlympiadPage({ slug }: { slug: OlympiadSlug }) {
               </span>
             </div>
             <div className="prep-step">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-2Z" />
-                <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-2Z" />
-              </svg>
+              <LuBrain aria-hidden="true" />
               <span>
                 Treine seu
                 <br />
@@ -149,11 +141,7 @@ export function OlympiadPage({ slug }: { slug: OlympiadSlug }) {
             rel="noopener noreferrer"
             className="btn-cta-lg"
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-              <polyline points="15 3 21 3 21 9" />
-              <line x1="10" y1="14" x2="21" y2="3" />
-            </svg>
+            <LuExternalLink aria-hidden="true" />
             <span>{primaryLink.label}</span>
           </a>
 
@@ -167,7 +155,8 @@ export function OlympiadPage({ slug }: { slug: OlympiadSlug }) {
                   rel="noopener noreferrer"
                   className="btn-outline-light"
                 >
-                  {link.label} ↗
+                  <span>{link.label}</span>
+                  <LuArrowUpRight className="inline-icon" aria-hidden="true" />
                 </a>
               ))}
             </div>
@@ -180,7 +169,7 @@ export function OlympiadPage({ slug }: { slug: OlympiadSlug }) {
       <div className={slug === "obmep" ? "light-card tips-card" : "glass-panel tips-panel-dark"}>
         <div className="tips-header">
           <span className="bulb-icon" aria-hidden="true">
-            💡
+            <LuLightbulb />
           </span>
           <h2>Dicas de Preparação</h2>
         </div>
@@ -210,7 +199,8 @@ export function OlympiadPage({ slug }: { slug: OlympiadSlug }) {
 
       <div className="back-wrap">
         <Link to="/olimpiadas" className="btn-back">
-          ← Voltar para Olimpíadas
+          <LuArrowLeft className="inline-icon" aria-hidden="true" />
+          <span>Voltar para Olimpíadas</span>
         </Link>
       </div>
       <div className="tagline-row">

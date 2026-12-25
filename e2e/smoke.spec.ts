@@ -72,10 +72,16 @@ test.describe("PreparOlímpia — Smoke & Responsividade", () => {
       await expect(page.locator(".bottom-nav")).toBeVisible();
       await page.getByRole("button", { name: "Abrir menu de categorias" }).click();
       await expect(page.locator(".drawer-root.open")).toBeVisible();
-      await page.locator(".category-drawer").getByRole("link", { name: "Olimpíadas" }).click();
-      await expect(page).toHaveURL(/\/olimpiadas$/);
+      const drawer = page.locator(".category-drawer");
+      const olimpToggle = drawer.getByRole("button", { name: "Olimpíadas" });
+      await expect(olimpToggle).toHaveAttribute("aria-expanded", "false");
+      await olimpToggle.click();
+      await expect(olimpToggle).toHaveAttribute("aria-expanded", "true");
+      await expect(page).toHaveURL(/\/$/);
+      await drawer.getByRole("link", { name: "Mandacaru" }).click();
+      await expect(page).toHaveURL(/\/olimpiadas\/mandacaru$/);
       await expect(
-        page.getByRole("heading", { name: "Astronomia e Foguetes" })
+        page.getByRole("heading", { name: /Mandacaru/i })
       ).toBeVisible();
     } else {
       await page.getByRole("button", { name: "Categorias" }).click();

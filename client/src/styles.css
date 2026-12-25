@@ -934,7 +934,16 @@ code {
 }
 
 .bulb-icon {
-  font-size: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.45rem;
+  color: #f7b718;
+  flex-shrink: 0;
+}
+
+.tips-card .bulb-icon {
+  color: #d49400;
 }
 
 .tips-header h2 {
@@ -1329,7 +1338,7 @@ code {
 .level-card .coming-soon-badge,
 .dropdown-group-title .coming-soon-badge,
 .dropdown-subitem .coming-soon-badge,
-.drawer-group-link .coming-soon-badge,
+.drawer-group-toggle .coming-soon-badge,
 .drawer-sublink .coming-soon-badge {
   background: rgba(16, 42, 99, 0.1);
   border-color: rgba(16, 42, 99, 0.26);
@@ -1528,14 +1537,16 @@ code {
 }
 
 .drawer-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 44px;
   height: 44px;
   border-radius: 12px;
   border: 1px solid rgba(16, 42, 99, 0.14);
   background: rgba(16, 42, 99, 0.06);
   color: var(--ink-dark);
-  font-size: 1.15rem;
-  font-weight: 800;
+  font-size: 1.25rem;
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -1577,22 +1588,30 @@ code {
   overflow: hidden;
 }
 
-.drawer-group-row {
+.drawer-group-toggle {
+  width: 100%;
   display: flex;
   align-items: center;
+  gap: 10px;
   min-height: 48px;
-}
-
-.drawer-group-link {
-  flex: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
   padding: 11px 12px;
+  border: none;
+  background: transparent;
+  font-family: inherit;
   font-size: 0.94rem;
   font-weight: 800;
   color: #0e2b6b;
-  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.16s ease;
+}
+
+.drawer-group-toggle:hover {
+  background: rgba(16, 42, 99, 0.04);
+}
+
+.drawer-group-label {
+  flex: 1;
   min-width: 0;
 }
 
@@ -1604,19 +1623,15 @@ code {
   flex-shrink: 0;
 }
 
-.drawer-accordion-btn {
-  width: 44px;
-  height: 46px;
-  border: none;
-  background: transparent;
+.drawer-accordion-chevron {
+  width: 18px;
+  height: 18px;
   color: #2f4570;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: transform 0.2s ease;
   flex-shrink: 0;
+  transition: transform 0.2s ease;
 }
 
-.drawer-accordion-btn.open {
+.drawer-group-toggle.open .drawer-accordion-chevron {
   transform: rotate(180deg);
 }
 
@@ -2573,7 +2588,7 @@ body {
 .entry-card .coming-soon-badge,
 .dropdown-group-title .coming-soon-badge,
 .dropdown-subitem .coming-soon-badge,
-.drawer-group-link .coming-soon-badge,
+.drawer-group-toggle .coming-soon-badge,
 .drawer-sublink .coming-soon-badge {
   background: #edf1f8;
   border-color: #cbd6ea;
@@ -2584,7 +2599,7 @@ body {
 .entry-card .soon-dot,
 .dropdown-group-title .soon-dot,
 .dropdown-subitem .soon-dot,
-.drawer-group-link .soon-dot,
+.drawer-group-toggle .soon-dot,
 .drawer-sublink .soon-dot {
   background: #d49400;
 }
@@ -2898,18 +2913,91 @@ body {
 .entry-emblems {
   display: flex;
   align-items: center;
-  gap: 6px;
-  height: 36px;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-height: 40px;
 }
 
 .entry-emblems .mini-emblem {
-  width: 30px;
+  width: auto;
   height: 30px;
+  max-width: 78px;
+  object-fit: contain;
 }
 
-.entry-emblems .emblem-svg {
-  width: 64px;
-  height: 38px;
+.obmep-obm-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mini-emblem-wide {
+  width: auto;
+  height: 28px;
+  max-width: 74px;
+  object-fit: contain;
+}
+
+.olympiad-logo-img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.logo-obmep-light {
+  filter: brightness(0) saturate(100%) invert(14%) sepia(56%) saturate(2250%) hue-rotate(213deg) brightness(88%) contrast(96%);
+}
+
+.logo-on-dark {
+  filter: brightness(0) invert(1);
+}
+
+.logo-multiply {
+  mix-blend-mode: multiply;
+}
+
+.olympiad-logo-tile {
+  width: 196px;
+  height: 108px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid rgba(16, 42, 99, 0.1);
+  box-shadow: 0 10px 28px rgba(4, 14, 38, 0.24);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.upcoming-row-logo {
+  width: 104px;
+  height: 52px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.inline-icon {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+  vertical-align: -0.14em;
+}
+
+.btn-outline-light,
+.btn-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 }
 
 .entry-card h3 {
@@ -2928,6 +3016,9 @@ body {
 }
 
 .entry-link-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   margin-top: 6px;
   font-size: 0.86rem;
   font-weight: 800;
@@ -3107,9 +3198,17 @@ body {
 }
 
 .olympiad-item-card .catalog-emblem {
-  width: 68px;
-  height: 58px;
-  margin-bottom: 4px;
+  width: 100%;
+  max-width: 180px;
+  height: 62px;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.olympiad-item-card .catalog-emblem img {
+  object-position: left center;
 }
 
 .olympiad-item-card h3 {
@@ -3127,6 +3226,9 @@ body {
 }
 
 .olympiad-item-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   margin-top: 4px;
   font-size: 0.84rem;
   font-weight: 800;
@@ -3352,8 +3454,20 @@ body {
   }
 
   .olympiad-item-card .catalog-emblem {
-    width: 56px;
+    max-width: 128px;
     height: 48px;
+  }
+
+  .upcoming-row-logo {
+    width: 82px;
+    height: 44px;
+    padding: 5px 8px;
+  }
+
+  .olympiad-logo-tile {
+    width: 168px;
+    height: 92px;
+    padding: 12px 14px;
   }
 }
 
