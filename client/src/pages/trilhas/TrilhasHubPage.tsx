@@ -10,18 +10,16 @@ export function TrilhasHubPage() {
         items={[{ label: "Início", to: "/" }, { label: "Trilhas de Estudo" }]}
       />
 
-      <div className="olympiad-hero centered-hero">
-        <div>
-          <ComingSoonBadge label="Em breve" />
-          <h1 id="trilhas-title">
-            Trilhas de <span className="text-gold">Estudo</span>
-          </h1>
-          <p className="hero-subline">
-            Rotas organizadas passo a passo para você estudar com constância para
-            olimpíadas, ENEM, vestibulares e concursos.
-          </p>
+      <header className="page-intro">
+        <div className="page-intro-title-row">
+          <h1 id="trilhas-title">Trilhas de Estudo</h1>
+          <ComingSoonBadge />
         </div>
-      </div>
+        <p>
+          Rotas organizadas passo a passo para manter constância durante o ano
+          todo em olimpíadas, ENEM, vestibulares e concursos.
+        </p>
+      </header>
 
       <div className="category-grid">
         {TRILHAS_ITEMS.map((item) => (
@@ -36,8 +34,8 @@ export function TrilhasHubPage() {
         ))}
       </div>
 
-      <div className="glass-panel">
-        <h2 className="section-heading">Trilhas previstas no planejamento</h2>
+      <section className="open-section">
+        <h2 className="section-heading">Provas previstas nas trilhas</h2>
         <div className="tag-cloud">
           {[
             "OBMEP",
@@ -55,7 +53,7 @@ export function TrilhasHubPage() {
             </span>
           ))}
         </div>
-      </div>
+      </section>
     </section>
   );
 }

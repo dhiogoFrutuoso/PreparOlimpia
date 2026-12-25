@@ -15,18 +15,16 @@ export function OlimpiadasAtividadesPage() {
         ]}
       />
 
-      <div className="olympiad-hero centered-hero">
-        <div>
-          <ComingSoonBadge label="Em breve" />
-          <h1 id="mat-olimp-title">
-            Questões por <span className="text-gold">Olimpíada</span>
-          </h1>
-          <p className="hero-subline">
-            Escolha uma competição para acessar o filtro de questões autorais
-            inspiradas no estilo e nos níveis daquela prova.
-          </p>
+      <header className="page-intro">
+        <div className="page-intro-title-row">
+          <h1 id="mat-olimp-title">Questões por Olimpíada</h1>
+          <ComingSoonBadge />
         </div>
-      </div>
+        <p>
+          Escolha uma competição para abrir o filtro de questões autorais
+          inspiradas no estilo daquela prova.
+        </p>
+      </header>
 
       <div className="category-grid two-col">
         {OLIMPIADAS_MATEMATICA_ITEMS.map((item) => {

@@ -27,33 +27,33 @@ export function ComingSoonPage({
     <section className="view active">
       <Breadcrumb items={breadcrumbs} />
 
-      <div className="olympiad-hero centered-hero soon-hero">
-        <div className="soon-icon-orb" aria-hidden="true">
-          <NavIcon name={icon} className="soon-icon-svg" />
-        </div>
-        <div>
+      <header className="page-intro">
+        <div className="page-intro-title-row">
+          <span className="page-intro-icon" aria-hidden="true">
+            <NavIcon name={icon} className="category-icon" />
+          </span>
           <ComingSoonBadge label="Em breve" />
-          <h1>{title}</h1>
-          <p className="hero-subline">{description}</p>
         </div>
-      </div>
+        <h1>{title}</h1>
+        <p>{description}</p>
+      </header>
 
-      <div className="glass-panel narrow-panel">
-        <h2 className="section-heading">O que vai entrar aqui</h2>
-        <ul className="info-list">
+      <div className="paper-band compact-band">
+        <h2>O que vai entrar nesta área</h2>
+        <ul className="paper-check-list">
           {plannedFeatures.map((item) => (
             <li key={item}>{item}</li>
           ))}
         </ul>
       </div>
 
-      <div className="soon-actions">
+      <div className="soon-actions left-aligned">
         <Link to={backTo} className="btn-back">
           ← {backLabel}
         </Link>
         <Link to="/olimpiadas" className="btn-gold">
           <span>Explorar Olimpíadas</span>
-          <span aria-hidden="true">›</span>
+          <span aria-hidden="true">→</span>
         </Link>
       </div>
     </section>

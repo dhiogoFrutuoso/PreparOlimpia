@@ -7,14 +7,12 @@ export function SobrePage() {
         items={[{ label: "Início", to: "/" }, { label: "Sobre o site" }]}
       />
 
-      <div className="olympiad-hero centered-hero">
-        <div>
-          <span className="eyebrow">— Propósito —</span>
-          <h1 id="sobre-title">
-            Sobre o <span className="text-gold">PreparOlímpia</span>
-          </h1>
-        </div>
-      </div>
+      <header className="page-intro">
+        <h1 id="sobre-title">Sobre o PreparOlímpia</h1>
+        <p>
+          Proposta, foco de estudo e regras de curadoria de links oficiais.
+        </p>
+      </header>
 
       <div className="glass-panel">
         <h2 className="section-heading">O que o site busca</h2>

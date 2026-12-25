@@ -30,10 +30,10 @@ export function CategoryCard({
       className={`category-card category-card-${variant}${comingSoon ? " is-soon" : ""}`}
     >
       <div className="category-card-top">
-        <span className="category-icon-wrap" aria-hidden="true">
+        <span className="category-icon-inline" aria-hidden="true">
           <NavIcon name={icon} className="category-icon" />
         </span>
-        {comingSoon && <ComingSoonBadge />}
+        {comingSoon && <ComingSoonBadge compact />}
       </div>
 
       <div className="category-card-body">
@@ -43,7 +43,8 @@ export function CategoryCard({
       </div>
 
       <span className="category-card-arrow" aria-hidden="true">
-        {ctaLabel || (comingSoon ? "Ver prévia" : "Acessar")} <span>›</span>
+        <span>{ctaLabel || (comingSoon ? "Ver prévia" : "Acessar")}</span>
+        <span className="arrow-glyph">→</span>
       </span>
     </Link>
   );

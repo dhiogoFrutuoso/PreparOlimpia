@@ -15,18 +15,16 @@ export function ConteudosListPage() {
         ]}
       />
 
-      <div className="olympiad-hero centered-hero">
-        <div>
-          <ComingSoonBadge label="Em breve" />
-          <h1 id="conteudos-title">
-            Conteúdos <span className="text-gold">Específicos</span>
-          </h1>
-          <p className="hero-subline">
-            Estudo direcionado por tema, reunindo resumo, questões filtradas e
-            recomendações de videoaulas gratuitas no mesmo lugar.
-          </p>
+      <header className="page-intro">
+        <div className="page-intro-title-row">
+          <h1 id="conteudos-title">Conteúdos específicos</h1>
+          <ComingSoonBadge />
         </div>
-      </div>
+        <p>
+          Estudo direcionado por tema, reunindo resumo, questões filtradas e
+          videoaulas gratuitas no mesmo lugar.
+        </p>
+      </header>
 
       <div className="category-grid">
         {MATEMATICA_TOPICOS.map((topico) => (

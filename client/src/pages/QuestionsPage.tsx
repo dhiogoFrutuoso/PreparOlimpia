@@ -60,18 +60,13 @@ export function QuestionsPage() {
           { label: "Mistos" },
         ]}
       />
-      <div className="olympiad-hero centered-hero">
-        <div>
-          <span className="eyebrow">— Matemática • Treino Misto —</span>
-          <h1 id="questoes-title">
-            Banco de <span className="text-gold">Questões Autorais</span>
-          </h1>
-          <p className="hero-subline">
-            Questões inéditas filtráveis por olimpíada e dificuldade para
-            praticar vários temas em sequência.
-          </p>
-        </div>
-      </div>
+      <header className="page-intro">
+        <h1 id="questoes-title">Banco de Questões Mistos</h1>
+        <p>
+          Questões inéditas de Matemática filtráveis por olimpíada e
+          dificuldade.
+        </p>
+      </header>
 
       <div className="glass-panel filter-bar">
         <div className="form-field">

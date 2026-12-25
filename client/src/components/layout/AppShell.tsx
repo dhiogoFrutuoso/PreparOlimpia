@@ -16,17 +16,12 @@ export function AppShell() {
   return (
     <>
       <div className="bg-decor" aria-hidden="true">
-        <div className="bg-wave bg-wave-top" />
-        <div className="bg-wave bg-wave-bottom" />
+        <div className="bg-grid-pattern" />
         <span className="math-glyph g1">π</span>
         <span className="math-glyph g2">Σ</span>
         <span className="math-glyph g3">△</span>
-        <span className="math-glyph g4">+</span>
         <span className="math-glyph g5">√x</span>
-        <span className="math-glyph g6">∑</span>
-        <span className="math-glyph g7">π</span>
         <span className="math-glyph g8">∫</span>
-        <span className="math-glyph g9">≠</span>
         <span className="math-glyph g10">α</span>
       </div>
 
@@ -38,17 +33,19 @@ export function AppShell() {
         </main>
 
         <footer className="site-footer">
-          <Link to="/" className="footer-logo" aria-label="Voltar ao início">
-            <BrandLogo small />
-          </Link>
-          <div className="footer-links">
-            <Link to="/sobre">Sobre</Link>
-            <Link to="/contato">Contato</Link>
-            <Link to="/privacidade">Privacidade</Link>
-            <Link to="/termos">Termos</Link>
+          <div className="footer-top">
+            <Link to="/" className="footer-logo" aria-label="Voltar ao início">
+              <BrandLogo small light />
+            </Link>
+            <nav className="footer-links" aria-label="Links do rodapé">
+              <Link to="/sobre">Sobre</Link>
+              <Link to="/contato">Contato</Link>
+              <Link to="/privacidade">Privacidade</Link>
+              <Link to="/termos">Termos</Link>
+            </nav>
           </div>
           <p className="footer-note">
-            Plataforma educacional gratuita • Curadoria de links oficiais: Mandacaru, Canguru de Matemática Brasil, OBMEP/IMPA, OBM e em breve OBA/OBAFOG.
+            Plataforma gratuita de estudo. Links diretos para portais oficiais: Mandacaru, Canguru de Matemática Brasil, OBMEP/IMPA, OBM e, em breve, OBA e OBAFOG.
           </p>
         </footer>
       </div>

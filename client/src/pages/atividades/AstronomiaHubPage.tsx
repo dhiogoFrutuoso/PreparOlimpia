@@ -14,18 +14,16 @@ export function AstronomiaHubPage() {
         ]}
       />
 
-      <div className="olympiad-hero centered-hero">
-        <div>
-          <ComingSoonBadge label="Em breve" />
-          <h1 id="astronomia-title">
-            Astronomia e <span className="text-gold">Foguetes</span>
-          </h1>
-          <p className="hero-subline">
-            Seção especial dedicada à OBA e à OBAFOG, separada das atividades
-            de Matemática.
-          </p>
+      <header className="page-intro">
+        <div className="page-intro-title-row">
+          <h1 id="astronomia-title">Astronomia e Foguetes</h1>
+          <ComingSoonBadge />
         </div>
-      </div>
+        <p>
+          Seção dedicada à OBA e à OBAFOG, separada das atividades de
+          Matemática.
+        </p>
+      </header>
 
       <div className="category-grid two-col">
         {ATIVIDADES_ASTRONOMIA_ITEMS.map((item) => (

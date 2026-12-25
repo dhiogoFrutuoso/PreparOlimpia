@@ -32,7 +32,7 @@ const MATH_CARDS = [
   {
     slug: "obm",
     title: "OBM",
-    subtitle: "Competição nacional com foco em criatividade e demonstrações.",
+    subtitle: "Competição nacional com foco em lógica e demonstrações.",
     to: "/olimpiadas/obm",
   },
 ] as const;
@@ -44,28 +44,20 @@ export function OlimpiadasCatalogPage() {
         items={[{ label: "Início", to: "/" }, { label: "Olimpíadas" }]}
       />
 
-      <div className="olympiad-hero centered-hero">
-        <div>
-          <span className="eyebrow">— Guias e Provas Oficiais —</span>
-          <h1 id="olimpiadas-title">
-            Todas as <span className="text-gold">Olimpíadas</span>
-          </h1>
-          <p className="hero-subline">
-            Escolha a competição para conferir seus níveis oficiais, dicas de
-            preparo e acesso direto às provas anteriores.
-          </p>
-        </div>
-      </div>
+      <header className="page-intro">
+        <h1 id="olimpiadas-title">Olimpíadas</h1>
+        <p>
+          Escolha a competição para conferir seus níveis oficiais, dicas de
+          preparo e links diretos para provas anteriores.
+        </p>
+      </header>
 
-      {/* Matemática */}
       <div className="section-block">
-        <div className="section-title-row">
-          <h2 className="section-heading">Matemática</h2>
-        </div>
+        <h2 className="section-heading">Matemática</h2>
 
         <div className="olympiad-catalog-grid">
           {MATH_CARDS.map((card) => (
-            <article key={card.slug} className="level-card catalog-card">
+            <Link key={card.slug} to={card.to} className="olympiad-item-card">
               <div className="catalog-emblem" aria-hidden="true">
                 {card.slug === "mandacaru" && <MandacaruEmblem />}
                 {card.slug === "canguru" && <CanguruEmblem />}
@@ -73,43 +65,33 @@ export function OlimpiadasCatalogPage() {
                 {card.slug === "obm" && <ObmInfinityLogo />}
               </div>
               <h3>{card.title}</h3>
-              <p className="card-desc">{card.subtitle}</p>
-              <Link to={card.to} className="btn-gold">
-                <span>Acessar guia</span>
-                <span aria-hidden="true">›</span>
-              </Link>
-            </article>
+              <p>{card.subtitle}</p>
+              <span className="olympiad-item-cta">Acessar guia →</span>
+            </Link>
           ))}
         </div>
       </div>
 
-      {/* Astronomia e Foguetes */}
       <div className="section-block">
         <div className="section-title-row">
           <h2 className="section-heading">Astronomia e Foguetes</h2>
           <ComingSoonBadge compact />
         </div>
 
-        <div className="category-grid two-col">
+        <div className="upcoming-rows">
           {OLIMPIADAS_ASTRONOMIA_ITEMS.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              className="category-card category-card-glass is-soon"
-            >
-              <div className="category-card-top">
-                <span className="category-icon-wrap" aria-hidden="true">
-                  <NavIcon name={item.icon} className="category-icon" />
-                </span>
-                <ComingSoonBadge />
-              </div>
-              <div className="category-card-body">
-                <h3>{item.label}</h3>
+            <Link key={item.to} to={item.to} className="upcoming-row">
+              <span className="upcoming-row-icon" aria-hidden="true">
+                <NavIcon name={item.icon} className="category-icon" />
+              </span>
+              <div className="upcoming-row-body">
+                <strong>{item.label}</strong>
                 <p>{item.description}</p>
               </div>
-              <span className="category-card-arrow" aria-hidden="true">
-                Ver prévia <span>›</span>
-              </span>
+              <div className="upcoming-row-end">
+                <ComingSoonBadge compact />
+                <span aria-hidden="true">→</span>
+              </div>
             </Link>
           ))}
         </div>
