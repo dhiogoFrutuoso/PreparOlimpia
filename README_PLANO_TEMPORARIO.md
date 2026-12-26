@@ -27,13 +27,13 @@
 ---
 
 ## Etapa 2 — Cibersegurança (e base de LGPD)
-- [ ] **Rate limiting** e proteção contra força bruta em rotas sensíveis (`/api/auth/*`, futuras rotas de contato e envio de respostas).
-- [ ] **Cabeçalhos de segurança HTTP** completos via `helmet` / `vercel.json` (CSP compatível com o frontend, HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`).
-- [ ] **Sessão e autenticação mais seguras:** avaliar/migrar JWT de `localStorage` para cookie `HttpOnly`, `Secure` e `SameSite`, além de política de senha forte, revogação/logout seguro e proteção CSRF quando usar cookies.
-- [ ] **Proteção anti-bot (CAPTCHA)** (ex.: Cloudflare Turnstile) em cadastro, login após falhas e formulário de contato.
-- [ ] **Validação e endurecimento OWASP Top 10:** revisar entradas com `zod`, checar IDOR/RBAC em rotas autenticadas, sanitização contra XSS e CORS estrito por whitelist.
-- [ ] **Auditoria de dependências e segredos:** rodar `npm audit` em raiz/`client`/`server`, corrigir vulnerabilidades críticas/altas e garantir que `.env` e segredos não sejam expostos.
-- [ ] **Base de LGPD / Legal:** substituir `ComingSoonPage` de `/privacidade` e `/termos` com páginas reais adequadas a público estudantil (incluindo menores de idade), e ligar o formulário de `ContatoPage.tsx` ao backend com proteção anti-spam.
+- [x] **Rate limiting** e proteção contra força bruta em rotas sensíveis (`/api/auth/*`, futuras rotas de contato e envio de respostas).
+- [x] **Cabeçalhos de segurança HTTP** completos via `helmet` / `vercel.json` (CSP compatível com o frontend, HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`).
+- [x] **Sessão e autenticação mais seguras:** avaliar/migrar JWT de `localStorage` para cookie `HttpOnly`, `Secure` e `SameSite`, além de política de senha forte, revogação/logout seguro e proteção CSRF quando usar cookies.
+- [x] **Proteção anti-bot (CAPTCHA)** (ex.: Cloudflare Turnstile) em cadastro, login após falhas e formulário de contato.
+- [x] **Validação e endurecimento OWASP Top 10:** revisar entradas com `zod`, checar IDOR/RBAC em rotas autenticadas, sanitização contra XSS e CORS estrito por whitelist.
+- [x] **Auditoria de dependências e segredos:** rodar `npm audit` em raiz/`client`/`server`, corrigir vulnerabilidades críticas/altas e garantir que `.env` e segredos não sejam expostos.
+- [x] **Base de LGPD / Legal:** substituir `ComingSoonPage` de `/privacidade` e `/termos` com páginas reais adequadas a público estudantil (incluindo menores de idade), e ligar o formulário de `ContatoPage.tsx` ao backend com proteção anti-spam.
 
 ---
 

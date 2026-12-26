@@ -317,5 +317,5 @@ export const ACCOUNT_LINKS: NavItem[] = [
 export const INSTITUTIONAL_LINKS: NavItem[] = [
   { label: "Sobre o site", to: "/sobre", icon: "info" },
   { label: "Contato", to: "/contato", icon: "mail" },
-  { label: "Termos e Privacidade", to: "/privacidade", icon: "shield", comingSoon: true },
+  { label: "Termos e Privacidade", to: "/privacidade", icon: "shield" },
 ];

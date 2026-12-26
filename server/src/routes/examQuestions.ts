@@ -6,6 +6,7 @@ import {
   requireDatabase,
   requireRole,
 } from "../middleware/auth.js";
+import { apiWriteLimiter } from "../middleware/rateLimit.js";
 import {
   ExamQuestionTag,
   MATH_TOPICS,
@@ -343,6 +344,7 @@ examQuestionsRouter.get("/:id", requireDatabase, async (req, res) => {
 
 examQuestionsRouter.post(
   "/",
+  apiWriteLimiter,
   requireDatabase,
   requireAuth,
   requireRole("admin"),
@@ -379,6 +381,7 @@ examQuestionsRouter.post(
 
 examQuestionsRouter.patch(
   "/:id",
+  apiWriteLimiter,
   requireDatabase,
   requireAuth,
   requireRole("admin"),
@@ -422,6 +425,7 @@ examQuestionsRouter.patch(
 
 examQuestionsRouter.delete(
   "/:id",
+  apiWriteLimiter,
   requireDatabase,
   requireAuth,
   requireRole("admin"),

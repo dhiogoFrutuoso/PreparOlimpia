@@ -16,6 +16,9 @@ const CORE_ROUTES = [
   "/atividades/matematica/mistos",
   "/sobre",
   "/contato",
+  "/privacidade",
+  "/termos",
+  "/entrar",
 ];
 
 test.describe("PreparOlímpia — Smoke & Responsividade", () => {

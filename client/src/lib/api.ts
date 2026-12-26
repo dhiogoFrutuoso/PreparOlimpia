@@ -1,4 +1,6 @@
 import type {
+  ContactPayload,
+  ContactResponse,
   ExamQuestionFacetsResponse,
   ExamQuestionsResponse,
   ExamQuestionsSummaryResponse,
@@ -11,41 +13,17 @@ import type {
 } from "../types";
 
 const API_BASE = "/api";
-const TOKEN_KEY = "preparolimpia_token";
-
-export function getStoredToken(): string | null {
-  try {
-    return localStorage.getItem(TOKEN_KEY);
-  } catch {
-    return null;
-  }
-}
-
-export function setStoredToken(token: string | null): void {
-  try {
-    if (token) {
-      localStorage.setItem(TOKEN_KEY, token);
-    } else {
-      localStorage.removeItem(TOKEN_KEY);
-    }
-  } catch {
-    // Ignore storage errors
-  }
-}
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const token = getStoredToken();
   const headers = new Headers(options.headers);
   if (!headers.has("Content-Type") && options.body) {
     headers.set("Content-Type", "application/json");
-  }
-  if (token) {
-    headers.set("Authorization", `Bearer ${token}`);
   }
 
   const response = await fetch(`${API_BASE}${path}`, {
     ...options,
     headers,
+    credentials: "include",
   });
 
   if (!response.ok) {
@@ -97,16 +75,26 @@ export const api = {
       `/questions${query ? `?${query}` : ""}`
     );
   },
-  register(payload: { name: string; email: string; password: string }) {
-    return request<{ token: string; user: UserProfile }>("/auth/register", {
+  register(payload: {
+    name: string;
+    email: string;
+    password: string;
+    turnstileToken?: string;
+  }) {
+    return request<{ user: UserProfile }>("/auth/register", {
       method: "POST",
       body: JSON.stringify(payload),
     });
   },
-  login(payload: { email: string; password: string }) {
-    return request<{ token: string; user: UserProfile }>("/auth/login", {
+  login(payload: { email: string; password: string; turnstileToken?: string }) {
+    return request<{ user: UserProfile }>("/auth/login", {
       method: "POST",
       body: JSON.stringify(payload),
+    });
+  },
+  logout() {
+    return request<{ ok: boolean }>("/auth/logout", {
+      method: "POST",
     });
   },
   me() {
@@ -116,6 +104,12 @@ export const api = {
     return request<{ completedChecklistKeys: string[] }>("/auth/me/checklist", {
       method: "PUT",
       body: JSON.stringify({ keys }),
+    });
+  },
+  submitContact(payload: ContactPayload) {
+    return request<ContactResponse>("/contact", {
+      method: "POST",
+      body: JSON.stringify(payload),
     });
   },
 };

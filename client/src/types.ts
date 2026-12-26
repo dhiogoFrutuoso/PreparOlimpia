@@ -162,3 +162,25 @@ export interface ExamQuestionsSummaryResponse {
   counts: Record<string, number>;
   total: number;
 }
+
+export type ContactSubject =
+  | "duvida"
+  | "sugestao"
+  | "link-quebrado"
+  | "privacidade-lgpd"
+  | "outro";
+
+export interface ContactPayload {
+  name: string;
+  email: string;
+  subject: ContactSubject;
+  message: string;
+  consentLgpd: boolean;
+  website?: string;
+  turnstileToken?: string;
+}
+
+export interface ContactResponse {
+  ok: boolean;
+  message: string;
+}

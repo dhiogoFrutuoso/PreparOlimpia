@@ -1,12 +1,21 @@
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  isTurnstileEnabled,
+  TurnstileWidget,
+} from "../components/common/TurnstileWidget";
 import { useAuth } from "../context/AuthContext";
+
+const PASSWORD_POLICY_HINT =
+  "Use pelo menos 8 caracteres com letra maiúscula, minúscula e número.";
 
 export function AuthPage() {
   const [mode, setMode] = useState<"login" | "register">("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileReset, setTurnstileReset] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
   const [isError, setIsError] = useState(false);
@@ -14,17 +23,50 @@ export function AuthPage() {
   const { login, register, user, logout } = useAuth();
   const navigate = useNavigate();
 
+  function switchMode(nextMode: "login" | "register") {
+    setMode(nextMode);
+    setMessage("");
+    setIsError(false);
+    setTurnstileToken("");
+    setTurnstileReset((prev) => prev + 1);
+  }
+
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    setSubmitting(true);
     setMessage("");
     setIsError(false);
 
+    if (mode === "register") {
+      if (
+        password.length < 8 ||
+        !/[a-z]/.test(password) ||
+        !/[A-Z]/.test(password) ||
+        !/[0-9]/.test(password)
+      ) {
+        setIsError(true);
+        setMessage(PASSWORD_POLICY_HINT);
+        return;
+      }
+    }
+
+    if (isTurnstileEnabled && !turnstileToken) {
+      setIsError(true);
+      setMessage("Conclua a verificação anti-robô antes de continuar.");
+      return;
+    }
+
+    setSubmitting(true);
+
     try {
       if (mode === "login") {
-        await login(email.trim(), password);
+        await login(email.trim(), password, turnstileToken || undefined);
       } else {
-        await register(name.trim(), email.trim(), password);
+        await register(
+          name.trim(),
+          email.trim(),
+          password,
+          turnstileToken || undefined
+        );
       }
       navigate("/");
     } catch (err) {
@@ -32,6 +74,8 @@ export function AuthPage() {
       setMessage(
         err instanceof Error ? err.message : "Erro ao autenticar. Tente novamente."
       );
+      setTurnstileToken("");
+      setTurnstileReset((prev) => prev + 1);
     } finally {
       setSubmitting(false);
     }
@@ -51,12 +95,18 @@ export function AuthPage() {
         <div className="glass-panel narrow-panel text-center">
           <p className="panel-lead">
             Você está conectado com <strong>{user.email}</strong> (perfil:{" "}
-            <strong>{user.role === "admin" ? "Equipe / Autor" : "Estudante"}</strong>).
+            <strong>{user.role === "admin" ? "Administrador" : "Estudante"}</strong>).
           </p>
           <p className="cta-note" style={{ margin: "12px auto 20px" }}>
-            Seu progresso nos checklists de preparação é salvo automaticamente no MongoDB.
+            Seu progresso nos checklists de preparação é salvo automaticamente na sua conta.
           </p>
-          <button type="button" className="btn-gold wide" onClick={logout}>
+          <button
+            type="button"
+            className="btn-gold wide"
+            onClick={() => {
+              void logout();
+            }}
+          >
             Sair da conta
           </button>
         </div>
@@ -90,10 +140,7 @@ export function AuthPage() {
             role="tab"
             aria-selected={mode === "login"}
             className={mode === "login" ? "auth-tab active" : "auth-tab"}
-            onClick={() => {
-              setMode("login");
-              setMessage("");
-            }}
+            onClick={() => switchMode("login")}
           >
             Entrar
           </button>
@@ -102,10 +149,7 @@ export function AuthPage() {
             role="tab"
             aria-selected={mode === "register"}
             className={mode === "register" ? "auth-tab active" : "auth-tab"}
-            onClick={() => {
-              setMode("register");
-              setMessage("");
-            }}
+            onClick={() => switchMode("register")}
           >
             Criar conta
           </button>
@@ -118,9 +162,12 @@ export function AuthPage() {
               <input
                 id="auth-name"
                 type="text"
+                autoComplete="name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Ex: Lucas Pereira"
+                minLength={2}
+                maxLength={100}
                 required
               />
             </div>
@@ -131,9 +178,11 @@ export function AuthPage() {
             <input
               id="auth-email"
               type="email"
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="estudante@exemplo.com"
+              maxLength={160}
               required
             />
           </div>
@@ -143,13 +192,24 @@ export function AuthPage() {
             <input
               id="auth-password"
               type="password"
+              autoComplete={mode === "register" ? "new-password" : "current-password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder={mode === "register" ? "Mínimo 6 caracteres" : "Sua senha"}
-              minLength={mode === "register" ? 6 : 1}
+              placeholder={mode === "register" ? "Mínimo 8 caracteres" : "Sua senha"}
+              minLength={mode === "register" ? 8 : 1}
+              maxLength={128}
               required
             />
+            {mode === "register" && (
+              <span className="form-hint">{PASSWORD_POLICY_HINT}</span>
+            )}
           </div>
+
+          <TurnstileWidget
+            onVerify={(token) => setTurnstileToken(token)}
+            onExpire={() => setTurnstileToken("")}
+            resetSignal={turnstileReset}
+          />
 
           <button type="submit" className="btn-cta-lg form-submit" disabled={submitting}>
             {submitting
@@ -171,7 +231,16 @@ export function AuthPage() {
         </form>
 
         <p className="cta-note text-center" style={{ marginTop: 14 }}>
-          Autenticação integrada ao backend Express + JWT + MongoDB (configure <code>MONGODB_URI</code> e <code>JWT_SECRET</code> em <code>server/.env</code>).
+          Sua sessão usa cookie seguro <code>HttpOnly</code>. Ao continuar, você
+          concorda com nossos{" "}
+          <Link to="/termos" className="legal-inline-link">
+            Termos de Uso
+          </Link>{" "}
+          e{" "}
+          <Link to="/privacidade" className="legal-inline-link">
+            Política de Privacidade
+          </Link>
+          .
         </p>
       </div>
     </section>

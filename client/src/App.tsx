@@ -14,8 +14,10 @@ import { LandingPage } from "./pages/home/LandingPage";
 import { OlimpiadasCatalogPage } from "./pages/olimpiadas/OlimpiadasCatalogPage";
 import { PastExamsPage } from "./pages/olimpiadas/PastExamsPage";
 import { OlympiadPage } from "./pages/OlympiadPage";
+import { PrivacidadePage } from "./pages/PrivacidadePage";
 import { QuestionsPage } from "./pages/QuestionsPage";
 import { SobrePage } from "./pages/SobrePage";
+import { TermosPage } from "./pages/TermosPage";
 import { TrilhasHubPage } from "./pages/trilhas/TrilhasHubPage";
 
 export function App() {
@@ -399,48 +401,8 @@ export function App() {
             />
             <Route path="/sobre" element={<SobrePage />} />
             <Route path="/contato" element={<ContatoPage />} />
-            <Route
-              path="/privacidade"
-              element={
-                <ComingSoonPage
-                  title="Política de Privacidade"
-                  description="Transparência sobre dados, cookies, armazenamento local e direitos do titular (LGPD)."
-                  icon="shield"
-                  plannedFeatures={[
-                    "Detalhamento de quais dados são coletados e por quê.",
-                    "Uso de cookies/localStorage essenciais e opcionais.",
-                    "Canal direto para alteração, exportação ou exclusão de dados.",
-                  ]}
-                  breadcrumbs={[
-                    { label: "Início", to: "/" },
-                    { label: "Privacidade" },
-                  ]}
-                  backTo="/"
-                  backLabel="Voltar ao Início"
-                />
-              }
-            />
-            <Route
-              path="/termos"
-              element={
-                <ComingSoonPage
-                  title="Termos de Uso"
-                  description="Regras de uso gratuito da plataforma, direitos autorais e conduta."
-                  icon="info"
-                  plannedFeatures={[
-                    "Condições de uso gratuito e sem fins comerciais.",
-                    "Política de links oficiais e questões autorais.",
-                    "Regras de boa convivência para futuras áreas de comunidade.",
-                  ]}
-                  breadcrumbs={[
-                    { label: "Início", to: "/" },
-                    { label: "Termos de uso" },
-                  ]}
-                  backTo="/"
-                  backLabel="Voltar ao Início"
-                />
-              }
-            />
+            <Route path="/privacidade" element={<PrivacidadePage />} />
+            <Route path="/termos" element={<TermosPage />} />
 
             {/* Redirecionamentos de compatibilidade */}
             <Route path="/nivel-1" element={<Navigate to="/olimpiadas/mandacaru" replace />} />

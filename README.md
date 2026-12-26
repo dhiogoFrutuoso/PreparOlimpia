@@ -28,7 +28,7 @@ Princípios do projeto:
 | --- | --- |
 | **Raiz (Monorepo simples)** | `npm` scripts, `concurrently` `^9.1.2`, ESM (`"type": "module"`) |
 | **Frontend (`client/`)** | React `^19.0.0`, React DOM `^19.0.0`, React Router DOM `^7.4.0`, `react-icons` `^5.7.0`, TypeScript `^5.8.2`, Vite `^6.2.1`, CSS puro (`src/styles.css`) |
-| **Backend (`server/`)** | Node.js, Express `^5.1.0`, TypeScript `^5.8.2`, `tsx` `^4.19.3`, Mongoose `^9.13.6` (MongoDB), Zod `^4.6.7`, `jsonwebtoken` `^9.0.2`, `bcryptjs` `^3.0.2`, `helmet` `^8.1.0`, `cors` `^2.8.5`, `dotenv` `^16.4.7`, `cloudinary` `^2.12.1` |
+| **Backend (`server/`)** | Node.js, Express `^5.1.0`, TypeScript `^5.8.2`, `tsx` `^4.19.3`, Mongoose `^9.13.6` (MongoDB), Zod `^4.6.7`, `jsonwebtoken` `^9.0.2`, `bcryptjs` `^3.0.2`, `cookie-parser`, `express-rate-limit`, `helmet` `^8.1.0`, `cors` `^2.8.5`, `dotenv` `^16.4.7`, `cloudinary` `^2.12.1` |
 | **Testes E2E (`e2e/`)** | `@playwright/test` `^1.66.1` (desktop `1440×900` e mobile `390×844`) |
 | **Deploy** | Vercel (projeto único: `client/dist` estático + serverless function `api/index.js` servindo `/api/*`) |
 
@@ -61,7 +61,8 @@ Site/
 │       │   │   ├── CategoryCard.tsx
 │       │   │   ├── ComingSoonBadge.tsx
 │       │   │   ├── ComingSoonPage.tsx
-│       │   │   └── NavIcon.tsx
+│       │   │   ├── NavIcon.tsx
+│       │   │   └── TurnstileWidget.tsx # Integração opcional Cloudflare Turnstile
 │       │   └── layout/               # Shell mobile-first atual
 │       │       ├── AppShell.tsx
 │       │       ├── BottomNav.tsx
@@ -69,19 +70,21 @@ Site/
 │       │       ├── CategoryDrawer.tsx
 │       │       └── TopBar.tsx
 │       ├── context/
-│       │   └── AuthContext.tsx       # Estado de auth JWT + checklist local/remoto
+│       │   └── AuthContext.tsx       # Estado de auth via cookie HttpOnly + checklist local/remoto
 │       ├── data/
 │       │   └── olympiads.ts          # Fallback local do catálogo de olimpíadas
 │       ├── lib/
-│       │   └── api.ts                # Wrapper fetch para /api com Bearer token
+│       │   └── api.ts                # Wrapper fetch para /api com credentials: "include"
 │       └── pages/
-│           ├── AuthPage.tsx          # Login e cadastro
-│           ├── ContatoPage.tsx       # Formulário local (ainda sem envio à API)
+│           ├── AuthPage.tsx          # Login e cadastro (política de senha forte + Turnstile opcional)
+│           ├── ContatoPage.tsx       # Formulário conectado a POST /api/contact (honeypot + LGPD)
 │           ├── HomePage.tsx          # Home legada (substituída por home/LandingPage.tsx)
 │           ├── Nivel3Page.tsx        # Hub legado (substituído por olimpiadas/OlimpiadasCatalogPage.tsx)
 │           ├── OlympiadPage.tsx      # Template para Mandacaru, Canguru, OBMEP e OBM
+│           ├── PrivacidadePage.tsx   # Política de Privacidade (LGPD, menores e cookies)
 │           ├── QuestionsPage.tsx     # Banco de questões autorais (rota /atividades/matematica/mistos)
 │           ├── SobrePage.tsx         # Missão e diretrizes de direitos autorais
+│           ├── TermosPage.tsx        # Termos de Uso da plataforma
 │           ├── home/
 │           │   └── LandingPage.tsx
 │           ├── trilhas/
@@ -166,9 +169,11 @@ Todas as rotas são renderizadas dentro de `AppShell`.
 | `/atividades/matematica/mistos` | `QuestionsPage` | Banco de questões autorais |
 | `/atividades/matematica/olimpiadas` | `OlimpiadasAtividadesPage` | Atividades por olimpíada *(ainda marcada com `comingSoon: true` em `navigation.ts`)* |
 | `/atividades/astronomia` | `AstronomiaHubPage` | Hub de Astronomia e Foguetes |
-| `/entrar` | `AuthPage` | Login e criação de conta |
+| `/entrar` | `AuthPage` | Login e criação de conta (cookie `HttpOnly` + Turnstile opcional) |
 | `/sobre` | `SobrePage` | Propósito, curadoria e direitos autorais |
-| `/contato` | `ContatoPage` | Formulário de contato (validação local apenas) |
+| `/contato` | `ContatoPage` | Formulário conectado a `POST /api/contact` (anti-spam honeypot, LGPD e Turnstile opcional) |
+| `/privacidade` | `PrivacidadePage` | Política de Privacidade (LGPD, proteção a menores, cookies e direitos do titular) |
+| `/termos` | `TermosPage` | Termos de Uso gratuito, direitos autorais e regras de segurança |
 
 ### Rotas em construção (`ComingSoonPage`)
 
@@ -180,7 +185,7 @@ Todas as rotas são renderizadas dentro de `AppShell`.
 | **Atividades — Astronomia** | `/atividades/astronomia/oba`, `/atividades/astronomia/obafog` |
 | **Recursos extras** | `/atividades/simulados`, `/atividades/videoaulas` |
 | **Comunidade** | `/comunidade/ranking`, `/comunidade/salas` |
-| **Conta & Legal** | `/perfil`, `/privacidade`, `/termos` |
+| **Conta & Legal** | `/perfil` |
 
 ### Redirecionamentos de compatibilidade e fallback
 
@@ -198,7 +203,7 @@ Todas as rotas são renderizadas dentro de `AppShell`.
 
 ## 5. API REST (`server/src/app.ts`)
 
-Base local via proxy do Vite: `/api`. Middlewares globais: `helmet()`, `cors()` com whitelist (`CLIENT_ORIGIN` e requisições sem `Origin`) e `express.json({ limit: "1mb" })`. Rotas `/api/*` inexistentes retornam `404` e erros não tratados retornam `500`.
+Base local via proxy do Vite: `/api`. Middlewares globais: `trust proxy`, `helmet()` endurecido (CSP, HSTS em produção, `nosniff`, `Referrer-Policy`, `frameguard`), `Permissions-Policy`, `cors()` com whitelist estrita (`CLIENT_ORIGIN`), `cookieParser()`, `express.json({ limit: "256kb" })` e proteção CSRF por `Origin`/`Referer` (`requireSameOriginCsrf`). Rotas `/api/*` inexistentes retornam `404` e erros não tratados retornam `500`.
 
 ### Saúde (`/api/health`)
 - `GET /api/health` — retorna `status`, `service`, `database` (`connected` | `disconnected`), `authConfigured`, `runtime` (`vercel-serverless` | `node`) e `timestamp`. Tenta conectar ao MongoDB se `MONGODB_URI` estiver configurada.
@@ -218,10 +223,15 @@ Base local via proxy do Vite: `/api`. Middlewares globais: `helmet()`, `cors()` 
 - `DELETE /api/exam-questions/:id` *(JWT + `admin`)* — remove o registro (`204`).
 
 ### Autenticação e Progresso (`/api/auth`)
-- `POST /api/auth/register` — cria usuário com `role: "student"`, hash `bcryptjs` (custo 12) e retorna `{ token, user }`.
-- `POST /api/auth/login` — valida credenciais e retorna `{ token, user }`.
-- `GET /api/auth/me` *(JWT)* — retorna perfil autenticado.
-- `PUT /api/auth/me/checklist` *(JWT)* — salva `completedChecklistKeys` deduplicadas (máx. 200 itens, cada chave até 60 chars).
+Rate limiting geral (`60 req / 15 min`) em `/api/auth` e estrito (`10 req / 15 min`) em `/login` e `/register`. Sessão via cookie `preparolimpia_session` (`HttpOnly`, `Secure` em produção, `SameSite=Lax`), com fallback compatível para header `Authorization: Bearer`.
+- `POST /api/auth/register` — cria usuário com `role: "student"`, política de senha forte (mín. 8 chars, maiúscula, minúscula e número), Turnstile opcional, hash `bcryptjs` (custo 12), define cookie `HttpOnly` e retorna `{ user }`.
+- `POST /api/auth/login` — valida credenciais (com mitigação de timing attack), Turnstile opcional, define cookie `HttpOnly` e retorna `{ user }`.
+- `POST /api/auth/logout` — limpa o cookie `HttpOnly` de sessão.
+- `GET /api/auth/me` *(auth)* — retorna perfil autenticado.
+- `PUT /api/auth/me/checklist` *(auth)* — salva `completedChecklistKeys` deduplicadas (máx. 200 itens, cada chave até 60 chars, formato alfanumérico/`_`/`-`/`:`).
+
+### Contato (`/api/contact`)
+- `POST /api/contact` — rate limit (`5 req / 15 min`), validação `zod`, aceite LGPD obrigatório, campo honeypot anti-spam (`website`), Turnstile opcional e persistência em `ContactMessage` (sem armazenar IP bruto).
 
 ### Banco de Questões Autorais (`/api/questions`)
 - `GET /api/questions` — lista até 50 questões com `published: true`. Aceita query params: `olympiad`, `level`, `topic`, `difficulty`.
@@ -310,6 +320,8 @@ Base local via proxy do Vite: `/api`. Middlewares globais: `helmet()`, `cors()` 
    - `JWT_SECRET` — segredo aleatório forte
    - `JWT_EXPIRES_IN` — ex.: `7d`
    - `CLIENT_ORIGIN` — ex.: `http://localhost:5173` (múltiplas origens separadas por vírgula)
+   - `TURNSTILE_SECRET_KEY` — *(opcional)* ativa verificação Cloudflare Turnstile no backend
+3. *(Opcional)* Copie `client/.env.example` para `client/.env` e preencha `VITE_TURNSTILE_SITE_KEY` para exibir o widget anti-robô nos formulários.
 
 ### Scripts da raiz (`package.json`)
 
@@ -361,11 +373,10 @@ Configurado via [vercel.json](vercel.json) e [api/index.js](api/index.js):
 - **Implementado:** navegação mobile-first (`AppShell`, `TopBar`, `BottomNav`, `CategoryDrawer`, `Breadcrumb`), páginas de olimpíadas de Matemática (`Mandacaru`, `Canguru`, `OBMEP`, `OBM`), catálogo de provas antigas oficiais (`PastExam` + `/api/olympiads/:slug/exams`), mapeamento facetado multi-seleção por conteúdo (`ExamQuestionTag` + `/api/exam-questions`), autenticação JWT com checklist sincronizado e suíte Playwright.
 - **Em aberto / próximos passos:** acompanhe a ordem priorizada em [README_PLANO_TEMPORARIO.md](README_PLANO_TEMPORARIO.md) (cibersegurança/LGPD, população de OBA/OBAFOG e resolução interativa de questões) e a visão de longo prazo em [ROADMAP_IDEIAS.md](ROADMAP_IDEIAS.md).
 - **Pontos específicos pendentes no código atual:**
-  - `ContatoPage.tsx` apenas valida localmente (sem envio à API).
   - `QuestionsPage.tsx` ainda não possui resolução interativa, paginação ou painel `admin`.
-  - `/olimpiadas/oba`, `/olimpiadas/obafog`, `/atividades/astronomia/oba`, `/atividades/astronomia/obafog`, `/privacidade`, `/termos` e demais rotas listadas em `ComingSoonPage` ainda aguardam implementação.
+  - `/olimpiadas/oba`, `/olimpiadas/obafog`, `/atividades/astronomia/oba`, `/atividades/astronomia/obafog` e demais rotas listadas em `ComingSoonPage` ainda aguardam implementação.
   - `/atividades/matematica/olimpiadas` já renderiza `OlimpiadasAtividadesPage`, mas ainda aparece com `comingSoon: true` em `client/src/config/navigation.ts`.
-  - Persistência atual no navegador: JWT em `localStorage` (`preparolimpia_token`) e checklist local em `preparolimpia_checklist_v1`.
+  - Persistência atual no navegador: sessão via cookie `HttpOnly` (`preparolimpia_session`) e checklist local em `preparolimpia_checklist_v1`.
   - Arquivos legados ainda presentes em `client/src/`: `components/Layout.tsx`, `pages/HomePage.tsx` e `pages/Nivel3Page.tsx`.
 
 ---
