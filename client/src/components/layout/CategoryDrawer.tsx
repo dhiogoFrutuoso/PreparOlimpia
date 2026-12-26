@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LuChevronDown, LuX } from "react-icons/lu";
 import { Link, useLocation } from "react-router-dom";
 import {
@@ -20,6 +20,18 @@ export function CategoryDrawer({ open, onClose }: CategoryDrawerProps) {
   const location = useLocation();
   const { user, logout } = useAuth();
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (
+      !open &&
+      rootRef.current &&
+      document.activeElement instanceof HTMLElement &&
+      rootRef.current.contains(document.activeElement)
+    ) {
+      document.activeElement.blur();
+    }
+  }, [open]);
 
   useEffect(() => {
     onClose();
@@ -47,7 +59,12 @@ export function CategoryDrawer({ open, onClose }: CategoryDrawerProps) {
   }
 
   return (
-    <div className={`drawer-root${open ? " open" : ""}`} aria-hidden={!open}>
+    <div
+      ref={rootRef}
+      className={`drawer-root${open ? " open" : ""}`}
+      aria-hidden={!open}
+      inert={!open}
+    >
       <button
         type="button"
         className="drawer-backdrop"
