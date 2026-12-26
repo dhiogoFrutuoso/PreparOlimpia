@@ -17,12 +17,12 @@
 ---
 
 ## Etapa 1 — Atualizar o `README.md` principal
-- [ ] Sincronizar a estrutura de pastas real (`client/src/components/layout/`, `client/src/pages/*`, `server/src/models/*`, `server/src/routes/*`, `server/src/data/seeds/*`, `server/src/scripts/*`, `e2e/`).
-- [ ] Documentar todas as rotas atuais do frontend (`client/src/App.tsx`) e quais ainda usam `ComingSoonPage`.
-- [ ] Documentar todas as rotas atuais da API, incluindo `/api/exam-questions` (filtros facetados multi-seleção, `/summary`, `/facets`, CRUD `admin`) e rotas de provas antigas em `/api/olympiads`.
-- [ ] Documentar os modelos Mongoose atuais: `User`, `Question`, `PastExam` e `ExamQuestionTag`.
-- [ ] Documentar os scripts reais do `package.json` (`dev`, `dev:client`, `dev:server`, `build`, `typecheck`, `seed`, `test:e2e`, `test:e2e:ui`) e a suíte Playwright.
-- [ ] Atualizar a seção de estado atual e pendências (incluindo o link para este plano temporário enquanto existir, ou removê-lo no final).
+- [x] Sincronizar a estrutura de pastas real (`client/src/components/layout/`, `client/src/pages/*`, `server/src/models/*`, `server/src/routes/*`, `server/src/data/seeds/*`, `server/src/scripts/*`, `e2e/`).
+- [x] Documentar todas as rotas atuais do frontend (`client/src/App.tsx`) e quais ainda usam `ComingSoonPage`.
+- [x] Documentar todas as rotas atuais da API, incluindo `/api/exam-questions` (filtros facetados multi-seleção, `/summary`, `/facets`, CRUD `admin`) e rotas de provas antigas em `/api/olympiads`.
+- [x] Documentar os modelos Mongoose atuais: `User`, `Question`, `PastExam` e `ExamQuestionTag`.
+- [x] Documentar os scripts reais do `package.json` (`dev`, `dev:client`, `dev:server`, `build`, `typecheck`, `seed`, `test:e2e`, `test:e2e:ui`) e a suíte Playwright.
+- [x] Atualizar a seção de estado atual e pendências (incluindo o link para este plano temporário enquanto existir, ou removê-lo no final).
 
 ---
 

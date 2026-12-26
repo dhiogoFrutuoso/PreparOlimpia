@@ -1,20 +1,24 @@
-# PreparOlímpia — Contexto Completo do Projeto
+# PreparOlímpia — Contexto do Projeto
 
-> **Documento de referência para humanos e novos chats.** Este arquivo reúne a visão geral, arquitetura atual, modelos de dados, rotas, convenções, deploy e skills recomendadas para que qualquer sessão consiga se contextualizar rapidamente sem precisar reler o repositório inteiro.
+> **Documento de referência para humanos e novos chats.** Reúne visão geral, arquitetura atual, modelos de dados, rotas, scripts, testes e deploy do repositório.
 >
-> Para a visão de **novas funcionalidades e melhorias futuras** (ainda **não implementadas** no código atual), consulte [ROADMAP_IDEIAS.md](ROADMAP_IDEIAS.md).
+> - Ideias e funcionalidades futuras: [ROADMAP_IDEIAS.md](ROADMAP_IDEIAS.md)
+> - Sequência atual de execução (temporário): [README_PLANO_TEMPORARIO.md](README_PLANO_TEMPORARIO.md)
+> - Guia rápido para agentes de IA: [AGENTS.md](AGENTS.md)
 
 ---
 
-## 1. Visão Geral e Missão
+## 1. Visão Geral e Princípios
 
-O **PreparOlímpia** é uma plataforma educacional **gratuita e sem fins lucrativos** voltada para estudantes do Ensino Fundamental e Médio se prepararem para olimpíadas de matemática (atualmente: **Mandacaru**, **Canguru**, **OBMEP** e **OBM**).
+O **PreparOlímpia** é uma plataforma educacional **gratuita** voltada para estudantes do Ensino Fundamental e Médio se prepararem para:
+- **Matemática:** Mandacaru, Canguru, OBMEP, OBM, conteúdos específicos, ENEM, vestibulares e concursos.
+- **Astronomia e Foguetes:** OBA e OBAFOG (seção dedicada em expansão).
 
 Princípios do projeto:
-- **Curadoria direta e legal:** não hospeda PDFs ou provas de terceiros; todos os botões apontam para os portais oficiais das instituições organizadoras (boas práticas da Lei nº 9.610/98).
-- **100% gratuito:** nenhum material de terceiros é comercializado ou colocado atrás de paywall.
-- **Banco próprio autoral:** questões e resoluções armazenadas no MongoDB devem ser originais da equipe (sem cópia literal de provas protegidas).
-- **Progressão acessível:** o checklist de preparação funciona mesmo sem login (via `localStorage`) e sincroniza na conta quando o aluno autentica.
+- **Curadoria direta e legal:** não hospeda PDFs ou provas de terceiros; links apontam para os portais oficiais das instituições organizadoras (boas práticas da Lei nº 9.610/98).
+- **100% gratuito:** nenhum material é comercializado ou colocado atrás de paywall.
+- **Banco próprio autoral:** questões e resoluções armazenadas no MongoDB devem ser originais (sem cópia literal de provas protegidas).
+- **Progressão acessível:** o checklist de preparação funciona sem login (via `localStorage`) e sincroniza na conta quando o estudante autentica.
 
 ---
 
@@ -23,149 +27,278 @@ Princípios do projeto:
 | Camada | Tecnologias |
 | --- | --- |
 | **Raiz (Monorepo simples)** | `npm` scripts, `concurrently` `^9.1.2`, ESM (`"type": "module"`) |
-| **Frontend (`client/`)** | React `^19.0.0`, React DOM `^19.0.0`, React Router DOM `^7.4.0`, TypeScript `^5.8.2`, Vite `^6.2.1`, CSS puro (`src/styles.css`) |
-| **Backend (`server/`)** | Node.js, Express `^5.1.0`, TypeScript `^5.8.2`, `tsx` `^4.19.3`, Mongoose `^9.13.6` (MongoDB), Zod `^4.6.7`, `jsonwebtoken` `^9.0.2`, `bcryptjs` `^3.0.2`, `helmet` `^8.1.0`, `cors` `^2.8.5`, `dotenv` `^16.4.7` |
+| **Frontend (`client/`)** | React `^19.0.0`, React DOM `^19.0.0`, React Router DOM `^7.4.0`, `react-icons` `^5.7.0`, TypeScript `^5.8.2`, Vite `^6.2.1`, CSS puro (`src/styles.css`) |
+| **Backend (`server/`)** | Node.js, Express `^5.1.0`, TypeScript `^5.8.2`, `tsx` `^4.19.3`, Mongoose `^9.13.6` (MongoDB), Zod `^4.6.7`, `jsonwebtoken` `^9.0.2`, `bcryptjs` `^3.0.2`, `helmet` `^8.1.0`, `cors` `^2.8.5`, `dotenv` `^16.4.7`, `cloudinary` `^2.12.1` |
+| **Testes E2E (`e2e/`)** | `@playwright/test` `^1.66.1` (desktop `1440×900` e mobile `390×844`) |
 | **Deploy** | Vercel (projeto único: `client/dist` estático + serverless function `api/index.js` servindo `/api/*`) |
 
 ---
 
-## 3. Estrutura de Pastas e Arquivos
+## 3. Estrutura Real de Pastas e Arquivos
 
 ```text
 Site/
+├── .agents/                          # Skills locais do repositório (design system e QA Playwright)
 ├── api/
-│   └── index.js                 # Entrypoint serverless da Vercel (reexporta server/dist/app.js)
+│   └── index.js                      # Entrypoint serverless da Vercel (reexporta server/dist/app.js)
 ├── client/
 │   ├── index.html
 │   ├── package.json
 │   ├── tsconfig.json
-│   ├── vite.config.ts           # Dev server em :5173 com proxy /api -> http://localhost:4000
+│   ├── vite.config.ts                # Dev server em :5173 com proxy /api -> http://localhost:4000
 │   └── src/
 │       ├── main.tsx
-│       ├── App.tsx              # Definição das rotas React Router
-│       ├── styles.css           # Estilos globais (tema visual atual)
-│       ├── types.ts             # Tipos compartilhados no frontend
+│       ├── App.tsx                   # Definição de todas as rotas React Router
+│       ├── styles.css                # Estilos globais
+│       ├── types.ts                  # Tipos compartilhados no frontend
+│       ├── config/
+│       │   └── navigation.ts         # Fonte única da arquitetura de navegação e tópicos
 │       ├── components/
 │       │   ├── BrandLogo.tsx
-│       │   ├── Emblems.tsx      # Emblemas SVG das olimpíadas
-│       │   └── Layout.tsx       # Header, pill-nav, footer, fundo decorativo
+│       │   ├── Emblems.tsx           # Emblemas SVG das olimpíadas
+│       │   ├── Layout.tsx            # Layout legado (não usado nas rotas atuais)
+│       │   ├── common/
+│       │   │   ├── CategoryCard.tsx
+│       │   │   ├── ComingSoonBadge.tsx
+│       │   │   ├── ComingSoonPage.tsx
+│       │   │   └── NavIcon.tsx
+│       │   └── layout/               # Shell mobile-first atual
+│       │       ├── AppShell.tsx
+│       │       ├── BottomNav.tsx
+│       │       ├── Breadcrumb.tsx
+│       │       ├── CategoryDrawer.tsx
+│       │       └── TopBar.tsx
 │       ├── context/
-│       │   └── AuthContext.tsx  # Estado de auth JWT + checklist local/remoto
+│       │   └── AuthContext.tsx       # Estado de auth JWT + checklist local/remoto
 │       ├── data/
-│       │   └── olympiads.ts     # Fallback local do catálogo de olimpíadas
+│       │   └── olympiads.ts          # Fallback local do catálogo de olimpíadas
 │       ├── lib/
-│       │   └── api.ts           # Wrapper fetch para /api com Bearer token
+│       │   └── api.ts                # Wrapper fetch para /api com Bearer token
 │       └── pages/
-│           ├── HomePage.tsx     # Hero, cards de níveis e barra de recursos
-│           ├── OlympiadPage.tsx # Template reutilizado por Mandacaru, Canguru, OBMEP e OBM
-│           ├── Nivel3Page.tsx   # Hub de escolha entre OBMEP e OBM
-│           ├── QuestionsPage.tsx# Listagem do banco de questões com filtros básicos
-│           ├── AuthPage.tsx     # Login e cadastro
-│           ├── SobrePage.tsx    # Missão e diretrizes de direitos autorais
-│           └── ContatoPage.tsx  # Formulário local (ainda sem envio por e-mail/API)
+│           ├── AuthPage.tsx          # Login e cadastro
+│           ├── ContatoPage.tsx       # Formulário local (ainda sem envio à API)
+│           ├── HomePage.tsx          # Home legada (substituída por home/LandingPage.tsx)
+│           ├── Nivel3Page.tsx        # Hub legado (substituído por olimpiadas/OlimpiadasCatalogPage.tsx)
+│           ├── OlympiadPage.tsx      # Template para Mandacaru, Canguru, OBMEP e OBM
+│           ├── QuestionsPage.tsx     # Banco de questões autorais (rota /atividades/matematica/mistos)
+│           ├── SobrePage.tsx         # Missão e diretrizes de direitos autorais
+│           ├── home/
+│           │   └── LandingPage.tsx
+│           ├── trilhas/
+│           │   └── TrilhasHubPage.tsx
+│           ├── olimpiadas/
+│           │   ├── OlimpiadasCatalogPage.tsx
+│           │   └── PastExamsPage.tsx # Provas antigas oficiais com filtros por ano/nível/fase
+│           └── atividades/
+│               ├── AtividadesHubPage.tsx
+│               ├── AstronomiaHubPage.tsx
+│               ├── ConteudosListPage.tsx
+│               ├── ConteudoTopicPage.tsx # Listagem de questões mapeadas com filtros facetados
+│               ├── MatematicaHubPage.tsx
+│               └── OlimpiadasAtividadesPage.tsx
 ├── server/
 │   ├── .env.example
 │   ├── package.json
 │   ├── tsconfig.json
 │   └── src/
-│       ├── index.ts             # Bootstrap HTTP local (PORT 4000)
-│       ├── app.ts               # Configuração Express (helmet, cors, JSON, rotas, erros)
+│       ├── index.ts                  # Bootstrap HTTP local (PORT 4000)
+│       ├── app.ts                    # Configuração Express (helmet, cors, JSON, rotas, erros)
 │       ├── config/
-│       │   ├── env.ts           # Leitura e defaults das variáveis de ambiente
-│       │   └── db.ts            # Conexão Mongoose com cache global (compatível com serverless)
+│       │   ├── db.ts                 # Conexão Mongoose com cache global (compatível com serverless)
+│       │   └── env.ts                # Leitura e defaults das variáveis de ambiente
 │       ├── data/
-│       │   └── olympiads.ts     # Catálogo estático das 4 olimpíadas
+│       │   ├── olympiads.ts          # Catálogo estático das olimpíadas
+│       │   ├── pastExamsSeed.ts      # Helpers/dados de apoio para provas antigas
+│       │   └── seeds/
+│       │       ├── canguru.json      # Seed de provas da Canguru
+│       │       ├── pastExams.json    # Seed consolidado de provas antigas oficiais
+│       │       └── questionTags.json # Seed de questões mapeadas por tema/subtópico
 │       ├── middleware/
-│       │   └── auth.ts          # requireDatabase, requireAuth (JWT), requireRole
+│       │   └── auth.ts               # requireDatabase, requireAuth (JWT), requireRole
 │       ├── models/
-│       │   ├── User.ts          # Schema Mongoose de usuário
-│       │   └── Question.ts      # Schema Mongoose de questão autoral
-│       └── routes/
-│           ├── health.ts        # GET /api/health
-│           ├── olympiads.ts     # GET /api/olympiads e /:slug
-│           ├── auth.ts          # Register, login, me e me/checklist
-│           └── questions.ts     # CRUD de questões autorais
-├── package.json                 # Scripts raiz (dev, build, typecheck)
-├── vercel.json                  # Config de build/rewrites na Vercel
-├── README.md                    # Este documento (contexto atual)
-└── ROADMAP_IDEIAS.md            # Ideias futuras (ainda não implementadas)
+│       │   ├── ExamQuestionTag.ts    # Mapeamento facetado de questões de provas antigas
+│       │   ├── PastExam.ts           # Catálogo de links oficiais de provas antigas
+│       │   ├── Question.ts           # Questões autorais do banco próprio
+│       │   └── User.ts               # Usuários, papéis e checklist sincronizado
+│       ├── routes/
+│       │   ├── auth.ts               # /api/auth
+│       │   ├── examQuestions.ts      # /api/exam-questions
+│       │   ├── health.ts             # /api/health
+│       │   ├── olympiads.ts          # /api/olympiads
+│       │   └── questions.ts          # /api/questions
+│       └── scripts/
+│           ├── collectOfficialLinks.mjs # Utilitário para coleta de links oficiais
+│           └── seed.ts                  # Popula PastExam e ExamQuestionTag no MongoDB
+├── e2e/
+│   ├── faceted-filters.spec.ts       # Testes dos filtros facetados multi-seleção (com mock da API)
+│   └── smoke.spec.ts                 # Smoke, responsividade sem overflow e redirecionamentos
+├── playwright.config.ts              # Config Playwright (desktop 1440×900 e mobile 390×844)
+├── package.json                      # Scripts raiz
+├── vercel.json                       # Config de build/rewrites na Vercel
+├── AGENTS.md                         # Guia local para agentes de IA
+├── README.md                         # Este documento
+├── README_PLANO_TEMPORARIO.md        # Plano temporário de etapas
+└── ROADMAP_IDEIAS.md                 # Ideias futuras (não implementadas)
 ```
 
 ---
 
 ## 4. Rotas do Frontend (`client/src/App.tsx`)
 
+Todas as rotas são renderizadas dentro de `AppShell`.
+
+### Rotas implementadas
+
 | Rota | Componente | Descrição |
 | --- | --- | --- |
-| `/` | `HomePage` | Página inicial com hero, cards dos Níveis 1, 2 e 3 e barra de recursos |
-| `/nivel-1` | `OlympiadPage slug="mandacaru"` | Olimpíada Mandacaru de Matemática |
-| `/nivel-2` | `OlympiadPage slug="canguru"` | Olimpíada Canguru de Matemática |
-| `/nivel-3` | `Nivel3Page` | Hub para OBMEP e OBM |
-| `/obmep` | `OlympiadPage slug="obmep"` | OBMEP (provas, banco oficial e Portal da OBMEP/IMPA) |
-| `/obm` | `OlympiadPage slug="obm"` | OBM (provas e gabaritos oficiais) |
-| `/questoes` | `QuestionsPage` | Banco de questões autorais (filtros atuais: olimpíada e dificuldade) |
-| `/sobre` | `SobrePage` | Missão, curadoria e direitos autorais |
-| `/contato` | `ContatoPage` | Formulário de contato (registro local apenas) |
+| `/` | `LandingPage` | Página inicial com atalhos principais |
+| `/trilhas` | `TrilhasHubPage` | Hub de trilhas de estudo |
+| `/olimpiadas` | `OlimpiadasCatalogPage` | Catálogo de olimpíadas de Matemática e Astronomia |
+| `/olimpiadas/mandacaru` | `OlympiadPage slug="mandacaru"` | Guia da Olimpíada Mandacaru |
+| `/olimpiadas/canguru` | `OlympiadPage slug="canguru"` | Guia da Olimpíada Canguru |
+| `/olimpiadas/obmep` | `OlympiadPage slug="obmep"` | Guia da OBMEP |
+| `/olimpiadas/obm` | `OlympiadPage slug="obm"` | Guia da OBM |
+| `/olimpiadas/:slug/provas` | `PastExamsPage` | Listagem de provas antigas oficiais com filtros |
+| `/atividades` | `AtividadesHubPage` | Hub geral de atividades |
+| `/atividades/matematica` | `MatematicaHubPage` | Hub de atividades de Matemática |
+| `/atividades/matematica/conteudos` | `ConteudosListPage` | Lista de conteúdos específicos de Matemática |
+| `/atividades/matematica/conteudos/:slug` | `ConteudoTopicPage` | Questões mapeadas por conteúdo com filtros facetados |
+| `/atividades/matematica/mistos` | `QuestionsPage` | Banco de questões autorais |
+| `/atividades/matematica/olimpiadas` | `OlimpiadasAtividadesPage` | Atividades por olimpíada *(ainda marcada com `comingSoon: true` em `navigation.ts`)* |
+| `/atividades/astronomia` | `AstronomiaHubPage` | Hub de Astronomia e Foguetes |
 | `/entrar` | `AuthPage` | Login e criação de conta |
-| `*` | `Navigate` | Redireciona para `/` |
+| `/sobre` | `SobrePage` | Propósito, curadoria e direitos autorais |
+| `/contato` | `ContatoPage` | Formulário de contato (validação local apenas) |
+
+### Rotas em construção (`ComingSoonPage`)
+
+| Grupo | Rotas |
+| --- | --- |
+| **Trilhas** | `/trilhas/todas`, `/trilhas/minhas`, `/trilhas/metas` |
+| **Olimpíadas (Astronomia)** | `/olimpiadas/oba`, `/olimpiadas/obafog` |
+| **Atividades — Matemática** | `/atividades/matematica/enem`, `/atividades/matematica/vestibulares`, `/atividades/matematica/concursos` |
+| **Atividades — Astronomia** | `/atividades/astronomia/oba`, `/atividades/astronomia/obafog` |
+| **Recursos extras** | `/atividades/simulados`, `/atividades/videoaulas` |
+| **Comunidade** | `/comunidade/ranking`, `/comunidade/salas` |
+| **Conta & Legal** | `/perfil`, `/privacidade`, `/termos` |
+
+### Redirecionamentos de compatibilidade e fallback
+
+| Rota antiga | Destino |
+| --- | --- |
+| `/nivel-1` | `/olimpiadas/mandacaru` |
+| `/nivel-2` | `/olimpiadas/canguru` |
+| `/nivel-3` | `/olimpiadas` |
+| `/obmep` | `/olimpiadas/obmep` |
+| `/obm` | `/olimpiadas/obm` |
+| `/questoes` | `/atividades/matematica/mistos` |
+| `*` | `/` |
 
 ---
 
 ## 5. API REST (`server/src/app.ts`)
 
-Base local via proxy do Vite: `/api`.
+Base local via proxy do Vite: `/api`. Middlewares globais: `helmet()`, `cors()` com whitelist (`CLIENT_ORIGIN` e requisições sem `Origin`) e `express.json({ limit: "1mb" })`. Rotas `/api/*` inexistentes retornam `404` e erros não tratados retornam `500`.
 
-### Saúde e Catálogo
-- `GET /api/health` — status da API e conexão com o MongoDB.
+### Saúde (`/api/health`)
+- `GET /api/health` — retorna `status`, `service`, `database` (`connected` | `disconnected`), `authConfigured`, `runtime` (`vercel-serverless` | `node`) e `timestamp`. Tenta conectar ao MongoDB se `MONGODB_URI` estiver configurada.
+
+### Olimpíadas e Provas Antigas (`/api/olympiads`)
 - `GET /api/olympiads` — lista o catálogo estático (`OLYMPIADS`).
-- `GET /api/olympiads/:slug` — retorna os detalhes e links oficiais de uma olimpíada (`mandacaru`, `canguru`, `obmep`, `obm`).
+- `GET /api/olympiads/:slug/exams` — lista provas publicadas (`PastExam`) da olimpíada (`mandacaru`, `canguru`, `obmep`, `obm`, `oba`, `obafog`), ordenadas por `year desc`, `phase`, `level`, `variant`. Query params opcionais: `year` (inteiro `1979–2100`), `level`, `phase`. Retorna `{ olympiad, items, total, filters: { years, levels, phases } }`.
+- `GET /api/olympiads/:slug` — retorna os detalhes e links oficiais de uma olimpíada do catálogo estático.
 
-### Autenticação e Progresso
+### Questões Mapeadas com Filtros Facetados (`/api/exam-questions`)
+- `GET /api/exam-questions/summary` — contagem de questões publicadas agrupada por `topic` (`MATH_TOPICS`) e `total`.
+- `GET /api/exam-questions/facets` — calcula contagens facetadas (excluindo o próprio campo em cada faceta) e listas de filtros disponíveis para os query params aplicados.
+- `GET /api/exam-questions` — lista questões mapeadas publicadas com `facets` e `filters`. Aceita **filtros multi-seleção** (parâmetros repetidos ou separados por vírgula): `olympiad`, `year`, `level`, `phase`, `topic`, `difficulty`, além de `limit` (default `200`, máximo `500`).
+- `GET /api/exam-questions/:id` — retorna uma questão mapeada publicada por `ObjectId`.
+- `POST /api/exam-questions` *(JWT + `admin`)* — cria novo mapeamento (valida com Zod; retorna `409` em duplicidade de chave composta).
+- `PATCH /api/exam-questions/:id` *(JWT + `admin`)* — atualiza parcialmente.
+- `DELETE /api/exam-questions/:id` *(JWT + `admin`)* — remove o registro (`204`).
+
+### Autenticação e Progresso (`/api/auth`)
 - `POST /api/auth/register` — cria usuário com `role: "student"`, hash `bcryptjs` (custo 12) e retorna `{ token, user }`.
 - `POST /api/auth/login` — valida credenciais e retorna `{ token, user }`.
 - `GET /api/auth/me` *(JWT)* — retorna perfil autenticado.
-- `PUT /api/auth/me/checklist` *(JWT)* — salva `completedChecklistKeys` deduplicadas (máx. 200 itens).
+- `PUT /api/auth/me/checklist` *(JWT)* — salva `completedChecklistKeys` deduplicadas (máx. 200 itens, cada chave até 60 chars).
 
-### Banco de Questões Autorais
+### Banco de Questões Autorais (`/api/questions`)
 - `GET /api/questions` — lista até 50 questões com `published: true`. Aceita query params: `olympiad`, `level`, `topic`, `difficulty`.
 - `GET /api/questions/:id` — retorna uma questão publicada específica.
-- `POST /api/questions` *(JWT + `admin`)* — cria questão autoral.
+- `POST /api/questions` *(JWT + `admin`)* — cria questão autoral vinculada a `createdBy`.
 - `PATCH /api/questions/:id` *(JWT + `admin`)* — atualiza parcialmente.
-- `DELETE /api/questions/:id` *(JWT + `admin`)* — remove questão.
+- `DELETE /api/questions/:id` *(JWT + `admin`)* — remove questão (`204`).
 
 ---
 
 ## 6. Modelos de Dados (Mongoose)
 
 ### `User` (`server/src/models/User.ts`)
-- `name`: string (2–100 chars, obrigatório)
-- `email`: string (único, lowercase, obrigatório)
+- `name`: string (`2–100` chars, obrigatório, trim)
+- `email`: string (único, lowercase, trim, obrigatório)
 - `passwordHash`: string (`select: false`, obrigatório)
-- `role`: `"student" | "admin"` (default `"student"`)
+- `role`: `"student" | "admin"` (default `"student"`, obrigatório)
 - `completedChecklistKeys`: `string[]` (default `[]`)
 - `timestamps`: `createdAt`, `updatedAt`
 
 ### `Question` (`server/src/models/Question.ts`)
-- `title`: string (máx. 140)
-- `statement`: string
-- `olympiad`: `"mandacaru" | "canguru" | "obmep" | "obm" | "geral"` (indexado)
-- `level`: string (indexado)
-- `topic`: string (indexado)
+- `title`: string (máx. `140`, obrigatório)
+- `statement`: string (obrigatório)
+- `olympiad`: `"mandacaru" | "canguru" | "obmep" | "obm" | "geral"` (obrigatório, indexado)
+- `level`: string (obrigatório, indexado)
+- `topic`: string (obrigatório, indexado)
 - `difficulty`: `"facil" | "medio" | "dificil"` (default `"medio"`, indexado)
 - `type`: `"multipla_escolha" | "dissertativa"` (default `"multipla_escolha"`)
-- `options`: `[{ label, text }]`
+- `options`: `[{ label, text }]` (sem `_id`, default `[]`)
 - `correctOption`: string (opcional)
 - `authorSolution`: string (default `""`)
 - `isOriginal`: boolean (default `true`)
-- `sourceNote`: string (default `"Questão autoral da equipe PreparOlímpia."`)
+- `sourceNote`: string (default de autoria própria do PreparOlímpia)
 - `published`: boolean (default `false`, indexado)
-- `createdBy`: `ObjectId` ref `User`
+- `createdBy`: `ObjectId` ref `User` (obrigatório)
+- `timestamps`: `createdAt`, `updatedAt`
+
+### `PastExam` (`server/src/models/PastExam.ts`)
+- `olympiad`: `"mandacaru" | "canguru" | "obmep" | "obm" | "oba" | "obafog"` (obrigatório, indexado)
+- `year`: number (`1979–2100`, obrigatório, indexado)
+- `edition`: string (default `""`)
+- `phase`: string (obrigatório, indexado)
+- `level`: string (obrigatório, indexado)
+- `variant`: string (default `""`)
+- `examPdfUrl`: string (obrigatório)
+- `answerKeyUrl`: string (default `""`)
+- `solutionUrl`: string (default `""`)
+- `officialPortalUrl`: string (obrigatório)
+- `published`: boolean (default `true`, indexado)
+- **Índices:** único em `{ olympiad, year, phase, level, variant }`; consulta em `{ olympiad, year: -1, phase, level }`.
+- `timestamps`: `createdAt`, `updatedAt`
+
+### `ExamQuestionTag` (`server/src/models/ExamQuestionTag.ts`)
+- `pastExamId`: `ObjectId | null` ref `PastExam` (default `null`)
+- `olympiad`: `"mandacaru" | "canguru" | "obmep" | "obm" | "oba" | "obafog"` (obrigatório, indexado)
+- `year`: number (`1979–2100`, obrigatório, indexado)
+- `phase`: string (obrigatório, default `"1ª Fase"`)
+- `level`: string (obrigatório, indexado)
+- `questionNumber`: number (`1–100`, obrigatório)
+- `title`: string (máx. `160`, obrigatório)
+- `summary`: string (máx. `400`, default `""`)
+- `topic`: `"algebra" | "geometria" | "combinatoria" | "teoria-dos-numeros" | "logica" | "probabilidade-estatistica"` (obrigatório, indexado)
+- `subtopics`: `string[]` (default `[]`)
+- `difficulty`: `"facil" | "medio" | "dificil"` (obrigatório, default `"medio"`, indexado)
+- `examPdfUrl`: string (obrigatório)
+- `answerKeyUrl`: string (default `""`)
+- `solutionUrl`: string (default `""`)
+- `officialPortalUrl`: string (default `""`)
+- `published`: boolean (default `true`, indexado)
+- **Índices:** único em `{ olympiad, year, phase, level, questionNumber }`; consulta em `{ topic, olympiad, year: -1, difficulty }`.
 - `timestamps`: `createdAt`, `updatedAt`
 
 ---
 
-## 7. Como Rodar Localmente
+## 7. Scripts e Como Rodar Localmente
 
+### Instalação e ambiente
 1. Instale as dependências:
    ```bash
    npm install
@@ -176,68 +309,72 @@ Base local via proxy do Vite: `/api`.
    - `MONGODB_URI` — MongoDB Atlas ou local (`mongodb://127.0.0.1:27017/preparolimpia`)
    - `JWT_SECRET` — segredo aleatório forte
    - `JWT_EXPIRES_IN` — ex.: `7d`
-   - `CLIENT_ORIGIN` — ex.: `http://localhost:5173` (pode ter múltiplas origens separadas por vírgula)
-3. Rode frontend e backend juntos:
-   ```bash
-   npm run dev
-   ```
-   - Frontend: `http://localhost:5173`
-   - API: `http://localhost:4000/api/health`
-4. Verificação de tipos e build:
-   ```bash
-   npm run typecheck
-   npm run build
-   ```
+   - `CLIENT_ORIGIN` — ex.: `http://localhost:5173` (múltiplas origens separadas por vírgula)
 
-> **Nota:** Sem `MONGODB_URI`, a API sobe normalmente e o catálogo público de olimpíadas continua funcionando (com fallback local no frontend); rotas de login e questões retornam `503`.
+### Scripts da raiz (`package.json`)
+
+| Script | Descrição |
+| --- | --- |
+| `npm run dev` | Executa `dev:server` (`:4000`) e `dev:client` (`:5173`) em paralelo via `concurrently` |
+| `npm run dev:client` | Sobe apenas o servidor Vite de desenvolvimento |
+| `npm run dev:server` | Sobe apenas a API Express com `tsx watch` |
+| `npm run build` | Compila `server` (`server/dist`) e `client` (`client/dist`) |
+| `npm run build:client` | Build de produção do frontend (`client/dist`) |
+| `npm run build:server` | Build de produção da API (`server/dist`) |
+| `npm run typecheck` | Executa `tsc --noEmit` em `server` e `client` |
+| `npm run seed` | Executa `server/src/scripts/seed.ts` para popular `PastExam` e `ExamQuestionTag` |
+| `npm run test:e2e` | Roda a suíte Playwright (desktop e mobile) |
+| `npm run test:e2e:ui` | Abre o runner interativo do Playwright |
+
+No pacote `server/`, também há o script utilitário `npm --prefix server run collect:exams` (`server/src/scripts/collectOfficialLinks.mjs`).
+
+> **Nota:** Sem `MONGODB_URI`, a API sobe normalmente e o catálogo público de olimpíadas continua funcionando (com fallback local no frontend); rotas que dependem do banco retornam `503`.
 
 ---
 
-## 8. Deploy na Vercel (Projeto Único)
+## 8. Testes End-to-End (Playwright)
+
+Configurados em [playwright.config.ts](playwright.config.ts):
+- **Servidor de teste:** `npm --prefix client run preview -- --host 127.0.0.1 --port 4173 --strictPort` (rode `npm run build:client` antes se houver alterações no frontend).
+- **Projetos:** `desktop` (`1440×900`, Desktop Chrome) e `mobile` (`390×844`, Pixel 7).
+- **Relatórios:** `list` e `html` (`playwright-report/`), com `trace: "retain-on-failure"` e `screenshot: "only-on-failure"`.
+
+Suítes atuais em `e2e/`:
+- `e2e/smoke.spec.ts` — verifica carregamento das rotas principais sem overflow horizontal e sem erros de console (ignorando chamadas `/api/` no preview estático), além dos redirecionamentos de compatibilidade.
+- `e2e/faceted-filters.spec.ts` — valida o comportamento dos filtros facetados multi-seleção usando os dados de `server/src/data/seeds/questionTags.json`.
+
+---
+
+## 9. Deploy na Vercel (Projeto Único)
 
 Configurado via [vercel.json](vercel.json) e [api/index.js](api/index.js):
 - **Build command:** `npm run build`
 - **Output directory:** `client/dist`
-- **API Serverless:** `/api` e `/api/(.*)` redirecionados para `api/index.js` (que inclui `server/dist/**` e reutiliza cache de conexão Mongoose).
+- **API Serverless:** `/api` e `/api/(.*)` redirecionados para `api/index.js` (que reexporta `server/dist/app.js` e reutiliza o cache de conexão Mongoose).
 - **SPA fallback:** qualquer outra rota entrega `/index.html`.
 - **Variáveis na Vercel:** `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN` e (opcional) `CLIENT_ORIGIN`.
 
 ---
 
-## 9. Estado Atual e Pontos em Aberto
+## 10. Estado Atual e Pendências
 
-- **Formulário de contato (`ContatoPage.tsx`):** apenas valida e exibe mensagem local; não envia e-mail nem grava no backend.
-- **Banco de questões (`QuestionsPage.tsx`):** exibe enunciados e alternativas, mas ainda não tem interface de resolução interativa, filtro por `topic`/`level`, paginação ou painel `admin` para cadastro.
-- **Visual e navegação:** o site atual ainda passará por redesign e expansão estrutural antes/durante a implementação das ideias de [ROADMAP_IDEIAS.md](ROADMAP_IDEIAS.md).
-- **Testes automatizados:** ainda não há suíte de testes unitários ou E2E configurada.
-- **Persistência de token:** JWT salvo em `localStorage` sob a chave `preparolimpia_token`; checklist local em `preparolimpia_checklist_v1`.
+- **Implementado:** navegação mobile-first (`AppShell`, `TopBar`, `BottomNav`, `CategoryDrawer`, `Breadcrumb`), páginas de olimpíadas de Matemática (`Mandacaru`, `Canguru`, `OBMEP`, `OBM`), catálogo de provas antigas oficiais (`PastExam` + `/api/olympiads/:slug/exams`), mapeamento facetado multi-seleção por conteúdo (`ExamQuestionTag` + `/api/exam-questions`), autenticação JWT com checklist sincronizado e suíte Playwright.
+- **Em aberto / próximos passos:** acompanhe a ordem priorizada em [README_PLANO_TEMPORARIO.md](README_PLANO_TEMPORARIO.md) (cibersegurança/LGPD, população de OBA/OBAFOG e resolução interativa de questões) e a visão de longo prazo em [ROADMAP_IDEIAS.md](ROADMAP_IDEIAS.md).
+- **Pontos específicos pendentes no código atual:**
+  - `ContatoPage.tsx` apenas valida localmente (sem envio à API).
+  - `QuestionsPage.tsx` ainda não possui resolução interativa, paginação ou painel `admin`.
+  - `/olimpiadas/oba`, `/olimpiadas/obafog`, `/atividades/astronomia/oba`, `/atividades/astronomia/obafog`, `/privacidade`, `/termos` e demais rotas listadas em `ComingSoonPage` ainda aguardam implementação.
+  - `/atividades/matematica/olimpiadas` já renderiza `OlimpiadasAtividadesPage`, mas ainda aparece com `comingSoon: true` em `client/src/config/navigation.ts`.
+  - Persistência atual no navegador: JWT em `localStorage` (`preparolimpia_token`) e checklist local em `preparolimpia_checklist_v1`.
+  - Arquivos legados ainda presentes em `client/src/`: `components/Layout.tsx`, `pages/HomePage.tsx` e `pages/Nivel3Page.tsx`.
 
 ---
 
-## 10. Skills e Competências para Novos Chats
+## 11. Regras de Continuidade
 
-### Skills técnicas exigidas pelo repositório
-- **React 19 + React Router 7 + TypeScript:** componentes funcionais, hooks, tipagem estrita (`tsc --noEmit`).
-- **Vite 6:** proxy local `/api`, build estático para `client/dist`.
-- **CSS responsivo puro:** manutenção de `client/src/styles.css` (ou migração planejada no futuro redesign).
-- **Node.js + Express 5 + Zod 4:** validação de payloads, tratamento de erros assíncronos e middlewares.
-- **MongoDB + Mongoose 9:** modelagem de schemas, índices e cache de conexão para serverless.
-- **Segurança web básica:** `helmet`, `cors` com whitelist, `bcryptjs`, JWT e checagem de `role`.
-- **Deploy Vercel:** funções serverless Node, `vercel.json` e variáveis de ambiente.
-
-### Skills de agente úteis para evoluir o projeto (sob demanda)
-Ative apenas quando a tarefa específica exigir:
-- `create-a-backend` / `vercel-storage` — evolução da API, novos modelos de dados, persistência e tempo real (salas/ranking).
-- `ai-sdk` / `build-agents` / `gemini-api-cli` — quando implementar o chatbot tutor de matemática.
-- `deployments-cicd` / `env-vars` — ajustes de deploy e variáveis na Vercel.
-- `verification` — validação ponta a ponta (UI → API → MongoDB → resposta).
-- `a11y-debugging` / `chrome-devtools` — acessibilidade, navegação por teclado, contraste e performance.
-- `get-context` / `ideate` / `image-to-code` — quando iniciar o redesign visual do site.
-
-### Regras rápidas de continuidade para qualquer chat
-1. **Não quebrar o fluxo atual:** antes de grandes mudanças, manter `npm run typecheck` e `npm run build` passando.
+1. **Não quebrar o fluxo atual:** antes de concluir mudanças de código, manter `npm run typecheck`, `npm run build` e (quando aplicável) `npm run test:e2e` passando.
 2. **Respeitar direitos autorais:** não adicionar PDFs de provas de terceiros nem copiar enunciados oficiais protegidos.
 3. **Sem segredos no código:** nunca commitar `server/.env`, tokens ou chaves de API.
 4. **Atualizar documentação:** sempre que adicionar novas rotas, modelos ou páginas, atualizar este `README.md`.
-5. **Consultar o roadmap antes de propor arquitetura:** todas as 8 ideias planejadas estão registradas em [ROADMAP_IDEIAS.md](ROADMAP_IDEIAS.md).
-6. **Commit automático sem coautoria:** ao concluir alterações e validar com `typecheck`/`build`, a IA deve fazer o commit automaticamente no Git **sem** adicionar o Antigravity como coautor/parceiro (não incluir trailers `Co-authored-by:` na mensagem do commit).
+5. **Seguir o plano e o roadmap:** consultar [README_PLANO_TEMPORARIO.md](README_PLANO_TEMPORARIO.md) e [ROADMAP_IDEIAS.md](ROADMAP_IDEIAS.md) antes de propor arquitetura.
+6. **Commit automático sem coautoria:** ao concluir alterações e validar, fazer commit automaticamente no Git **sem** incluir trailers `Co-authored-by:` na mensagem.
