@@ -13,6 +13,15 @@ if (process.env.VERCEL_URL) {
 
 const nodeEnv = (process.env.NODE_ENV || "development").trim();
 const isVercel = Boolean(process.env.VERCEL);
+const vercelEnv = (process.env.VERCEL_ENV || "").trim().toLowerCase();
+const appEnv: "development" | "preview" | "production" =
+  vercelEnv === "production"
+    ? "production"
+    : vercelEnv === "preview"
+      ? "preview"
+      : nodeEnv === "production"
+        ? "production"
+        : "development";
 const resendApiKey = (process.env.RESEND_API_KEY || process.env.EMAIL_API_KEY || "").trim();
 const emailFrom = (process.env.EMAIL_FROM || "").trim();
 const rawEmailProvider = (process.env.EMAIL_PROVIDER || "").trim().toLowerCase();
@@ -24,8 +33,14 @@ const emailProvider: "resend" | "none" =
 export const env = {
   port: Number(process.env.PORT) || 4000,
   nodeEnv,
+  appEnv,
   isVercel,
   isProduction: nodeEnv === "production" || isVercel,
+  logRequests:
+    process.env.LOG_REQUESTS !== undefined
+      ? process.env.LOG_REQUESTS !== "false"
+      : nodeEnv !== "test",
+  sentryDsn: (process.env.SENTRY_DSN || "").trim(),
   clientOrigins: Array.from(new Set(rawOrigins)),
   appBaseUrl: (process.env.APP_BASE_URL || rawOrigins[0] || "http://localhost:5173")
     .trim()

@@ -38,6 +38,9 @@ Princípios do projeto:
 ```text
 Site/
 ├── .agents/                          # Skills locais do repositório (design system e QA Playwright)
+├── .github/
+│   └── workflows/
+│       └── ci.yml                    # Pipeline de CI (typecheck, build, audit, test:server e test:e2e)
 ├── api/
 │   └── index.js                      # Entrypoint serverless da Vercel (reexporta server/dist/app.js)
 ├── client/
@@ -146,7 +149,10 @@ Site/
 │       │   ├── questionSchemas.ts    # Schemas Zod compartilhados de Question (inclui figure/soft delete)
 │       │   └── security.ts           # Tokens opacos, hash SHA-256, sanitização e Turnstile
 │       ├── middleware/
-│       │   └── auth.ts               # requireDatabase, requireAuth (JWT + tokenVersion), requireRole
+│       │   ├── auth.ts               # requireDatabase, requireAuth (JWT + tokenVersion), requireRole
+│       │   ├── csrf.ts               # Proteção CSRF por Origin/Referer
+│       │   ├── rateLimit.ts          # Rate limits por categoria de rota
+│       │   └── requestLogger.ts      # Log estruturado JSON (sem PII/cookies/tokens/IP bruto)
 │       ├── models/
 │       │   ├── ExamQuestionTag.ts    # Mapeamento facetado de questões de provas antigas
 │       │   ├── PastExam.ts           # Catálogo de links oficiais de provas antigas
@@ -160,8 +166,12 @@ Site/
 │       │   ├── olympiads.ts          # /api/olympiads
 │       │   └── questions.ts          # /api/questions
 │       └── scripts/
+│           ├── checkOfficialLinks.mjs   # Verifica URLs oficiais (MongoDB ou seeds JSON) com timeout/relatório
 │           ├── collectOfficialLinks.mjs # Utilitário para coleta de links oficiais
 │           └── seed.ts                  # Popula PastExam e ExamQuestionTag no MongoDB
+│   └── tests/
+│       ├── api-routes.test.ts        # Testes HTTP de RBAC/IDOR, CSRF, filtros, paginação, progresso e contato
+│       └── security-and-schemas.test.ts # Testes de sanitização, isSafeFigureUrl, Zod e requestLogger
 ├── e2e/
 │   ├── faceted-filters.spec.ts       # Testes dos filtros facetados multi-seleção (com mock da API)
 │   ├── questions-interactive.spec.ts # Testes da resolução interativa, KaTeX, paginação e progresso
@@ -240,10 +250,10 @@ Todas as rotas são renderizadas dentro de `AppShell`.
 
 ## 5. API REST (`server/src/app.ts`)
 
-Base local via proxy do Vite: `/api`. Middlewares globais: `trust proxy`, `helmet()` endurecido (CSP, HSTS em produção, `nosniff`, `Referrer-Policy`, `frameguard`), `Permissions-Policy`, `cors()` com whitelist estrita (`CLIENT_ORIGIN`), `cookieParser()`, `express.json({ limit: "256kb" })` e proteção CSRF por `Origin`/`Referer` (`requireSameOriginCsrf`). Rotas `/api/*` inexistentes retornam `404` e erros não tratados retornam `500`.
+Base local via proxy do Vite: `/api`. Middlewares globais: `trust proxy`, `requestLogger` (JSON estruturado com `X-Request-Id`, método, caminho sem query string, status e duração — sem cookies, tokens, IP bruto ou PII), `helmet()` endurecido (CSP, HSTS em produção, `nosniff`, `Referrer-Policy`, `frameguard`), `Permissions-Policy`, `cors()` com whitelist estrita (`CLIENT_ORIGIN`), `cookieParser()`, `express.json({ limit: "256kb" })` e proteção CSRF por `Origin`/`Referer` (`requireSameOriginCsrf`). Rotas `/api/*` inexistentes retornam `404` e erros não tratados retornam `500` com log estruturado sem expor stack trace ao cliente.
 
 ### Saúde (`/api/health`)
-- `GET /api/health` — retorna `status`, `service`, `database` (`connected` | `disconnected`), `authConfigured`, `runtime` (`vercel-serverless` | `node`) e `timestamp`. Tenta conectar ao MongoDB se `MONGODB_URI` estiver configurada.
+- `GET /api/health` — retorna `status`, `service`, `env` (`development` | `preview` | `production`), `database` (`connected` | `disconnected`), `authConfigured`, `runtime` (`vercel-serverless` | `node`) e `timestamp`. Tenta conectar ao MongoDB se `MONGODB_URI` estiver configurada.
 
 ### Olimpíadas e Provas Antigas (`/api/olympiads`)
 - `GET /api/olympiads` — lista o catálogo estático (`OLYMPIADS`).
@@ -406,10 +416,13 @@ Rate limiting geral (`60 req / 15 min`) em `/api/auth` e estrito (`10 req / 15 m
 | `npm run build:server` | Build de produção da API (`server/dist`) |
 | `npm run typecheck` | Executa `tsc --noEmit` em `server` e `client` |
 | `npm run seed` | Executa `server/src/scripts/seed.ts` para popular `PastExam`, `ExamQuestionTag` e `Question` (10 questões autorais revisadas) |
+| `npm run test:server` | Roda a suíte de testes de backend (`node --import tsx --test tests/*.test.ts`) |
 | `npm run test:e2e` | Roda a suíte Playwright (desktop e mobile) |
 | `npm run test:e2e:ui` | Abre o runner interativo do Playwright |
 
-No pacote `server/`, também há o script utilitário `npm --prefix server run collect:exams` (`server/src/scripts/collectOfficialLinks.mjs`).
+No pacote `server/`, também há os scripts utilitários:
+- `npm --prefix server run collect:exams` (`server/src/scripts/collectOfficialLinks.mjs`)
+- `npm --prefix server run check:links` (`server/src/scripts/checkOfficialLinks.mjs`) — verifica URLs oficiais em `PastExam` e `ExamQuestionTag` no MongoDB (ou nos seeds JSON `pastExams.json` e `questionTags.json` quando sem `MONGODB_URI`), com timeout, concorrência controlada e relatório de alertas/links quebrados sem abortar no primeiro erro. Suporta `--source=auto|seeds|db`, `--timeout=8000`, `--concurrency=8`, `--max-urls=N`, `--json=relatorio.json` e `--no-fail`.
 
 > **Nota:** Sem `MONGODB_URI`, a API sobe normalmente e o catálogo público de olimpíadas continua funcionando (com fallback local no frontend); rotas que dependem do banco retornam `503`.
 
@@ -431,7 +444,36 @@ Suítes atuais em `e2e/`:
 
 ---
 
-## 9. Deploy na Vercel (Projeto Único)
+## 9. CI/CD, Observabilidade, Ambientes e Deploy na Vercel
+
+### Pipeline de CI (`.github/workflows/ci.yml`)
+Executado automaticamente em `push` e `pull_request` na branch `main`:
+1. `npm ci`, `npm --prefix server ci` e `npm --prefix client ci`
+2. `npm run typecheck`
+3. `npm run build`
+4. `npm audit --omit=dev --audit-level=high` (nos três pacotes, sem quebrar por avisos baixos/moderados)
+5. `npm run test:server`
+6. Instalação com cache do Chromium do Playwright e execução de `npm run test:e2e` (publicando `playwright-report/` em caso de falha)
+
+### Observabilidade, Monitoramento e Alertas
+- **Logs estruturados:** `requestLogger` emite uma linha JSON por requisição (`timestamp`, `level`, `event`, `env`, `requestId`, `method`, `path` sem query string, `status`, `durationMs`), sem registrar tokens, cookies, corpo da requisição, IP bruto ou dados pessoais. Erros não tratados em `/api/*` usam `event: "api_error"` com `requestId` (`X-Request-Id`).
+- **Uptime e erros:** configure monitor externo de uptime apontando para `GET /api/health` (esperando HTTP `200` e `database: "connected"`). Para rastreamento de exceções em produção, use Sentry opcional (`SENTRY_DSN` reservado em `server/.env.example`) mantendo sanitização de PII (`sendDefaultPii: false`).
+- **Alertas de uso e custo:** ative notificações de cota/faturamento na **Vercel** (Functions/Bandwidth) e no **MongoDB Atlas** (conexões, armazenamento, CPU e IOPS).
+- **Checagem periódica de links oficiais:** agende `npm --prefix server run check:links -- --json=links-report.json` (ex.: semanalmente via cron/GitHub Actions) para detectar `404`/timeouts nas provas externas.
+
+### Separação de Ambientes
+- **`development`:** execução local (`npm run dev`), banco local ou cluster de desenvolvimento isolado, `JWT_SECRET` exclusivo e `TURNSTILE_SECRET_KEY` opcional.
+- **`preview`:** deployments de PR na Vercel (`VERCEL_ENV=preview`), banco de staging separado, `JWT_SECRET` distinto de produção e `CLIENT_ORIGIN` adequado.
+- **`production`:** branch `main` na Vercel (`VERCEL_ENV=production`), MongoDB Atlas dedicado, backups automáticos ativos, `TURNSTILE_SECRET_KEY` + `VITE_TURNSTILE_SITE_KEY`, `APP_BASE_URL` e `CLIENT_ORIGIN` em `https://`.
+
+### Checklist de Backup e Restauração (MongoDB Atlas)
+- [ ] Ativar snapshots automáticos diários no cluster de produção (ou Continuous Cloud Backup em planos M10+).
+- [ ] Definir política de retenção mínima (ex.: 7 dias diários + 4 semanas).
+- [ ] Manter rotina complementar eventual de exportação lógica segura (`mongodump --uri="$MONGODB_URI" --archive=backup.gz --gzip`) fora do repositório.
+- [ ] Testar restauração periodicamente (ex.: trimestralmente) em um banco **temporário isolado** (nunca sobre produção), validando contagens de `users`, `questions`, `pastexams`, `examquestiontags` e `contactmessages`.
+- [ ] Validar `GET /api/health` e um fluxo de leitura/autenticação após o teste, removendo o banco temporário ao final.
+
+### Deploy na Vercel (Projeto Único)
 
 Configurado via [vercel.json](vercel.json) e [api/index.js](api/index.js):
 - **Build command:** `npm run build`
@@ -448,6 +490,8 @@ Configurado via [vercel.json](vercel.json) e [api/index.js](api/index.js):
   - `VITE_TURNSTILE_SITE_KEY` — chave pública do widget Turnstile (escopo frontend/build)
   - `RESEND_API_KEY` e `EMAIL_FROM` — *(opcional)* ativa envio de e-mails transacionais de recuperação e verificação
   - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` e `CLOUDINARY_FOLDER` — *(opcional)* ativa upload de figuras geométricas no painel `/admin`
+  - `LOG_REQUESTS` — *(opcional, padrão `true`)* logs estruturados JSON de requisições HTTP
+  - `SENTRY_DSN` — *(opcional)* reservado para integração futura de monitoramento de erros
 
 ---
 

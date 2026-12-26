@@ -6,6 +6,7 @@ import { env } from "./config/env.js";
 import { isAllowedOrigin } from "./lib/security.js";
 import { requireAuth, requireDatabase, requireRole } from "./middleware/auth.js";
 import { requireSameOriginCsrf } from "./middleware/csrf.js";
+import { emitStructuredLog, getSafeLogPath, requestLogger } from "./middleware/requestLogger.js";
 import { adminRouter } from "./routes/admin.js";
 import { authRouter } from "./routes/auth.js";
 import { contactRouter } from "./routes/contact.js";
@@ -18,6 +19,7 @@ export const app = express();
 
 app.set("trust proxy", 1);
 app.disable("x-powered-by");
+app.use(requestLogger);
 
 app.use(
   helmet({
@@ -102,8 +104,19 @@ app.use("/api", (_req, res) => {
   res.status(404).json({ error: "Rota não encontrada." });
 });
 
-app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
-  console.error("[API Error]", err.message);
+app.use((err: Error, req: Request, res: Response, _next: NextFunction) => {
+  emitStructuredLog({
+    timestamp: new Date().toISOString(),
+    level: "error",
+    event: "api_error",
+    env: env.appEnv,
+    requestId: typeof res.locals.requestId === "string" ? res.locals.requestId : undefined,
+    method: req.method.toUpperCase(),
+    path: getSafeLogPath(req.originalUrl || req.url),
+    status: 500,
+    errorName: err.name || "Error",
+    message: err.message || "Erro interno no servidor.",
+  });
   res.status(500).json({ error: "Erro interno no servidor." });
 });
 

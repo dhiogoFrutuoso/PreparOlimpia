@@ -12,6 +12,7 @@ healthRouter.get("/", async (_req, res) => {
   res.json({
     status: "ok",
     service: "preparolimpia-api",
+    env: env.appEnv,
     database: isDatabaseConnected() ? "connected" : "disconnected",
     authConfigured: Boolean(env.jwtSecret),
     runtime: env.isVercel ? "vercel-serverless" : "node",

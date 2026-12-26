@@ -61,11 +61,11 @@
 ---
 
 ## Etapa 4 — CI/CD, Testes de Backend, Observabilidade e Operação
-- [ ] **Workflows de CI/CD (`.github/workflows/`):** executar automaticamente em PR/push `npm run typecheck`, `npm run build`, `npm audit` e `npm run test:e2e`.
-- [ ] **Testes automatizados no backend (`server/`):** cobrir validação `zod`, RBAC/IDOR, paginação/filtros de `/api/questions`, `/api/exam-questions`, `/api/auth/me/progress`, `/api/auth/me/checklist` e `/api/contact`.
-- [ ] **Rotina de verificação de links externos:** script agendado para checar URLs oficiais em `PastExam` e `ExamQuestionTag` e sinalizar links quebrados (404/timeout).
-- [ ] **Observabilidade e logs:** logs estruturados na API, monitoramento de erros/uptime (ex.: Sentry) e alertas de uso/custo (Vercel, MongoDB Atlas).
-- [ ] **Ambientes e backup:** separar `development`, `preview` e `production`; documentar e testar restauração de backup automático do MongoDB Atlas.
+- [x] **Workflows de CI/CD (`.github/workflows/`):** executar automaticamente em PR/push `npm run typecheck`, `npm run build`, `npm audit` e `npm run test:e2e` (e `npm run test:server`, com cache do Chromium do Playwright em `.github/workflows/ci.yml`).
+- [x] **Testes automatizados no backend (`server/`):** cobrir validação `zod`, RBAC/IDOR, paginação/filtros de `/api/questions`, `/api/exam-questions`, `/api/auth/me/progress`, `/api/auth/me/checklist` e `/api/contact` (além de sanitização, `isSafeFigureUrl`, `sanitizeMathContent`, CSRF e `requestLogger` usando `node --test` + `tsx`).
+- [x] **Rotina de verificação de links externos:** script em `server/src/scripts/checkOfficialLinks.mjs` (`npm --prefix server run check:links`) para checar URLs oficiais em `PastExam` e `ExamQuestionTag` (ou seeds JSON sem `MONGODB_URI`), com timeout, concorrência controlada e relatório de links quebrados (`404`/timeout/erro).
+- [x] **Observabilidade e logs:** logs estruturados em JSON na API (`requestLogger` com `X-Request-Id` sem tokens/cookies/IP bruto/PII) e documentação de monitoramento de erros/uptime (Sentry opcional) e alertas de uso/custo (Vercel, MongoDB Atlas).
+- [x] **Ambientes e backup:** documentação da separação `development`, `preview` e `production` e checklist de backup/restauração do MongoDB Atlas em `README.md` e `server/.env.example`.
 
 ---
 
