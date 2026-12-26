@@ -48,7 +48,7 @@ export function AstronomiaHubPage() {
           {OBA_TOPICOS.map((topico, index) => (
             <li key={topico.slug}>
               <Link
-                to={`/atividades/astronomia/oba?topic=${topico.slug}`}
+                to={`/atividades/astronomia/oba/${topico.slug}`}
                 className="topic-index-row"
               >
                 <span className="topic-index-num tabular-num">

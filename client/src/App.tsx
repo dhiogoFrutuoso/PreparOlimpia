@@ -8,6 +8,7 @@ import { ConteudosListPage } from "./pages/atividades/ConteudosListPage";
 import { ConteudoTopicPage } from "./pages/atividades/ConteudoTopicPage";
 import { MatematicaHubPage } from "./pages/atividades/MatematicaHubPage";
 import { ObaAtividadesPage } from "./pages/atividades/ObaAtividadesPage";
+import { ObaTopicPage } from "./pages/atividades/ObaTopicPage";
 import { ObafogAtividadesPage } from "./pages/atividades/ObafogAtividadesPage";
 import { OlimpiadasAtividadesPage } from "./pages/atividades/OlimpiadasAtividadesPage";
 import { AuthPage } from "./pages/AuthPage";
@@ -198,6 +199,7 @@ export function App() {
             {/* Atividades — Astronomia e Foguetes */}
             <Route path="/atividades/astronomia" element={<AstronomiaHubPage />} />
             <Route path="/atividades/astronomia/oba" element={<ObaAtividadesPage />} />
+            <Route path="/atividades/astronomia/oba/:slug" element={<ObaTopicPage />} />
             <Route path="/atividades/astronomia/obafog" element={<ObafogAtividadesPage />} />
 
             {/* Recursos extras */}

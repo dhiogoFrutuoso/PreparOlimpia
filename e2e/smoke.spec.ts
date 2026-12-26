@@ -17,6 +17,7 @@ const CORE_ROUTES = [
   "/atividades/matematica/conteudos/teoria-dos-numeros",
   "/atividades/astronomia",
   "/atividades/astronomia/oba",
+  "/atividades/astronomia/oba/astronomia-ensino-medio",
   "/atividades/astronomia/obafog",
   "/atividades/matematica/mistos",
   "/sobre",

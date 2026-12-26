@@ -98,7 +98,8 @@ Site/
 │               ├── ConteudosListPage.tsx
 │               ├── ConteudoTopicPage.tsx # Listagem de questões mapeadas com filtros facetados
 │               ├── MatematicaHubPage.tsx
-│               ├── ObaAtividadesPage.tsx # 6 categorias (Astronomia/Astronáutica) + filtros por subtópico
+│               ├── ObaAtividadesPage.tsx # Índice numerado das 6 categorias da OBA
+│               ├── ObaTopicPage.tsx      # Filtros facetados multi-seleção por categoria/subtópico da OBA
 │               ├── ObafogAtividadesPage.tsx # Roteiros por modelo (1–7), desafios e checklist OBAFOG
 │               └── OlimpiadasAtividadesPage.tsx
 ├── server/
@@ -173,7 +174,8 @@ Todas as rotas são renderizadas dentro de `AppShell`.
 | `/atividades/matematica/mistos` | `QuestionsPage` | Banco de questões autorais |
 | `/atividades/matematica/olimpiadas` | `OlimpiadasAtividadesPage` | Atividades por olimpíada *(ainda marcada com `comingSoon: true` em `navigation.ts`)* |
 | `/atividades/astronomia` | `AstronomiaHubPage` | Hub de Astronomia e Foguetes (OBA, OBAFOG e 6 categorias do edital) |
-| `/atividades/astronomia/oba` | `ObaAtividadesPage` | 6 categorias da OBA (3 Astronomia + 3 Astronáutica) com filtros facetados por subtópico |
+| `/atividades/astronomia/oba` | `ObaAtividadesPage` | Índice numerado das 6 categorias da OBA (3 Astronomia + 3 Astronáutica) |
+| `/atividades/astronomia/oba/:slug` | `ObaTopicPage` | Tópicos mapeados da OBA com filtros facetados multi-seleção por subtópico |
 | `/atividades/astronomia/obafog` | `ObafogAtividadesPage` | Roteiros práticos dos Modelos 1–7, desafios e checklist da OBAFOG |
 | `/entrar` | `AuthPage` | Login e criação de conta (cookie `HttpOnly` + Turnstile opcional) |
 | `/sobre` | `SobrePage` | Propósito, curadoria e direitos autorais |

@@ -307,14 +307,15 @@ test.describe("Filtros multifacetados dependentes (examquestiontags)", () => {
 
     await page.goto("/atividades/astronomia/oba", { waitUntil: "networkidle" });
 
-    // As 6 categorias devem aparecer visíveis
-    await expect(page.locator(".oba-category-card")).toHaveCount(6);
+    // As 6 categorias devem aparecer como lista numerada compacta (igual Matemática)
+    await expect(page.locator(".topic-index-row")).toHaveCount(6);
 
-    // Selecionar Astronomia — Ensino Médio (Nível 4) e filtrar por Lei de Hubble
-    await page.getByRole("button", { name: /Astronomia · Nível 4/i }).click();
-    await expect(page).toHaveURL(/topic=astronomia-ensino-medio/);
+    // Clicar em Astronomia — Ensino Médio (Nível 4) leva à página dedicada da categoria
+    await page.getByRole("link", { name: /Astronomia — Ensino Médio \(Nível 4\)/i }).click();
+    await expect(page).toHaveURL(/\/atividades\/astronomia\/oba\/astronomia-ensino-medio$/);
 
-    await page.getByRole("button", { name: "Lei de Hubble", exact: true }).click();
+    // Filtrar por subtópico usando o select compacto
+    await page.locator("#oba-filter-subtopic").selectOption("lei-de-hubble");
     await expect(page).toHaveURL(/subtopic=lei-de-hubble/);
 
     await expect(page.locator(".mapped-question-row").first()).toBeVisible();
