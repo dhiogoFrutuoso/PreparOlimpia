@@ -1,11 +1,48 @@
-import { CategoryCard } from "../../components/common/CategoryCard";
-import { ComingSoonBadge } from "../../components/common/ComingSoonBadge";
+import { LuArrowRight } from "react-icons/lu";
+import { Link } from "react-router-dom";
 import { Breadcrumb } from "../../components/layout/Breadcrumb";
-import { OLIMPIADAS_MATEMATICA_ITEMS } from "../../config/navigation";
+
+const OLYMPIAD_PRACTICE_ITEMS = [
+  {
+    index: "01",
+    slug: "mandacaru",
+    name: "Mandacaru",
+    focus: "Raciocínio lógico, leitura atenta e problemas contextualizados.",
+    strategy:
+      "Ótima para ganhar ritmo antes de provas mais longas. Vale treinar interpretação de enunciados e contas mentais limpas.",
+  },
+  {
+    index: "02",
+    slug: "canguru",
+    name: "Canguru",
+    focus: "Múltipla escolha com padrões visuais, lógica e criatividade.",
+    strategy:
+      "O tempo é curto e os erros custam pontos. Priorize as questões que você entende na primeira leitura e elimine alternativas absurdas.",
+  },
+  {
+    index: "03",
+    slug: "obmep",
+    name: "OBMEP",
+    focus: "Problemas de ideia nova na 1ª fase e argumentação escrita na 2ª.",
+    strategy:
+      "Treine explicar o raciocínio em frases curtas e testar casos pequenos antes de generalizar. As provas oficiais têm soluções muito didáticas.",
+  },
+  {
+    index: "04",
+    slug: "obm",
+    name: "OBM",
+    focus: "Demonstrações rigorosas em Álgebra, Geometria, Combinatória e Números.",
+    strategy:
+      "Reserve mais tempo por questão e registre cada passo no rascunho. Compare sua justificativa com a solução comentada para fechar lacunas.",
+  },
+];
 
 export function OlimpiadasAtividadesPage() {
   return (
-    <section className="view active" aria-labelledby="mat-olimp-title">
+    <section
+      className="view active editorial-section"
+      aria-labelledby="mat-olimp-title"
+    >
       <Breadcrumb
         items={[
           { label: "Início", to: "/" },
@@ -16,32 +53,63 @@ export function OlimpiadasAtividadesPage() {
       />
 
       <header className="page-intro">
-        <div className="page-intro-title-row">
-          <h1 id="mat-olimp-title">Questões por Olimpíada</h1>
-          <ComingSoonBadge />
-        </div>
+        <h1 id="mat-olimp-title">Questões por Olimpíada</h1>
         <p>
-          Escolha uma competição para abrir o filtro de questões autorais
-          inspiradas no estilo daquela prova.
+          Escolha uma competição para abrir o banco de questões já filtrado no
+          estilo daquela prova, ou vá direto para o guia e as provas antigas
+          oficiais.
         </p>
       </header>
 
-      <div className="category-grid two-col">
-        {OLIMPIADAS_MATEMATICA_ITEMS.map((item) => {
-          const slug = item.to.split("/").pop() || "";
-          return (
-            <CategoryCard
-              key={item.to}
-              to={`/atividades/matematica/mistos?olympiad=${slug}`}
-              title={item.label}
-              description={item.description}
-              icon="target"
-              comingSoon
-              ctaLabel="Abrir filtro"
-            />
-          );
-        })}
-      </div>
+      <ul className="hairline-list olympiad-practice-list">
+        {OLYMPIAD_PRACTICE_ITEMS.map((item) => (
+          <li key={item.slug} className="olympiad-practice-row">
+            <span className="mono-index">{item.index}</span>
+            <div className="olympiad-practice-body">
+              <div className="olympiad-practice-head">
+                <h2>{item.name}</h2>
+                <span className="olympiad-practice-focus">{item.focus}</span>
+              </div>
+              <p>{item.strategy}</p>
+              <div className="olympiad-practice-actions">
+                <Link
+                  to={`/atividades/matematica/mistos?olympiad=${item.slug}`}
+                  className="btn-gold"
+                >
+                  <span>Abrir questões de {item.name}</span>
+                  <LuArrowRight className="inline-icon" aria-hidden="true" />
+                </Link>
+                <Link
+                  to={`/olimpiadas/${item.slug}/provas`}
+                  className="btn-outline-light"
+                >
+                  <span>Provas oficiais</span>
+                </Link>
+                <Link
+                  to={`/olimpiadas/${item.slug}`}
+                  className="system-inline-link"
+                >
+                  <span>Guia e níveis</span>
+                </Link>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <section className="paper-band compact-band" aria-labelledby="dica-olimp-title">
+        <h2 id="dica-olimp-title">Como aproveitar melhor o filtro por competição</h2>
+        <p>
+          Se você está começando agora, misture listas de Mandacaru e Canguru
+          para construir velocidade e confiança antes de avançar para questões
+          dissertativas da OBMEP e da OBM. Quando quiser focar em uma fraqueza
+          específica, use também a área de{" "}
+          <Link to="/atividades/matematica/conteudos" className="paper-inline-link">
+            Conteúdos específicos
+          </Link>
+          .
+        </p>
+      </section>
     </section>
   );
 }

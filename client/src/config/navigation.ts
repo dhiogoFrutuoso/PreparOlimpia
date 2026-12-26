@@ -144,7 +144,6 @@ export const ATIVIDADES_MATEMATICA_ITEMS: NavItem[] = [
     to: "/atividades/matematica/olimpiadas",
     description: "Listas e questões inspiradas no estilo de Mandacaru, Canguru, OBMEP e OBM.",
     icon: "target",
-    comingSoon: true,
   },
   {
     label: "ENEM",

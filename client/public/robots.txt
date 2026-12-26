@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /entrar
+Disallow: /perfil
+
+Sitemap: https://preparolimpia.vercel.app/sitemap.xml

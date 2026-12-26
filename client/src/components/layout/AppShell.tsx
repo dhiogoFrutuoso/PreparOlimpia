@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { BrandLogo } from "../BrandLogo";
+import { OfflineBanner } from "../common/OfflineBanner";
 import { BottomNav } from "./BottomNav";
 import { CategoryDrawer } from "./CategoryDrawer";
 import { TopBar } from "./TopBar";
@@ -27,6 +28,7 @@ export function AppShell() {
 
       <div className="page-shell">
         <TopBar onOpenMenu={() => setMenuOpen(true)} isMenuOpen={menuOpen} />
+        <OfflineBanner />
 
         <main className="content-area">
           <Outlet />
@@ -45,7 +47,7 @@ export function AppShell() {
             </nav>
           </div>
           <p className="footer-note">
-            Plataforma gratuita de estudo. Links diretos para portais oficiais: Mandacaru, Canguru de Matemática Brasil, OBMEP/IMPA, OBM e, em breve, OBA e OBAFOG.
+            Plataforma gratuita de estudo. Links diretos para portais oficiais: Mandacaru, Canguru de Matemática Brasil, OBMEP/IMPA, OBM, OBA e OBAFOG.
           </p>
         </footer>
       </div>

@@ -41,13 +41,24 @@ Site/
 ├── api/
 │   └── index.js                      # Entrypoint serverless da Vercel (reexporta server/dist/app.js)
 ├── client/
-│   ├── index.html
+│   ├── index.html                    # Metadados SEO, Open Graph, Twitter Card, PWA e fontes
+│   ├── public/
+│   │   ├── apple-touch-icon.png      # Ícone iOS (180×180)
+│   │   ├── favicon.ico               # Favicon legado (16×16 e 32×32)
+│   │   ├── favicon.svg               # Favicon vetorial derivado da BrandLogo
+│   │   ├── icon-192.png              # Ícone PWA (192×192)
+│   │   ├── icon-512.png              # Ícone PWA (512×512)
+│   │   ├── icon-maskable-512.png     # Ícone PWA maskable (512×512)
+│   │   ├── manifest.webmanifest      # Manifesto PWA em pt-BR com atalhos
+│   │   ├── robots.txt                # Regras de indexação (ajuste o domínio se usar domínio próprio)
+│   │   ├── sitemap.xml               # Mapa das rotas públicas implementadas
+│   │   └── logos/                    # Emblemas locais das olimpíadas
 │   ├── package.json
 │   ├── tsconfig.json
 │   ├── vite.config.ts                # Dev server em :5173 com proxy /api -> http://localhost:4000
 │   └── src/
 │       ├── main.tsx
-│       ├── App.tsx                   # Definição de todas as rotas React Router
+│       ├── App.tsx                   # Rotas React Router com React.lazy + Suspense e AppErrorBoundary
 │       ├── styles.css                # Estilos globais
 │       ├── types.ts                  # Tipos compartilhados no frontend
 │       ├── config/
@@ -55,13 +66,15 @@ Site/
 │       ├── components/
 │       │   ├── BrandLogo.tsx
 │       │   ├── Emblems.tsx           # Emblemas SVG das olimpíadas
-│       │   ├── Layout.tsx            # Layout legado (não usado nas rotas atuais)
 │       │   ├── common/
+│       │   │   ├── AppErrorBoundary.tsx # Tela amigável de erro inesperado (500) sem expor stack trace
 │       │   │   ├── CategoryCard.tsx
 │       │   │   ├── ComingSoonBadge.tsx
 │       │   │   ├── ComingSoonPage.tsx
 │       │   │   ├── MathText.tsx        # Renderização segura de fórmulas KaTeX ($...$ e $$...$$)
 │       │   │   ├── NavIcon.tsx
+│       │   │   ├── OfflineBanner.tsx   # Aviso discreto de modo offline / reconexão
+│       │   │   ├── RouteMeta.tsx       # Atualização dinâmica de title, description, OG e robots por rota
 │       │   │   └── TurnstileWidget.tsx # Integração opcional Cloudflare Turnstile
 │       │   └── layout/               # Shell mobile-first atual
 │       │       ├── AppShell.tsx
@@ -78,9 +91,8 @@ Site/
 │       └── pages/
 │           ├── AuthPage.tsx          # Login e cadastro (política de senha forte + Turnstile opcional)
 │           ├── ContatoPage.tsx       # Formulário conectado a POST /api/contact (honeypot + LGPD)
-│           ├── HomePage.tsx          # Home legada (substituída por home/LandingPage.tsx)
-│           ├── Nivel3Page.tsx        # Hub legado (substituído por olimpiadas/OlimpiadasCatalogPage.tsx)
-│           ├── OlympiadPage.tsx      # Template para Mandacaru, Canguru, OBMEP e OBM
+│           ├── NotFoundPage.tsx      # Página 404 editorial com atalhos úteis
+│           ├── OlympiadPage.tsx      # Template para Mandacaru, Canguru, OBMEP, OBM, OBA e OBAFOG
 │           ├── PrivacidadePage.tsx   # Política de Privacidade (LGPD, menores e cookies)
 │           ├── QuestionsPage.tsx     # Banco interativo de questões autorais (/atividades/matematica/mistos)
 │           ├── SobrePage.tsx         # Missão e diretrizes de direitos autorais
@@ -172,7 +184,7 @@ Todas as rotas são renderizadas dentro de `AppShell`.
 | `/atividades/matematica/conteudos` | `ConteudosListPage` | Lista de conteúdos específicos de Matemática |
 | `/atividades/matematica/conteudos/:slug` | `ConteudoTopicPage` | Questões mapeadas por conteúdo com filtros facetados |
 | `/atividades/matematica/mistos` | `QuestionsPage` | Banco interativo de questões autorais (correção imediata, dicas, solução comentada, filtros, paginação, progresso e KaTeX) |
-| `/atividades/matematica/olimpiadas` | `OlimpiadasAtividadesPage` | Atividades por olimpíada *(ainda marcada com `comingSoon: true` em `navigation.ts`)* |
+| `/atividades/matematica/olimpiadas` | `OlimpiadasAtividadesPage` | Atividades filtradas por olimpíada (Mandacaru, Canguru, OBMEP e OBM) com estratégia e links oficiais |
 | `/atividades/astronomia` | `AstronomiaHubPage` | Hub de Astronomia e Foguetes (OBA, OBAFOG e 6 categorias do edital) |
 | `/atividades/astronomia/oba` | `ObaAtividadesPage` | Índice numerado das 6 categorias da OBA (3 Astronomia + 3 Astronáutica) |
 | `/atividades/astronomia/oba/:slug` | `ObaTopicPage` | Tópicos mapeados da OBA com filtros facetados multi-seleção por subtópico |
@@ -203,7 +215,7 @@ Todas as rotas são renderizadas dentro de `AppShell`.
 | `/obmep` | `/olimpiadas/obmep` |
 | `/obm` | `/olimpiadas/obm` |
 | `/questoes` | `/atividades/matematica/mistos` |
-| `*` | `/` |
+| `*` | `NotFoundPage` (404 editorial com atalhos reais e `noindex`) |
 
 ---
 
@@ -363,7 +375,7 @@ Configurados em [playwright.config.ts](playwright.config.ts):
 - **Relatórios:** `list` e `html` (`playwright-report/`), com `trace: "retain-on-failure"` e `screenshot: "only-on-failure"`.
 
 Suítes atuais em `e2e/`:
-- `e2e/smoke.spec.ts` — verifica carregamento das rotas principais sem overflow horizontal e sem erros de console (ignorando chamadas `/api/` no preview estático), além dos redirecionamentos de compatibilidade.
+- `e2e/smoke.spec.ts` — verifica carregamento das rotas principais sem overflow horizontal (em `360px`, `390px` e `1440px`) e sem erros de console (ignorando chamadas `/api/` no preview estático), página 404 dedicada, metadados SEO dinâmicos (`title`/`description`) entre rotas, status ativo de `/atividades/matematica/olimpiadas` e redirecionamentos de compatibilidade.
 - `e2e/faceted-filters.spec.ts` — valida o comportamento dos filtros facetados multi-seleção usando os dados de `server/src/data/seeds/questionTags.json`.
 - `e2e/questions-interactive.spec.ts` — valida resolução interativa em `/atividades/matematica/mistos` (múltipla escolha, feedback imediato, dica, solução comentada, dissertativa com rascunho/autoavaliação, filtros, paginação, progresso em `localStorage`, renderização KaTeX e responsividade em `360px`).
 
@@ -382,14 +394,13 @@ Configurado via [vercel.json](vercel.json) e [api/index.js](api/index.js):
 
 ## 10. Estado Atual e Pendências
 
-- **Implementado:** navegação mobile-first (`AppShell`, `TopBar`, `BottomNav`, `CategoryDrawer`, `Breadcrumb`), páginas de olimpíadas de Matemática (`Mandacaru`, `Canguru`, `OBMEP`, `OBM`) e de Astronomia/Foguetes (`OBA`, `OBAFOG`), catálogo de provas e regulamentos oficiais (`PastExam` + `/api/olympiads/:slug/exams`), mapeamento facetado multi-seleção por conteúdo/área/subtópico (`ExamQuestionTag` + `/api/exam-questions`), banco interativo de questões autorais (`QuestionsPage` com múltipla escolha, feedback imediato, dicas, soluções comentadas passo a passo, dissertativas com rascunho/autoavaliação, filtros completos, paginação, sincronização de progresso em `localStorage`/MongoDB via `PUT /api/auth/me/progress` e fórmulas matemáticas com **KaTeX** via `MathText`), roteiros e checklist da OBAFOG, autenticação JWT com cookie `HttpOnly`, páginas legais LGPD e suíte Playwright.
+- **Implementado:** navegação mobile-first (`AppShell`, `TopBar`, `BottomNav`, `CategoryDrawer`, `Breadcrumb`), páginas de olimpíadas de Matemática (`Mandacaru`, `Canguru`, `OBMEP`, `OBM`) e de Astronomia/Foguetes (`OBA`, `OBAFOG`), catálogo de provas e regulamentos oficiais (`PastExam` + `/api/olympiads/:slug/exams`), mapeamento facetado multi-seleção por conteúdo/área/subtópico (`ExamQuestionTag` + `/api/exam-questions`), banco interativo de questões autorais (`QuestionsPage` em chunk lazy com KaTeX isolado via `React.lazy` + `Suspense`), página ativa de atividades por olimpíada (`/atividades/matematica/olimpiadas`), roteiros e checklist da OBAFOG, assets PWA/SEO em `client/public/` (`favicon.svg`, `favicon.ico`, ícones PNG, `manifest.webmanifest`, `robots.txt` e `sitemap.xml`), metadados dinâmicos por rota (`RouteMeta` / `useDocumentMeta`), páginas de sistema (`NotFoundPage` 404, `AppErrorBoundary` 500 e `OfflineBanner`), autenticação JWT com cookie `HttpOnly`, páginas legais LGPD e suíte Playwright.
 - **Em aberto / próximos passos:** acompanhe a visão de longo prazo em [ROADMAP_IDEIAS.md](ROADMAP_IDEIAS.md).
 - **Pontos específicos pendentes no código atual:**
   - Painel administrativo `admin` para cadastro/edição visual de questões autorais ainda não foi criado (o cadastro hoje é via API `POST/PATCH/DELETE /api/questions`).
   - Demais rotas listadas em `ComingSoonPage` (trilhas, ENEM/vestibulares/concursos, simulados, videoaulas, comunidade e perfil) ainda aguardam implementação.
-  - `/atividades/matematica/olimpiadas` já renderiza `OlimpiadasAtividadesPage`, mas ainda aparece com `comingSoon: true` em `client/src/config/navigation.ts`.
+  - Se o site passar a usar domínio próprio em produção, atualizar as URLs base em `client/public/robots.txt` e `client/public/sitemap.xml` (hoje apontando para `https://preparolimpia.vercel.app`).
   - Persistência atual no navegador: sessão via cookie `HttpOnly` (`preparolimpia_session`), checklist local em `preparolimpia_checklist_v1`, progresso de questões em `preparolimpia_question_progress_v1` (fallback para visitantes; sincronizado no MongoDB quando autenticado) e rascunhos dissertativos em `preparolimpia_question_drafts_v1` (somente local).
-  - Arquivos legados ainda presentes em `client/src/`: `components/Layout.tsx`, `pages/HomePage.tsx` e `pages/Nivel3Page.tsx`.
 
 ---
 

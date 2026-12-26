@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="PreparOlímpia">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1b4394" />
+      <stop offset="100%" stop-color="#0b1f4d" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)" />
+  <path
+    d="M 15 14 Q 32 6.5 49 14"
+    fill="none"
+    stroke="#f7b718"
+    stroke-width="3.2"
+    stroke-linecap="round"
+  />
+  <path
+    d="M 13 50.5 Q 32 58 51 50.5"
+    fill="none"
+    stroke="#f7b718"
+    stroke-width="3.2"
+    stroke-linecap="round"
+  />
+  <text
+    x="9"
+    y="44"
+    font-family="Georgia, 'Times New Roman', serif"
+    font-weight="900"
+    font-size="33"
+    fill="#f5f8ff"
+  >
+    P
+  </text>
+  <g transform="translate(33, 22) scale(0.92)">
+    <path
+      d="M 1 5.5 Q 11 1.5 22 3.5"
+      fill="none"
+      stroke="#f7b718"
+      stroke-width="4"
+      stroke-linecap="round"
+    />
+    <path
+      d="M 6.5 4.2 Q 5.2 14.5 3.2 22.5"
+      fill="none"
+      stroke="#f7b718"
+      stroke-width="4"
+      stroke-linecap="round"
+    />
+    <path
+      d="M 15 4 Q 13.8 14.2 15.8 20.8 Q 17.2 23 20.2 21.5"
+      fill="none"
+      stroke="#f7b718"
+      stroke-width="4"
+      stroke-linecap="round"
+    />
+  </g>
+</svg>

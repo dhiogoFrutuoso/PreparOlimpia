@@ -234,8 +234,8 @@ export function LandingPage() {
             </div>
             <h3>Olimpíadas</h3>
             <p>
-              Mandacaru, Canguru, OBMEP e OBM disponíveis agora. OBA e OBAFOG em
-              preparação.
+              Mandacaru, Canguru, OBMEP, OBM, OBA e OBAFOG com guias, níveis e
+              links oficiais.
             </p>
             <span className="entry-link-cta">
               <span>Explorar olimpíadas</span>

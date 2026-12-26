@@ -1,0 +1,303 @@
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
+import { MATEMATICA_TOPICOS, OBA_TOPICOS } from "../../config/navigation";
+
+export interface DocumentMetaConfig {
+  title: string;
+  description: string;
+  robots?: string;
+}
+
+const SITE_NAME = "PreparOlímpia";
+
+const DEFAULT_META: DocumentMetaConfig = {
+  title: "PreparOlímpia — Olimpíadas de Matemática, Astronomia e Foguetes",
+  description:
+    "Plataforma educacional gratuita para estudantes do Ensino Fundamental e Médio se prepararem para Matemática (Mandacaru, Canguru, OBMEP e OBM) e Astronomia e Foguetes (OBA e OBAFOG), com banco interativo de questões autorais e links oficiais de provas antigas.",
+  robots: "index, follow",
+};
+
+const OLYMPIAD_META_NAMES: Record<string, string> = {
+  mandacaru: "Olimpíada Mandacaru",
+  canguru: "Canguru de Matemática",
+  obmep: "OBMEP",
+  obm: "OBM",
+  oba: "OBA",
+  obafog: "OBAFOG",
+};
+
+const EXACT_ROUTE_META: Record<string, DocumentMetaConfig> = {
+  "/": DEFAULT_META,
+  "/trilhas": {
+    title: "Trilhas de Estudo — PreparOlímpia",
+    description:
+      "Visão geral das rotas anuais de preparação para olimpíadas de Matemática, Astronomia e Foguetes, ENEM, vestibulares e concursos.",
+  },
+  "/trilhas/todas": {
+    title: "Todas as Trilhas (Em breve) — PreparOlímpia",
+    description:
+      "Catálogo em preparação de trilhas guiadas por semanas e módulos para OBMEP, Mandacaru, Canguru, OBM, OBA e OBAFOG.",
+    robots: "noindex, follow",
+  },
+  "/trilhas/minhas": {
+    title: "Minhas Trilhas (Em breve) — PreparOlímpia",
+    description:
+      "Painel pessoal em preparação para retomar trilhas iniciadas e acompanhar evolução de estudo.",
+    robots: "noindex, follow",
+  },
+  "/trilhas/metas": {
+    title: "Metas e Selos (Em breve) — PreparOlímpia",
+    description:
+      "Sistema em preparação de metas semanais, constância de estudos e conquistas por módulo concluído.",
+    robots: "noindex, follow",
+  },
+  "/olimpiadas": {
+    title: "Olimpíadas de Matemática, Astronomia e Foguetes — PreparOlímpia",
+    description:
+      "Catálogo completo com guias, níveis oficiais, dicas práticas e links diretos de provas anteriores para Mandacaru, Canguru, OBMEP, OBM, OBA e OBAFOG.",
+  },
+  "/olimpiadas/mandacaru": {
+    title: "Olimpíada Mandacaru de Matemática: guia e níveis — PreparOlímpia",
+    description:
+      "Guia de preparação para a Olimpíada Mandacaru de Matemática: níveis oficiais, checklist de estudo, dicas de raciocínio lógico e links oficiais de provas antigas.",
+  },
+  "/olimpiadas/canguru": {
+    title: "Canguru de Matemática Brasil: guia e níveis — PreparOlímpia",
+    description:
+      "Prepare-se para o Canguru de Matemática Brasil com resumo dos níveis, estratégias para questões de múltipla escolha, checklist e acesso às provas oficiais.",
+  },
+  "/olimpiadas/obmep": {
+    title: "OBMEP: guia das fases, níveis e dicas — PreparOlímpia",
+    description:
+      "Guia prático da OBMEP para os níveis 1, 2 e 3: como funcionam a 1ª e a 2ª fase, checklist de preparação e acesso direto às provas e soluções oficiais do IMPA.",
+  },
+  "/olimpiadas/obm": {
+    title: "OBM: guia de preparação, níveis e provas — PreparOlímpia",
+    description:
+      "Entenda os níveis e o estilo dissertativo da Olimpíada Brasileira de Matemática (OBM), organize seu checklist e acesse o acervo oficial de provas e gabaritos.",
+  },
+  "/olimpiadas/oba": {
+    title: "OBA: guia de Astronomia e Astronáutica — PreparOlímpia",
+    description:
+      "Guia da Olimpíada Brasileira de Astronomia e Astronáutica (OBA) com divisão dos níveis 1 a 4, temas cobrados, checklist de estudo e provas oficiais.",
+  },
+  "/olimpiadas/obafog": {
+    title: "OBAFOG: guia de modelos e foguetes — PreparOlímpia",
+    description:
+      "Preparação para a Olimpíada Brasileira de Foguetes (OBAFOG): níveis e modelos de 1 a 7, regulamentos oficiais, segurança e dicas práticas de construção e lançamento.",
+  },
+  "/atividades": {
+    title: "Atividades de Estudo — PreparOlímpia",
+    description:
+      "Pratique Matemática (conteúdos, questões autorais mistas e por olimpíada) e Astronomia e Foguetes (OBA e OBAFOG) em listas gratuitas e organizadas.",
+  },
+  "/atividades/matematica": {
+    title: "Atividades de Matemática — PreparOlímpia",
+    description:
+      "Explore atividades de Matemática por conteúdo específico, banco interativo de questões autorais e listas filtradas por competição olímpica.",
+  },
+  "/atividades/matematica/conteudos": {
+    title: "Conteúdos Específicos de Matemática — PreparOlímpia",
+    description:
+      "Estude questões mapeadas de provas olímpicas divididas em Álgebra, Geometria, Combinatória, Teoria dos Números, Raciocínio Lógico e Probabilidade e Estatística.",
+  },
+  "/atividades/matematica/mistos": {
+    title: "Banco de Questões Mistos — PreparOlímpia",
+    description:
+      "Resolva questões autorais de Matemática com correção imediata, dicas sob demanda, solução comentada passo a passo, rascunho para dissertativas e fórmulas renderizadas com KaTeX.",
+  },
+  "/atividades/matematica/olimpiadas": {
+    title: "Questões por Olimpíada de Matemática — PreparOlímpia",
+    description:
+      "Acesse diretamente o banco de questões filtrado para Mandacaru, Canguru, OBMEP ou OBM, junto aos guias e provas oficiais de cada competição.",
+  },
+  "/atividades/matematica/enem": {
+    title: "Matemática para o ENEM (Em breve) — PreparOlímpia",
+    description:
+      "Seção em preparação com treino direcionado às competências e conteúdos de Matemática mais cobrados no ENEM.",
+    robots: "noindex, follow",
+  },
+  "/atividades/matematica/vestibulares": {
+    title: "Matemática para Vestibulares (Em breve) — PreparOlímpia",
+    description:
+      "Seção em preparação com listas e resoluções comentadas de Matemática para vestibulares.",
+    robots: "noindex, follow",
+  },
+  "/atividades/matematica/concursos": {
+    title: "Matemática para Concursos (Em breve) — PreparOlímpia",
+    description:
+      "Seção em preparação com exercícios de Matemática básica e raciocínio lógico voltados para concursos públicos.",
+    robots: "noindex, follow",
+  },
+  "/atividades/astronomia": {
+    title: "Astronomia e Foguetes (OBA e OBAFOG) — PreparOlímpia",
+    description:
+      "Área dedicada à OBA e à OBAFOG: 6 categorias do edital de Astronomia e Astronáutica, filtros por subtópico e roteiros práticos para os modelos de foguete.",
+  },
+  "/atividades/astronomia/oba": {
+    title: "Atividades da OBA por Categoria — PreparOlímpia",
+    description:
+      "Índice das 6 categorias oficiais da OBA (Astronomia e Astronáutica nos níveis 1 a 4) com acesso direto aos tópicos e filtros por subtópico do edital.",
+  },
+  "/atividades/astronomia/obafog": {
+    title: "Roteiros e Checklist da OBAFOG — PreparOlímpia",
+    description:
+      "Guia prático dos Modelos 1 a 7 da OBAFOG, desafios de lançamento, regras de segurança e checklist salvo automaticamente para preparar seu foguete.",
+  },
+  "/atividades/simulados": {
+    title: "Simulados (Em breve) — PreparOlímpia",
+    description:
+      "Treinos cronometrados em preparação para simular a experiência real de prova e acompanhar evolução.",
+    robots: "noindex, follow",
+  },
+  "/atividades/videoaulas": {
+    title: "Videoaulas e Cursos Gratuitos (Em breve) — PreparOlímpia",
+    description:
+      "Curadoria em preparação de aulas e cursos gratuitos externos organizados por tema e nível.",
+    robots: "noindex, follow",
+  },
+  "/comunidade/ranking": {
+    title: "Ranking Geral (Em breve) — PreparOlímpia",
+    description:
+      "Ranking geral e semanal em preparação para acompanhar evolução de forma saudável.",
+    robots: "noindex, follow",
+  },
+  "/comunidade/salas": {
+    title: "Salas de Estudo (Em breve) — PreparOlímpia",
+    description:
+      "Salas privadas de estudo em preparação para treinar em grupo com desafios semanais.",
+    robots: "noindex, follow",
+  },
+  "/entrar": {
+    title: "Entrar ou Criar Conta — PreparOlímpia",
+    description:
+      "Acesse sua conta gratuita no PreparOlímpia para sincronizar checklists de preparação e histórico de questões resolvidas entre dispositivos.",
+    robots: "noindex, follow",
+  },
+  "/perfil": {
+    title: "Meu Perfil (Em breve) — PreparOlímpia",
+    description:
+      "Área pessoal em preparação com resumo de progresso, preferências de privacidade e gerenciamento da conta.",
+    robots: "noindex, follow",
+  },
+  "/sobre": {
+    title: "Sobre o PreparOlímpia",
+    description:
+      "Conheça a proposta educacional gratuita do PreparOlímpia, o foco em Matemática, Astronomia e Foguetes e as regras de curadoria e direitos autorais.",
+  },
+  "/contato": {
+    title: "Contato — PreparOlímpia",
+    description:
+      "Envie dúvidas, sugestões de conteúdo, aviso de link quebrado ou solicitações relacionadas a dados pessoais e direitos autorais.",
+  },
+  "/privacidade": {
+    title: "Política de Privacidade (LGPD) — PreparOlímpia",
+    description:
+      "Saiba como o PreparOlímpia trata dados pessoais, cookies de sessão, armazenamento local no navegador e direitos previstos na LGPD.",
+  },
+  "/termos": {
+    title: "Termos de Uso — PreparOlímpia",
+    description:
+      "Condições de uso gratuito do PreparOlímpia, respeito a direitos autorais, conteúdo autoral e diretrizes de segurança.",
+  },
+};
+
+function resolveMetaForPath(pathname: string): DocumentMetaConfig {
+  const normalized = pathname !== "/" ? pathname.replace(/\/+$/, "") : "/";
+
+  if (EXACT_ROUTE_META[normalized]) {
+    return EXACT_ROUTE_META[normalized];
+  }
+
+  // /olimpiadas/:slug/provas
+  const examsMatch = /^\/olimpiadas\/([^/]+)\/provas$/.exec(normalized);
+  if (examsMatch) {
+    const slug = examsMatch[1].toLowerCase();
+    const name = OLYMPIAD_META_NAMES[slug] || slug.toUpperCase();
+    return {
+      title: `Provas Antigas Oficiais: ${name} — PreparOlímpia`,
+      description: `Filtre por ano, nível e fase as provas, gabaritos e regulamentos oficiais de ${name} com links diretos para o portal organizador.`,
+      robots: "index, follow",
+    };
+  }
+
+  // /atividades/matematica/conteudos/:slug
+  const mathTopicMatch = /^\/atividades\/matematica\/conteudos\/([^/]+)$/.exec(normalized);
+  if (mathTopicMatch) {
+    const slug = mathTopicMatch[1];
+    const topic = MATEMATICA_TOPICOS.find((item) => item.slug === slug);
+    if (topic) {
+      return {
+        title: `${topic.label} — Questões Mapeadas | PreparOlímpia`,
+        description: `Pratique ${topic.label} com questões de provas olímpicas filtráveis por olimpíada, ano, nível e dificuldade. ${topic.description}`,
+        robots: "index, follow",
+      };
+    }
+  }
+
+  // /atividades/astronomia/oba/:slug
+  const obaTopicMatch = /^\/atividades\/astronomia\/oba\/([^/]+)$/.exec(normalized);
+  if (obaTopicMatch) {
+    const slug = obaTopicMatch[1];
+    const topic = OBA_TOPICOS.find((item) => item.slug === slug);
+    if (topic) {
+      return {
+        title: `${topic.shortLabel} (${topic.levelsHint}) — OBA | PreparOlímpia`,
+        description: `${topic.description} Filtre questões da OBA por subtópico, ano e dificuldade.`,
+        robots: "index, follow",
+      };
+    }
+  }
+
+  // Qualquer rota desconhecida cai na 404
+  return {
+    title: "Página não encontrada (404) — PreparOlímpia",
+    description:
+      "O endereço acessado não foi encontrado. Use os atalhos para voltar às olimpíadas de Matemática, Astronomia e Foguetes, banco de questões ou provas antigas.",
+    robots: "noindex, follow",
+  };
+}
+
+function upsertMetaTag(
+  attribute: "name" | "property",
+  key: string,
+  content: string
+) {
+  const selector = `meta[${attribute}="${key}"]`;
+  let tag = document.head.querySelector<HTMLMetaElement>(selector);
+  if (!tag) {
+    tag = document.createElement("meta");
+    tag.setAttribute(attribute, key);
+    document.head.appendChild(tag);
+  }
+  tag.setAttribute("content", content);
+}
+
+export function applyDocumentMeta(meta: DocumentMetaConfig) {
+  document.title = meta.title;
+  upsertMetaTag("name", "description", meta.description);
+  upsertMetaTag("name", "robots", meta.robots || "index, follow");
+  upsertMetaTag("property", "og:site_name", SITE_NAME);
+  upsertMetaTag("property", "og:title", meta.title);
+  upsertMetaTag("property", "og:description", meta.description);
+  upsertMetaTag("name", "twitter:title", meta.title);
+  upsertMetaTag("name", "twitter:description", meta.description);
+}
+
+export function useDocumentMeta(meta: DocumentMetaConfig) {
+  const { title, description, robots } = meta;
+  useEffect(() => {
+    applyDocumentMeta({ title, description, robots });
+  }, [title, description, robots]);
+}
+
+export function RouteMeta() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    const meta = resolveMetaForPath(pathname);
+    applyDocumentMeta(meta);
+  }, [pathname]);
+
+  return null;
+}

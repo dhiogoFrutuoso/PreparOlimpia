@@ -20,6 +20,7 @@ const CORE_ROUTES = [
   "/atividades/astronomia/oba/astronomia-ensino-medio",
   "/atividades/astronomia/obafog",
   "/atividades/matematica/mistos",
+  "/atividades/matematica/olimpiadas",
   "/sobre",
   "/contato",
   "/privacidade",
@@ -60,6 +61,88 @@ test.describe("PreparOlímpia — Smoke & Responsividade", () => {
     }
 
     expect(errors, `Erros de console encontrados: ${errors.join(" | ")}`).toEqual([]);
+  });
+
+  test("rota inexistente exibe página 404 dedicada sem overflow", async ({
+    page,
+  }) => {
+    await page.goto("/rota-inexistente-etapa-1", { waitUntil: "networkidle" });
+    await expect(page).toHaveURL(/\/rota-inexistente-etapa-1$/);
+    await expect(
+      page.getByRole("heading", { name: /Essa página saiu do mapa/i })
+    ).toBeVisible();
+    await expect(
+      page.locator("main").getByRole("link", { name: /Voltar ao início/i })
+    ).toBeVisible();
+    await expect(page.locator("meta[name='robots']")).toHaveAttribute(
+      "content",
+      /noindex/i
+    );
+    await expect(page).toHaveTitle(/404|não encontrada/i);
+
+    const overflow = await page.evaluate(() => {
+      return document.documentElement.scrollWidth > window.innerWidth + 1;
+    });
+    expect(overflow, "Overflow horizontal detectado na página 404").toBe(false);
+  });
+
+  test("títulos e meta descriptions mudam dinamicamente entre rotas", async ({
+    page,
+  }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    const homeTitle = await page.title();
+    const homeDesc = await page
+      .locator('meta[name="description"]')
+      .getAttribute("content");
+    expect(homeTitle).toContain("PreparOlímpia");
+    expect(homeDesc).toMatch(/OBA/i);
+    expect(homeDesc).toMatch(/OBAFOG/i);
+
+    await page.goto("/olimpiadas/obmep", { waitUntil: "networkidle" });
+    const obmepTitle = await page.title();
+    const obmepDesc = await page
+      .locator('meta[name="description"]')
+      .getAttribute("content");
+    expect(obmepTitle).toContain("OBMEP");
+    expect(obmepTitle).not.toBe(homeTitle);
+    expect(obmepDesc).not.toBe(homeDesc);
+
+    await page.goto("/atividades/matematica/mistos", { waitUntil: "networkidle" });
+    const questionsTitle = await page.title();
+    const questionsDesc = await page
+      .locator('meta[name="description"]')
+      .getAttribute("content");
+    expect(questionsTitle).toMatch(/Banco de Questões/i);
+    expect(questionsDesc).toMatch(/KaTeX|autorais/i);
+
+    await page.goto("/atividades/matematica/olimpiadas", {
+      waitUntil: "networkidle",
+    });
+    await expect(
+      page.locator("main").getByRole("heading", { name: "Questões por Olimpíada" })
+    ).toBeVisible();
+    await expect(page.locator("main").getByText(/Em breve/i)).toHaveCount(0);
+  });
+
+  test("zero overflow horizontal em 360px nas rotas críticas e 404", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    const checkRoutes = [
+      "/",
+      "/olimpiadas",
+      "/atividades/matematica/olimpiadas",
+      "/atividades/matematica/mistos",
+      "/rota-que-nao-existe",
+    ];
+    for (const route of checkRoutes) {
+      await page.goto(route, { waitUntil: "networkidle" });
+      await expect(page.locator("h1").first()).toBeVisible();
+      const overflow = await page.evaluate(() => {
+        return document.documentElement.scrollWidth > window.innerWidth + 1;
+      });
+      expect(overflow, `Overflow em 360px na rota ${route}`).toBe(false);
+    }
   });
 
   test("redirecionamentos de compatibilidade funcionam", async ({ page }) => {
