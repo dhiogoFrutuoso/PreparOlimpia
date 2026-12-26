@@ -38,6 +38,12 @@ const userSchema = new mongoose.Schema(
       minlength: 2,
       maxlength: 100,
     },
+    nickname: {
+      type: String,
+      trim: true,
+      maxlength: 40,
+      default: "",
+    },
     email: {
       type: String,
       required: true,
@@ -55,6 +61,50 @@ const userSchema = new mongoose.Schema(
       enum: ["student", "admin"],
       default: "student",
       required: true,
+    },
+    tokenVersion: {
+      type: Number,
+      default: 0,
+      required: true,
+    },
+    failedLoginAttempts: {
+      type: Number,
+      default: 0,
+      select: false,
+    },
+    lockUntil: {
+      type: Date,
+      default: null,
+      select: false,
+    },
+    emailVerified: {
+      type: Boolean,
+      default: false,
+      required: true,
+    },
+    emailVerifyTokenHash: {
+      type: String,
+      default: null,
+      select: false,
+    },
+    emailVerifyExpiresAt: {
+      type: Date,
+      default: null,
+      select: false,
+    },
+    passwordResetTokenHash: {
+      type: String,
+      default: null,
+      select: false,
+    },
+    passwordResetExpiresAt: {
+      type: Date,
+      default: null,
+      select: false,
+    },
+    lastPasswordChangedAt: {
+      type: Date,
+      default: null,
     },
     completedChecklistKeys: {
       type: [String],

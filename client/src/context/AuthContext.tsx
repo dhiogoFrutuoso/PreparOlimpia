@@ -18,9 +18,14 @@ interface AuthContextValue {
     name: string,
     email: string,
     password: string,
-    turnstileToken?: string
+    turnstileToken?: string,
+    nickname?: string
   ) => Promise<void>;
   logout: () => Promise<void>;
+  refreshUser: () => Promise<void>;
+  updateProfile: (payload: { name?: string; nickname?: string }) => Promise<UserProfile>;
+  deleteAccount: (password: string, confirmation: string) => Promise<string>;
+  checkedKeys: string[];
   toggleChecklistKey: (key: string) => void;
   isKeyChecked: (key: string) => boolean;
   questionProgress: QuestionProgressEntry[];
@@ -154,9 +159,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       name: string,
       email: string,
       password: string,
-      turnstileToken?: string
+      turnstileToken?: string,
+      nickname?: string
     ) => {
-      const res = await api.register({ name, email, password, turnstileToken });
+      const res = await api.register({
+        name,
+        email,
+        password,
+        turnstileToken,
+        ...(nickname ? { nickname } : {}),
+      });
       const remoteProgress = Array.isArray(res.user.questionProgress)
         ? res.user.questionProgress
         : [];
@@ -165,6 +177,45 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       progressRef.current = remoteProgress;
       setQuestionProgress(remoteProgress);
       setProgressSyncStatus("idle");
+    },
+    []
+  );
+
+  const refreshUser = useCallback(async () => {
+    const res = await api.me();
+    const remoteProgress = Array.isArray(res.user.questionProgress)
+      ? res.user.questionProgress
+      : [];
+    setUser(res.user);
+    setCheckedKeys(res.user.completedChecklistKeys || []);
+    progressRef.current = remoteProgress;
+    setQuestionProgress(remoteProgress);
+  }, []);
+
+  const updateProfile = useCallback(
+    async (payload: { name?: string; nickname?: string }) => {
+      const res = await api.updateProfile(payload);
+      setUser(res.user);
+      return res.user;
+    },
+    []
+  );
+
+  const deleteAccount = useCallback(
+    async (password: string, confirmation: string) => {
+      const res = await api.deleteAccount({ password, confirmation });
+      try {
+        localStorage.removeItem(LOCAL_CHECKLIST_KEY);
+        localStorage.removeItem(LOCAL_PROGRESS_KEY);
+      } catch {
+        // ignore storage errors
+      }
+      setUser(null);
+      setCheckedKeys([]);
+      progressRef.current = [];
+      setQuestionProgress([]);
+      setProgressSyncStatus("idle");
+      return res.message;
     },
     []
   );
@@ -284,6 +335,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         login,
         register,
         logout,
+        refreshUser,
+        updateProfile,
+        deleteAccount,
+        checkedKeys,
         toggleChecklistKey,
         isKeyChecked,
         questionProgress,

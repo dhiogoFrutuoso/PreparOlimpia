@@ -73,6 +73,22 @@ const ObafogAtividadesPage = lazy(() =>
 const AuthPage = lazy(() =>
   import("./pages/AuthPage").then((m) => ({ default: m.AuthPage }))
 );
+const PerfilPage = lazy(() =>
+  import("./pages/PerfilPage").then((m) => ({ default: m.PerfilPage }))
+);
+const ForgotPasswordPage = lazy(() =>
+  import("./pages/ForgotPasswordPage").then((m) => ({
+    default: m.ForgotPasswordPage,
+  }))
+);
+const ResetPasswordPage = lazy(() =>
+  import("./pages/ResetPasswordPage").then((m) => ({
+    default: m.ResetPasswordPage,
+  }))
+);
+const VerifyEmailPage = lazy(() =>
+  import("./pages/VerifyEmailPage").then((m) => ({ default: m.VerifyEmailPage }))
+);
 const SobrePage = lazy(() =>
   import("./pages/SobrePage").then((m) => ({ default: m.SobrePage }))
 );
@@ -374,27 +390,10 @@ export function App() {
 
                 {/* Conta & Institucional */}
                 <Route path="/entrar" element={<AuthPage />} />
-                <Route
-                  path="/perfil"
-                  element={
-                    <ComingSoonPage
-                      title="Meu Perfil"
-                      description="Área reunindo seu progresso, selos conquistados, histórico e preferências de privacidade."
-                      icon="award"
-                      plannedFeatures={[
-                        "Resumo de trilhas, questões resolvidas e checklists.",
-                        "Selos e conquistas desbloqueadas.",
-                        "Gerenciamento de dados e exclusão de conta (LGPD).",
-                      ]}
-                      breadcrumbs={[
-                        { label: "Início", to: "/" },
-                        { label: "Meu perfil" },
-                      ]}
-                      backTo="/"
-                      backLabel="Voltar ao Início"
-                    />
-                  }
-                />
+                <Route path="/esqueci-senha" element={<ForgotPasswordPage />} />
+                <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
+                <Route path="/verificar-email" element={<VerifyEmailPage />} />
+                <Route path="/perfil" element={<PerfilPage />} />
                 <Route path="/sobre" element={<SobrePage />} />
                 <Route path="/contato" element={<ContatoPage />} />
                 <Route path="/privacidade" element={<PrivacidadePage />} />

@@ -26,6 +26,9 @@ const CORE_ROUTES = [
   "/privacidade",
   "/termos",
   "/entrar",
+  "/perfil",
+  "/esqueci-senha",
+  "/redefinir-senha",
 ];
 
 test.describe("PreparOlímpia — Smoke & Responsividade", () => {

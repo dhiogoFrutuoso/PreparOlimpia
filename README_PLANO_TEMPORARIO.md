@@ -32,19 +32,19 @@
 ---
 
 ## Etapa 2 — Direitos LGPD na Conta (`/perfil`) e Segurança Avançada
-- [ ] **Página `/perfil` (substituir `ComingSoonPage`):**
-  - Resumo de progresso (questões resolvidas, acertos, aproveitamento e checklist).
-  - Edição de dados básicos (nome e apelido público opcional para privacidade de menores).
-  - **Exportação de dados/progresso** (JSON).
-  - **Exclusão permanente de conta e dados** (com confirmação segura no backend).
-- [ ] **Fluxos de autenticação essenciais:**
-  - **Recuperação de senha** (token único de uso, hash no banco e validade curta) com serviço de e-mail transacional.
-  - **Verificação de e-mail** no cadastro.
-  - **Bloqueio temporário / backoff** após falhas consecutivas de login por conta/IP.
-  - **Revogação real de sessão** (ou expiração curta + refresh token) além de limpar o cookie `HttpOnly` no `/logout`.
-  - **MFA (2FA)** recomendado para contas `admin`.
-- [ ] **Consentimento de cookies (se aplicável):** adicionar aviso/preferência caso analytics ou cookies opcionais sejam introduzidos no futuro.
-- [ ] **Produção:** garantir `TURNSTILE_SECRET_KEY` e `VITE_TURNSTILE_SITE_KEY` configurados nas variáveis de ambiente da Vercel.
+- [x] **Página `/perfil` (substituir `ComingSoonPage`):**
+  - [x] Resumo de progresso (questões resolvidas, acertos, aproveitamento e checklist).
+  - [x] Edição de dados básicos (nome e apelido público opcional para privacidade de menores).
+  - [x] **Exportação de dados/progresso** (JSON).
+  - [x] **Exclusão permanente de conta e dados** (com confirmação segura no backend).
+- [x] **Fluxos de autenticação essenciais:**
+  - [x] **Recuperação de senha** (token único de uso, hash SHA-256 no banco e validade curta) com interface desacoplada de e-mail transacional.
+  - [x] **Verificação de e-mail** no cadastro (estrutura, token com hash/expiração e rota `/verificar-email`, sem bloquear estudo enquanto e-mail não estiver configurado).
+  - [x] **Bloqueio temporário / backoff** progressivo após falhas consecutivas de login por conta (sem enumeração de e-mails).
+  - [x] **Revogação real de sessão** via `tokenVersion` validado em `requireAuth` (incrementado no `/logout`, redefinição de senha e exclusão).
+  - [ ] **MFA (2FA)** recomendado para contas `admin` *(documentado para implementação dedicada junto ao painel `admin` na Etapa 3, evitando inchar o escopo da Etapa 2)*.
+- [x] **Consentimento de cookies (se aplicável):** `PrivacidadePage.tsx` revisada explicando o uso exclusivo do cookie essencial `HttpOnly` (sem banner invasivo desnecessário) e armazenamento local.
+- [ ] **Produção (ação manual na Vercel):** checklist documentado em `server/.env.example`, `client/.env.example` e `README.md` para configurar `TURNSTILE_SECRET_KEY`, `VITE_TURNSTILE_SITE_KEY`, `APP_BASE_URL` e (opcional) `RESEND_API_KEY`/`EMAIL_FROM` no painel da Vercel.
 
 ---
 

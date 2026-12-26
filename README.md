@@ -89,14 +89,18 @@ Site/
 │       ├── lib/
 │       │   └── api.ts                # Wrapper fetch para /api com credentials: "include"
 │       └── pages/
-│           ├── AuthPage.tsx          # Login e cadastro (política de senha forte + Turnstile opcional)
+│           ├── AuthPage.tsx          # Login e cadastro (apelido opcional, senha forte + Turnstile opcional)
 │           ├── ContatoPage.tsx       # Formulário conectado a POST /api/contact (honeypot + LGPD)
+│           ├── ForgotPasswordPage.tsx # Solicitação de link de redefinição (/esqueci-senha)
 │           ├── NotFoundPage.tsx      # Página 404 editorial com atalhos úteis
 │           ├── OlympiadPage.tsx      # Template para Mandacaru, Canguru, OBMEP, OBM, OBA e OBAFOG
-│           ├── PrivacidadePage.tsx   # Política de Privacidade (LGPD, menores e cookies)
+│           ├── PerfilPage.tsx        # Perfil, resumo de progresso e direitos LGPD (/perfil)
+│           ├── PrivacidadePage.tsx   # Política de Privacidade (LGPD, menores, cookies e tokenVersion)
 │           ├── QuestionsPage.tsx     # Banco interativo de questões autorais (/atividades/matematica/mistos)
+│           ├── ResetPasswordPage.tsx # Redefinição de senha com token de uso único (/redefinir-senha)
 │           ├── SobrePage.tsx         # Missão e diretrizes de direitos autorais
 │           ├── TermosPage.tsx        # Termos de Uso da plataforma
+│           ├── VerifyEmailPage.tsx   # Confirmação de e-mail por token (/verificar-email)
 │           ├── home/
 │           │   └── LandingPage.tsx
 │           ├── trilhas/
@@ -131,8 +135,11 @@ Site/
 │       │       ├── canguru.json      # Seed de provas da Canguru
 │       │       ├── pastExams.json    # Seed consolidado de provas antigas oficiais
 │       │       └── questionTags.json # Seed de questões mapeadas por tema/subtópico
+│       ├── lib/
+│       │   ├── email.ts              # Interface desacoplada de e-mail transacional (Resend ou no-op seguro)
+│       │   └── security.ts           # Tokens opacos, hash SHA-256, sanitização e Turnstile
 │       ├── middleware/
-│       │   └── auth.ts               # requireDatabase, requireAuth (JWT), requireRole
+│       │   └── auth.ts               # requireDatabase, requireAuth (JWT + tokenVersion), requireRole
 │       ├── models/
 │       │   ├── ExamQuestionTag.ts    # Mapeamento facetado de questões de provas antigas
 │       │   ├── PastExam.ts           # Catálogo de links oficiais de provas antigas
@@ -189,7 +196,11 @@ Todas as rotas são renderizadas dentro de `AppShell`.
 | `/atividades/astronomia/oba` | `ObaAtividadesPage` | Índice numerado das 6 categorias da OBA (3 Astronomia + 3 Astronáutica) |
 | `/atividades/astronomia/oba/:slug` | `ObaTopicPage` | Tópicos mapeados da OBA com filtros facetados multi-seleção por subtópico |
 | `/atividades/astronomia/obafog` | `ObafogAtividadesPage` | Roteiros práticos dos Modelos 1–7, desafios e checklist da OBAFOG |
-| `/entrar` | `AuthPage` | Login e criação de conta (cookie `HttpOnly` + Turnstile opcional) |
+| `/entrar` | `AuthPage` | Login e criação de conta (apelido opcional, cookie `HttpOnly` + Turnstile opcional) |
+| `/esqueci-senha` | `ForgotPasswordPage` | Solicitação de link único de redefinição de senha (sem enumeração de e-mails) |
+| `/redefinir-senha` | `ResetPasswordPage` | Redefinição de senha com token temporário de uso único e revogação de sessões |
+| `/verificar-email` | `VerifyEmailPage` | Confirmação de e-mail por token com validade curta |
+| `/perfil` | `PerfilPage` | Resumo de progresso, edição de nome/apelido, exportação JSON e exclusão de conta (LGPD) |
 | `/sobre` | `SobrePage` | Propósito, curadoria e direitos autorais |
 | `/contato` | `ContatoPage` | Formulário conectado a `POST /api/contact` (anti-spam honeypot, LGPD e Turnstile opcional) |
 | `/privacidade` | `PrivacidadePage` | Política de Privacidade (LGPD, proteção a menores, cookies e direitos do titular) |
@@ -203,7 +214,6 @@ Todas as rotas são renderizadas dentro de `AppShell`.
 | **Atividades — Matemática** | `/atividades/matematica/enem`, `/atividades/matematica/vestibulares`, `/atividades/matematica/concursos` |
 | **Recursos extras** | `/atividades/simulados`, `/atividades/videoaulas` |
 | **Comunidade** | `/comunidade/ranking`, `/comunidade/salas` |
-| **Conta & Legal** | `/perfil` |
 
 ### Redirecionamentos de compatibilidade e fallback
 
@@ -240,14 +250,23 @@ Base local via proxy do Vite: `/api`. Middlewares globais: `trust proxy`, `helme
 - `PATCH /api/exam-questions/:id` *(JWT + `admin`)* — atualiza parcialmente.
 - `DELETE /api/exam-questions/:id` *(JWT + `admin`)* — remove o registro (`204`).
 
-### Autenticação e Progresso (`/api/auth`)
-Rate limiting geral (`60 req / 15 min`) em `/api/auth` e estrito (`10 req / 15 min`) em `/login` e `/register`. Sessão via cookie `preparolimpia_session` (`HttpOnly`, `Secure` em produção, `SameSite=Lax`), com fallback compatível para header `Authorization: Bearer`.
-- `POST /api/auth/register` — cria usuário com `role: "student"`, política de senha forte (mín. 8 chars, maiúscula, minúscula e número), Turnstile opcional, hash `bcryptjs` (custo 12), define cookie `HttpOnly` e retorna `{ user }`.
-- `POST /api/auth/login` — valida credenciais (com mitigação de timing attack), Turnstile opcional, define cookie `HttpOnly` e retorna `{ user }`.
-- `POST /api/auth/logout` — limpa o cookie `HttpOnly` de sessão.
-- `GET /api/auth/me` *(auth)* — retorna perfil autenticado (incluindo `completedChecklistKeys` e `questionProgress`).
+### Autenticação, Perfil e Direitos LGPD (`/api/auth`)
+Rate limiting geral (`60 req / 15 min`) em `/api/auth` e estrito (`10 req / 15 min`) em operações sensíveis (`/register`, `/login`, `/forgot-password`, `/reset-password`, `/verify-email`, `/resend-verification` e `DELETE /me`). Sessão via cookie `preparolimpia_session` (`HttpOnly`, `Secure` em produção, `SameSite=Lax`), com fallback compatível para header `Authorization: Bearer`. Toda sessão validada por `requireAuth` verifica `tokenVersion` no banco para permitir revogação real no servidor.
+- `POST /api/auth/register` — cria usuário com `role: "student"`, `nickname` opcional, política de senha forte (mín. 8 chars, maiúscula, minúscula e número), Turnstile opcional, hash `bcryptjs` (custo 12), gera token de verificação de e-mail (salvo apenas como SHA-256), define cookie `HttpOnly` e retorna `{ user, emailVerificationSent }`.
+- `POST /api/auth/login` — valida credenciais (mitigação de timing attack), bloqueio temporário/backoff progressivo após 5 falhas consecutivas (`1, 2, 5, 10, 15 min`) sem vazar se o e-mail existe, Turnstile opcional, define cookie `HttpOnly` e retorna `{ user }`.
+- `POST /api/auth/logout` — incrementa `tokenVersion` (revogando todas as sessões ativas) quando houver token válido e limpa o cookie `HttpOnly`.
+- `POST /api/auth/forgot-password` — gera token aleatório de uso único, armazena apenas hash SHA-256 + validade curta (`PASSWORD_RESET_EXPIRES_MINUTES`, padrão `30 min`), aciona o serviço desacoplado de e-mail e sempre retorna resposta genérica (sem enumeração e sem expor token).
+- `POST /api/auth/reset-password` — valida token via hash SHA-256 e validade, aplica nova senha forte, limpa bloqueio de login, incrementa `tokenVersion` para encerrar sessões anteriores e limpa o cookie.
+- `POST /api/auth/verify-email` — confirma e-mail via hash SHA-256 do token e expiração (`EMAIL_VERIFY_EXPIRES_HOURS`, padrão `24h`).
+- `POST /api/auth/resend-verification` *(auth)* — reenvia link de confirmação de e-mail quando o usuário ainda não verificou (sem bloquear o estudo enquanto e-mail não estiver configurado).
+- `GET /api/auth/me` *(auth)* — retorna perfil autenticado (`name`, `nickname`, `emailVerified`, `createdAt`, `completedChecklistKeys`, `questionProgress`).
+- `PATCH /api/auth/me` *(auth + rate limit)* — atualiza `name` e/ou `nickname` público opcional (sanitizado e validado com Zod).
+- `GET /api/auth/me/export` *(auth)* — exporta dados pessoais básicos, resumo de progresso, checklist e histórico de questões em JSON com `Content-Disposition: attachment` e `Cache-Control: no-store` (sem `passwordHash`, `tokenVersion` ou hashes internos).
+- `DELETE /api/auth/me` *(auth + rate limit estrito)* — exclui permanentemente a conta e seus dados exigindo confirmação explícita (`"EXCLUIR"`) e senha atual, incrementando `tokenVersion` e limpando o cookie `HttpOnly`.
 - `PUT /api/auth/me/checklist` *(auth)* — salva `completedChecklistKeys` deduplicadas (máx. 200 itens, cada chave até 60 chars, formato alfanumérico/`_`/`-`/`:`).
 - `PUT /api/auth/me/progress` *(auth + rate limit)* — sincroniza o histórico de questões resolvidas (`questionProgress`, máx. 500 registros deduplicados por `questionId`, validados com Zod).
+
+> **MFA (2FA) para contas `admin`:** planejado como próxima subetapa junto ao painel administrativo (Etapa 3), usando TOTP (RFC 6238) com segredo criptografado em repouso e códigos de recuperação em hash, mantendo o escopo atual focado nos direitos LGPD e segurança essencial de sessão.
 
 ### Contato (`/api/contact`)
 - `POST /api/contact` — rate limit (`5 req / 15 min`), validação `zod`, aceite LGPD obrigatório, campo honeypot anti-spam (`website`), Turnstile opcional e persistência em `ContactMessage` (sem armazenar IP bruto).
@@ -265,9 +284,19 @@ Rate limiting geral (`60 req / 15 min`) em `/api/auth` e estrito (`10 req / 15 m
 
 ### `User` (`server/src/models/User.ts`)
 - `name`: string (`2–100` chars, obrigatório, trim)
+- `nickname`: string opcional (até `40` chars, default `""`, exibido futuramente em rankings/salas para privacidade de menores)
 - `email`: string (único, lowercase, trim, obrigatório)
 - `passwordHash`: string (`select: false`, obrigatório)
 - `role`: `"student" | "admin"` (default `"student"`, obrigatório)
+- `tokenVersion`: number (default `0`, usado para revogação real de sessões no servidor)
+- `failedLoginAttempts`: number (`select: false`, default `0`, contador de falhas consecutivas)
+- `lockUntil`: `Date | null` (`select: false`, default `null`, janela de bloqueio temporário progressivo)
+- `emailVerified`: boolean (default `false`)
+- `emailVerifyTokenHash`: `string | null` (`select: false`, hash SHA-256)
+- `emailVerifyExpiresAt`: `Date | null` (`select: false`)
+- `passwordResetTokenHash`: `string | null` (`select: false`, hash SHA-256)
+- `passwordResetExpiresAt`: `Date | null` (`select: false`)
+- `lastPasswordChangedAt`: `Date | null` (default `null`)
 - `completedChecklistKeys`: `string[]` (default `[]`)
 - `questionProgress`: `[{ questionId, selectedOption?, correct, selfAssessed, answeredAt }]` (sem `_id`, default `[]`)
 - `timestamps`: `createdAt`, `updatedAt`
@@ -378,6 +407,7 @@ Suítes atuais em `e2e/`:
 - `e2e/smoke.spec.ts` — verifica carregamento das rotas principais sem overflow horizontal (em `360px`, `390px` e `1440px`) e sem erros de console (ignorando chamadas `/api/` no preview estático), página 404 dedicada, metadados SEO dinâmicos (`title`/`description`) entre rotas, status ativo de `/atividades/matematica/olimpiadas` e redirecionamentos de compatibilidade.
 - `e2e/faceted-filters.spec.ts` — valida o comportamento dos filtros facetados multi-seleção usando os dados de `server/src/data/seeds/questionTags.json`.
 - `e2e/questions-interactive.spec.ts` — valida resolução interativa em `/atividades/matematica/mistos` (múltipla escolha, feedback imediato, dica, solução comentada, dissertativa com rascunho/autoavaliação, filtros, paginação, progresso em `localStorage`, renderização KaTeX e responsividade em `360px`).
+- `e2e/profile.spec.ts` — valida `/perfil` (estado visitante sem overflow em `360px`/`390px`/`1440px` e fluxo autenticado mockado: edição de nome/apelido, exportação JSON e confirmação de exclusão de conta), além de `/esqueci-senha`, `/redefinir-senha` e `/verificar-email`.
 
 ---
 
@@ -388,17 +418,25 @@ Configurado via [vercel.json](vercel.json) e [api/index.js](api/index.js):
 - **Output directory:** `client/dist`
 - **API Serverless:** `/api` e `/api/(.*)` redirecionados para `api/index.js` (que reexporta `server/dist/app.js` e reutiliza o cache de conexão Mongoose).
 - **SPA fallback:** qualquer outra rota entrega `/index.html`.
-- **Variáveis na Vercel:** `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN` e (opcional) `CLIENT_ORIGIN`.
+- **Variáveis na Vercel (checklist de produção):**
+  - `MONGODB_URI` — string de conexão do MongoDB Atlas
+  - `JWT_SECRET` — segredo aleatório forte (mín. 32–48 bytes)
+  - `JWT_EXPIRES_IN` — ex.: `7d`
+  - `CLIENT_ORIGIN` — domínio final em `https://` (ex.: `https://preparolimpia.vercel.app`)
+  - `APP_BASE_URL` — URL pública base usada nos links de redefinição/verificação
+  - `TURNSTILE_SECRET_KEY` — chave secreta Cloudflare Turnstile (par de `VITE_TURNSTILE_SITE_KEY` no frontend)
+  - `VITE_TURNSTILE_SITE_KEY` — chave pública do widget Turnstile (escopo frontend/build)
+  - `RESEND_API_KEY` e `EMAIL_FROM` — *(opcional)* ativa envio de e-mails transacionais de recuperação e verificação
 
 ---
 
 ## 10. Estado Atual e Pendências
 
-- **Implementado:** navegação mobile-first (`AppShell`, `TopBar`, `BottomNav`, `CategoryDrawer`, `Breadcrumb`), páginas de olimpíadas de Matemática (`Mandacaru`, `Canguru`, `OBMEP`, `OBM`) e de Astronomia/Foguetes (`OBA`, `OBAFOG`), catálogo de provas e regulamentos oficiais (`PastExam` + `/api/olympiads/:slug/exams`), mapeamento facetado multi-seleção por conteúdo/área/subtópico (`ExamQuestionTag` + `/api/exam-questions`), banco interativo de questões autorais (`QuestionsPage` em chunk lazy com KaTeX isolado via `React.lazy` + `Suspense`), página ativa de atividades por olimpíada (`/atividades/matematica/olimpiadas`), roteiros e checklist da OBAFOG, assets PWA/SEO em `client/public/` (`favicon.svg`, `favicon.ico`, ícones PNG, `manifest.webmanifest`, `robots.txt` e `sitemap.xml`), metadados dinâmicos por rota (`RouteMeta` / `useDocumentMeta`), páginas de sistema (`NotFoundPage` 404, `AppErrorBoundary` 500 e `OfflineBanner`), autenticação JWT com cookie `HttpOnly`, páginas legais LGPD e suíte Playwright.
+- **Implementado:** navegação mobile-first (`AppShell`, `TopBar`, `BottomNav`, `CategoryDrawer`, `Breadcrumb`), páginas de olimpíadas de Matemática (`Mandacaru`, `Canguru`, `OBMEP`, `OBM`) e de Astronomia/Foguetes (`OBA`, `OBAFOG`), catálogo de provas e regulamentos oficiais (`PastExam` + `/api/olympiads/:slug/exams`), mapeamento facetado multi-seleção por conteúdo/área/subtópico (`ExamQuestionTag` + `/api/exam-questions`), banco interativo de questões autorais (`QuestionsPage` em chunk lazy com KaTeX isolado via `React.lazy` + `Suspense`), página ativa de atividades por olimpíada (`/atividades/matematica/olimpiadas`), roteiros e checklist da OBAFOG, assets PWA/SEO em `client/public/` (`favicon.svg`, `favicon.ico`, ícones PNG, `manifest.webmanifest`, `robots.txt` e `sitemap.xml`), metadados dinâmicos por rota (`RouteMeta` / `useDocumentMeta`), páginas de sistema (`NotFoundPage` 404, `AppErrorBoundary` 500 e `OfflineBanner`), autenticação JWT com cookie `HttpOnly` e revogação via `tokenVersion`, bloqueio progressivo por falhas de login, fluxos de recuperação de senha e verificação de e-mail desacoplados, página `/perfil` com direitos LGPD (resumo, edição de nome/apelido, exportação JSON e exclusão permanente), páginas legais LGPD atualizadas e suíte Playwright.
 - **Em aberto / próximos passos:** acompanhe a visão de longo prazo em [ROADMAP_IDEIAS.md](ROADMAP_IDEIAS.md).
 - **Pontos específicos pendentes no código atual:**
-  - Painel administrativo `admin` para cadastro/edição visual de questões autorais ainda não foi criado (o cadastro hoje é via API `POST/PATCH/DELETE /api/questions`).
-  - Demais rotas listadas em `ComingSoonPage` (trilhas, ENEM/vestibulares/concursos, simulados, videoaulas, comunidade e perfil) ainda aguardam implementação.
+  - Painel administrativo `admin` para cadastro/edição visual de questões autorais (junto com suporte a MFA/TOTP para contas `admin`) ainda não foi criado (o cadastro hoje é via API `POST/PATCH/DELETE /api/questions`).
+  - Demais rotas listadas em `ComingSoonPage` (trilhas, ENEM/vestibulares/concursos, simulados, videoaulas e comunidade) ainda aguardam implementação.
   - Se o site passar a usar domínio próprio em produção, atualizar as URLs base em `client/public/robots.txt` e `client/public/sitemap.xml` (hoje apontando para `https://preparolimpia.vercel.app`).
   - Persistência atual no navegador: sessão via cookie `HttpOnly` (`preparolimpia_session`), checklist local em `preparolimpia_checklist_v1`, progresso de questões em `preparolimpia_question_progress_v1` (fallback para visitantes; sincronizado no MongoDB quando autenticado) e rascunhos dissertativos em `preparolimpia_question_drafts_v1` (somente local).
 

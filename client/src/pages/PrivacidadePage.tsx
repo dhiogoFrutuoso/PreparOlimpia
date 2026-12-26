@@ -34,12 +34,14 @@ export function PrivacidadePage() {
           <ul className="paper-check-list">
             <li>
               <strong>Visitantes sem conta:</strong> não exigimos cadastro nem dados
-              pessoais. O checklist de estudo é salvo apenas no próprio navegador.
+              pessoais. O checklist de estudo, o progresso nas questões autorais e os
+              rascunhos dissertativos ficam salvos apenas no próprio navegador.
             </li>
             <li>
-              <strong>Estudantes com conta:</strong> nome, endereço de e-mail, senha
-              armazenada com hash criptográfico (<code>bcrypt</code>) e itens marcados
-              nos checklists de preparação.
+              <strong>Estudantes com conta:</strong> nome, apelido público opcional,
+              endereço de e-mail, status de verificação de e-mail, senha armazenada com
+              hash criptográfico (<code>bcrypt</code>), itens marcados nos checklists e
+              histórico de questões resolvidas.
             </li>
             <li>
               <strong>Formulário de contato:</strong> nome, e-mail, assunto e conteúdo
@@ -57,10 +59,18 @@ export function PrivacidadePage() {
             Em respeito ao art. 14 da LGPD:
           </p>
           <ul className="paper-check-list">
-            <li>
-              Não exigimos dados pessoais sensíveis (como CPF, endereço, telefone,
-              escola ou fotos) para usar a plataforma.
-            </li>
+              <li>
+                Não exigimos dados pessoais sensíveis (como CPF, endereço, telefone,
+                escola ou fotos) para usar a plataforma.
+              </li>
+              <li>
+                Permitimos definir um <strong>apelido público opcional</strong> em{" "}
+                <Link to="/perfil" className="legal-paper-link">
+                  Meu perfil
+                </Link>{" "}
+                para evitar a exposição de nome completo ou e-mail em futuros rankings e
+                salas de estudo.
+              </li>
             <li>
               Não exibimos publicidade direcionada, não criamos perfis comportamentais
               e não compartilhamos dados com corretores ou anunciantes.
@@ -78,8 +88,11 @@ export function PrivacidadePage() {
             <span className="legal-index">03</span> Cookies e armazenamento local
           </h2>
           <p>
-            Usamos apenas recursos essenciais para manter a sessão e o progresso de
-            estudo funcionando corretamente:
+            Não usamos cookies de publicidade, rastreadores de terceiros nem ferramentas
+            de analytics invasivo. Por utilizarmos apenas o cookie estritamente necessário
+            para autenticação (e armazenamento local para seu estudo), não exibimos banner
+            invasivo de cookies. Caso cookies opcionais sejam adicionados no futuro,
+            pediremos consentimento explícito antes de ativá-los.
           </p>
           <div className="legal-table-wrap">
             <table className="legal-table">
@@ -98,7 +111,8 @@ export function PrivacidadePage() {
                   <td>Cookie essencial (HttpOnly)</td>
                   <td>
                     Mantém sua sessão autenticada com segurança. Inacessível por
-                    scripts JavaScript no navegador.
+                    scripts JavaScript no navegador e revogável no servidor via versão
+                    de sessão (<code>tokenVersion</code>).
                   </td>
                 </tr>
                 <tr>
@@ -109,6 +123,26 @@ export function PrivacidadePage() {
                   <td>
                     Guarda localmente os tópicos marcados nos checklists mesmo sem
                     login.
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>preparolimpia_question_progress_v1</code>
+                  </td>
+                  <td>localStorage</td>
+                  <td>
+                    Guarda localmente acertos e tentativas no banco de questões autorais
+                    para visitantes (sincronizado na conta quando autenticado).
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>preparolimpia_question_drafts_v1</code>
+                  </td>
+                  <td>localStorage</td>
+                  <td>
+                    Salva apenas no seu dispositivo os rascunhos digitados em questões
+                    dissertativas.
                   </td>
                 </tr>
               </tbody>
@@ -129,8 +163,12 @@ export function PrivacidadePage() {
             Aplicamos boas práticas de segurança da informação em toda a plataforma:
             senhas protegidas com hash <code>bcrypt</code>, sessão via cookie{" "}
             <code>HttpOnly</code>, <code>Secure</code> (em produção) e{" "}
-            <code>SameSite=Lax</code>, cabeçalhos HTTP de segurança (CSP, HSTS,
-            nosniff), limitação de taxa contra força bruta e proteção CSRF.
+            <code>SameSite=Lax</code>, revogação real de sessões no servidor com{" "}
+            <code>tokenVersion</code> (ao sair, redefinir senha ou excluir conta),
+            bloqueio temporário progressivo após falhas consecutivas de login, tokens de
+            uso único salvos apenas como hash SHA-256 com validade curta, cabeçalhos HTTP
+            de segurança (CSP, HSTS, nosniff), limitação de taxa contra força bruta e
+            proteção CSRF.
           </p>
         </section>
 
@@ -139,16 +177,34 @@ export function PrivacidadePage() {
             <span className="legal-index">05</span> Seus direitos (Art. 18 da LGPD)
           </h2>
           <p>
-            A qualquer momento, você (ou seu responsável legal) pode solicitar:
+            Quem possui conta pode exercer seus principais direitos diretamente em{" "}
+            <Link to="/perfil" className="legal-paper-link">
+              Meu perfil
+            </Link>
+            , sem precisar abrir chamado:
           </p>
           <ul className="paper-check-list">
-            <li>Confirmação e acesso aos dados associados à sua conta.</li>
-            <li>Correção de dados incompletos, inexatos ou desatualizados.</li>
-            <li>Exclusão da conta e dos dados pessoais armazenados.</li>
-            <li>Revogação de consentimento para comunicações de contato.</li>
+            <li>
+              <strong>Acesso e correção:</strong> visualize seu resumo de progresso e
+              edite nome e apelido público opcional.
+            </li>
+            <li>
+              <strong>Portabilidade / exportação:</strong> baixe uma cópia completa dos
+              dados da sua conta e progresso em formato JSON (sem expor hashes de senha
+              ou segredos internos).
+            </li>
+            <li>
+              <strong>Exclusão permanente:</strong> apague definitivamente sua conta e
+              seus dados pessoais mediante confirmação explícita e senha atual.
+            </li>
+            <li>
+              <strong>Revogação e suporte:</strong> solicite revogação de consentimento
+              para mensagens ou atendimento adicional para responsáveis legais.
+            </li>
           </ul>
           <p>
-            Para exercer qualquer um desses direitos, envie uma solicitação pelo{" "}
+            Para solicitações complementares ou referentes a mensagens enviadas sem
+            conta, use o{" "}
             <Link to="/contato" className="legal-paper-link">
               formulário de contato
             </Link>{" "}

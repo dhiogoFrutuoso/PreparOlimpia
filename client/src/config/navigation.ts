@@ -503,7 +503,7 @@ export const NAV_GROUPS: NavGroup[] = [
 
 export const ACCOUNT_LINKS: NavItem[] = [
   { label: "Entrar / Cadastrar", to: "/entrar", icon: "user" },
-  { label: "Meu perfil", to: "/perfil", icon: "award", comingSoon: true },
+  { label: "Meu perfil", to: "/perfil", icon: "award" },
 ];
 
 export const INSTITUTIONAL_LINKS: NavItem[] = [

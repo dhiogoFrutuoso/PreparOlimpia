@@ -174,10 +174,28 @@ const EXACT_ROUTE_META: Record<string, DocumentMetaConfig> = {
       "Acesse sua conta gratuita no PreparOlímpia para sincronizar checklists de preparação e histórico de questões resolvidas entre dispositivos.",
     robots: "noindex, follow",
   },
-  "/perfil": {
-    title: "Meu Perfil (Em breve) — PreparOlímpia",
+  "/esqueci-senha": {
+    title: "Recuperar Senha — PreparOlímpia",
     description:
-      "Área pessoal em preparação com resumo de progresso, preferências de privacidade e gerenciamento da conta.",
+      "Solicite um link único e temporário para redefinir a senha da sua conta no PreparOlímpia.",
+    robots: "noindex, follow",
+  },
+  "/redefinir-senha": {
+    title: "Redefinir Senha — PreparOlímpia",
+    description:
+      "Crie uma nova senha forte para acessar sua conta no PreparOlímpia.",
+    robots: "noindex, follow",
+  },
+  "/verificar-email": {
+    title: "Verificação de E-mail — PreparOlímpia",
+    description:
+      "Confirme seu endereço de e-mail para proteger sua conta no PreparOlímpia.",
+    robots: "noindex, follow",
+  },
+  "/perfil": {
+    title: "Meu Perfil e Privacidade — PreparOlímpia",
+    description:
+      "Acompanhe seu resumo de progresso, edite nome e apelido público, exporte seus dados em JSON ou exclua sua conta conforme a LGPD.",
     robots: "noindex, follow",
   },
   "/sobre": {

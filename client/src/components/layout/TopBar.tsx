@@ -63,7 +63,7 @@ export function TopBar({ onOpenMenu, isMenuOpen }: TopBarProps) {
 
         <div className="mobile-auth-slot">
           {user ? (
-            <Link to="/entrar" className="mobile-user-avatar" aria-label={`Conta de ${firstName}`}>
+            <Link to="/perfil" className="mobile-user-avatar" aria-label={`Meu perfil (${firstName})`}>
               {firstName.slice(0, 1).toUpperCase()}
             </Link>
           ) : (
@@ -84,7 +84,9 @@ export function TopBar({ onOpenMenu, isMenuOpen }: TopBarProps) {
           <div className="auth-corner">
             {user ? (
               <div className="user-chip">
-                <span>Olá, {firstName}</span>
+                <Link to="/perfil" className="user-chip-link">
+                  Olá, {firstName}
+                </Link>
                 <button type="button" className="btn-chip-logout" onClick={logout}>
                   Sair
                 </button>

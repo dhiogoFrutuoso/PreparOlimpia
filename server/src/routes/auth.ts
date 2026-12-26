@@ -2,13 +2,22 @@ import bcrypt from "bcryptjs";
 import { Router } from "express";
 import jwt, { type SignOptions } from "jsonwebtoken";
 import { z } from "zod";
+import { connectDatabase, isDatabaseConnected } from "../config/db.js";
 import { env } from "../config/env.js";
-import { sanitizeText, verifyTurnstileToken } from "../lib/security.js";
+import { sendPasswordResetEmail, sendVerificationEmail } from "../lib/email.js";
+import {
+  generateOpaqueToken,
+  hashOpaqueToken,
+  sanitizeText,
+  verifyTurnstileToken,
+} from "../lib/security.js";
 import {
   clearAuthCookie,
+  extractAuthToken,
   requireAuth,
   requireDatabase,
   setAuthCookie,
+  verifyAuthToken,
   type AuthenticatedRequest,
 } from "../middleware/auth.js";
 import { apiWriteLimiter, authGeneralLimiter, authStrictLimiter } from "../middleware/rateLimit.js";
@@ -21,6 +30,21 @@ authRouter.use(authGeneralLimiter);
 const DUMMY_PASSWORD_HASH =
   "$2b$12$C6UzMDM.H6dfI/f/IKcEeO9aI3I4f6qQ1u0Z0X1Y2Z3a4b5c6d7e8";
 
+const LOCKOUT_THRESHOLD = 5;
+const LOCKOUT_MINUTES_STEPS = [1, 2, 5, 10, 15];
+const GENERIC_LOGIN_ERROR = "E-mail ou senha incorretos.";
+const GENERIC_FORGOT_MESSAGE =
+  "Se o e-mail estiver cadastrado, enviaremos instruções para redefinir a senha nos próximos minutos.";
+
+function getLockoutDurationMs(failedAttempts: number): number {
+  if (failedAttempts < LOCKOUT_THRESHOLD) return 0;
+  const idx = Math.min(
+    failedAttempts - LOCKOUT_THRESHOLD,
+    LOCKOUT_MINUTES_STEPS.length - 1
+  );
+  return LOCKOUT_MINUTES_STEPS[idx] * 60 * 1000;
+}
+
 const strongPasswordSchema = z
   .string()
   .min(8, "A senha deve ter pelo menos 8 caracteres.")
@@ -29,12 +53,27 @@ const strongPasswordSchema = z
   .regex(/[A-Z]/, "A senha deve incluir pelo menos uma letra maiúscula.")
   .regex(/[0-9]/, "A senha deve incluir pelo menos um número.");
 
+const nicknameSchema = z
+  .string()
+  .trim()
+  .max(40, "O apelido deve ter no máximo 40 caracteres.")
+  .refine(
+    (value) =>
+      value.length === 0 ||
+      (value.length >= 2 && /^[\p{L}\p{N}\s._-]+$/u.test(value)),
+    {
+      message:
+        "Use entre 2 e 40 caracteres (letras, números, espaço, ponto, hífen ou underline).",
+    }
+  );
+
 const registerSchema = z.object({
   name: z
     .string()
     .trim()
     .min(2, "Nome muito curto.")
     .max(100, "Nome muito longo."),
+  nickname: nicknameSchema.optional(),
   email: z.string().trim().email("E-mail inválido.").max(160).toLowerCase(),
   password: strongPasswordSchema,
   turnstileToken: z.string().max(4096).optional(),
@@ -46,10 +85,54 @@ const loginSchema = z.object({
   turnstileToken: z.string().max(4096).optional(),
 });
 
+const updateProfileSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(2, "Nome muito curto.")
+      .max(100, "Nome muito longo.")
+      .optional(),
+    nickname: nicknameSchema.optional(),
+  })
+  .refine((data) => data.name !== undefined || data.nickname !== undefined, {
+    message: "Informe ao menos um campo para atualizar.",
+  });
+
+const deleteAccountSchema = z.object({
+  password: z.string().min(1, "Informe sua senha atual para confirmar.").max(128),
+  confirmation: z.literal("EXCLUIR", {
+    message: 'Digite "EXCLUIR" em letras maiúsculas para confirmar.',
+  }),
+});
+
+const forgotPasswordSchema = z.object({
+  email: z.string().trim().email("E-mail inválido.").max(160).toLowerCase(),
+  turnstileToken: z.string().max(4096).optional(),
+});
+
+const resetPasswordSchema = z.object({
+  token: z
+    .string()
+    .trim()
+    .min(16, "Token de redefinição inválido.")
+    .max(256, "Token de redefinição inválido."),
+  password: strongPasswordSchema,
+});
+
+const verifyEmailSchema = z.object({
+  token: z
+    .string()
+    .trim()
+    .min(16, "Token de verificação inválido.")
+    .max(256, "Token de verificação inválido."),
+});
+
 function signToken(payload: {
   sub: string;
   email: string;
   role: "student" | "admin";
+  tv: number;
 }): string {
   const options: SignOptions = {
     algorithm: "HS256",
@@ -84,16 +167,27 @@ function serializeProgressEntry(entry: SerializableProgressEntry) {
 function serializeUser(user: {
   _id: { toString(): string };
   name: string;
+  nickname?: string | null;
   email: string;
   role: "student" | "admin";
+  emailVerified?: boolean | null;
+  createdAt?: Date | string | null;
   completedChecklistKeys: string[];
   questionProgress?: SerializableProgressEntry[];
 }) {
   return {
     id: user._id.toString(),
     name: user.name,
+    nickname: user.nickname || "",
     email: user.email,
     role: user.role,
+    emailVerified: Boolean(user.emailVerified),
+    createdAt:
+      user.createdAt instanceof Date
+        ? user.createdAt.toISOString()
+        : typeof user.createdAt === "string" && !Number.isNaN(Date.parse(user.createdAt))
+          ? new Date(user.createdAt).toISOString()
+          : undefined,
     completedChecklistKeys: user.completedChecklistKeys,
     questionProgress: (user.questionProgress || []).map(serializeProgressEntry),
   };
@@ -131,6 +225,10 @@ authRouter.post(
       return;
     }
 
+    const cleanNickname = parsed.data.nickname
+      ? sanitizeText(parsed.data.nickname)
+      : "";
+
     const { email, password } = parsed.data;
     const existing = await User.findOne({ email }).lean();
     if (existing) {
@@ -141,22 +239,41 @@ authRouter.post(
     }
 
     const passwordHash = await bcrypt.hash(password, 12);
+    const verifyToken = generateOpaqueToken(32);
+    const verifyTokenHash = hashOpaqueToken(verifyToken);
+    const verifyExpiresAt = new Date(
+      Date.now() + env.emailVerifyExpiresHours * 60 * 60 * 1000
+    );
+
     const user = await User.create({
       name: cleanName,
+      nickname: cleanNickname,
       email,
       passwordHash,
       role: "student",
+      tokenVersion: 0,
+      emailVerified: false,
+      emailVerifyTokenHash: verifyTokenHash,
+      emailVerifyExpiresAt: verifyExpiresAt,
     });
+
+    const emailResult = await sendVerificationEmail({
+      to: user.email,
+      name: user.name,
+      token: verifyToken,
+    }).catch(() => ({ sent: false, provider: "none" as const }));
 
     const token = signToken({
       sub: user._id.toString(),
       email: user.email,
       role: user.role,
+      tv: user.tokenVersion ?? 0,
     });
     setAuthCookie(res, token);
 
     res.status(201).json({
       user: serializeUser(user),
+      emailVerificationSent: emailResult.sent,
     });
   }
 );
@@ -188,19 +305,43 @@ authRouter.post(
     }
 
     const { email, password } = parsed.data;
-    const user = await User.findOne({ email }).select("+passwordHash");
-    const hashToCompare = user?.passwordHash || DUMMY_PASSWORD_HASH;
+    const now = Date.now();
+    const user = await User.findOne({ email }).select(
+      "+passwordHash +failedLoginAttempts +lockUntil"
+    );
+
+    const isLocked = Boolean(user?.lockUntil && user.lockUntil.getTime() > now);
+    const hashToCompare =
+      user && !isLocked && user.passwordHash
+        ? user.passwordHash
+        : DUMMY_PASSWORD_HASH;
     const valid = await bcrypt.compare(password, hashToCompare);
 
-    if (!user || !valid) {
-      res.status(401).json({ error: "E-mail ou senha incorretos." });
+    // Resposta genérica idêntica para usuário inexistente, conta bloqueada ou senha errada
+    // (impede enumeração de contas mantendo mitigação de timing e lockout progressivo).
+    if (!user || isLocked || !valid) {
+      if (user && !isLocked) {
+        const nextAttempts = (user.failedLoginAttempts ?? 0) + 1;
+        const lockMs = getLockoutDurationMs(nextAttempts);
+        user.failedLoginAttempts = nextAttempts;
+        user.lockUntil = lockMs > 0 ? new Date(now + lockMs) : null;
+        await user.save();
+      }
+      res.status(401).json({ error: GENERIC_LOGIN_ERROR });
       return;
+    }
+
+    if ((user.failedLoginAttempts ?? 0) > 0 || user.lockUntil) {
+      user.failedLoginAttempts = 0;
+      user.lockUntil = null;
+      await user.save();
     }
 
     const token = signToken({
       sub: user._id.toString(),
       email: user.email,
       role: user.role,
+      tv: user.tokenVersion ?? 0,
     });
     setAuthCookie(res, token);
 
@@ -210,10 +351,207 @@ authRouter.post(
   }
 );
 
-authRouter.post("/logout", (_req, res) => {
+authRouter.post("/logout", async (req, res) => {
+  const token = extractAuthToken(req);
+  if (token) {
+    const decoded = verifyAuthToken(token);
+    if (decoded) {
+      try {
+        if (!isDatabaseConnected()) {
+          await connectDatabase();
+        }
+        if (isDatabaseConnected()) {
+          // Revoga todas as sessões ativas do usuário incrementando tokenVersion.
+          await User.findByIdAndUpdate(decoded.sub, {
+            $inc: { tokenVersion: 1 },
+          });
+        }
+      } catch {
+        // Mantém limpeza do cookie mesmo se o banco estiver indisponível.
+      }
+    }
+  }
+
   clearAuthCookie(res);
   res.json({ ok: true });
 });
+
+authRouter.post(
+  "/forgot-password",
+  authStrictLimiter,
+  requireDatabase,
+  async (req, res) => {
+    const parsed = forgotPasswordSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        error: parsed.error.issues[0]?.message || "Informe um e-mail válido.",
+      });
+      return;
+    }
+
+    const turnstile = await verifyTurnstileToken(parsed.data.turnstileToken, req.ip);
+    if (!turnstile.ok) {
+      res.status(400).json({ error: turnstile.error });
+      return;
+    }
+
+    const user = await User.findOne({ email: parsed.data.email });
+    if (user) {
+      const rawToken = generateOpaqueToken(32);
+      const tokenHash = hashOpaqueToken(rawToken);
+      const expiresAt = new Date(
+        Date.now() + env.passwordResetExpiresMinutes * 60 * 1000
+      );
+
+      user.passwordResetTokenHash = tokenHash;
+      user.passwordResetExpiresAt = expiresAt;
+      await user.save();
+
+      await sendPasswordResetEmail({
+        to: user.email,
+        name: user.name,
+        token: rawToken,
+      }).catch(() => undefined);
+    }
+
+    // Sempre retorna a mesma resposta genérica para evitar enumeração de e-mails.
+    res.json({
+      ok: true,
+      message: GENERIC_FORGOT_MESSAGE,
+    });
+  }
+);
+
+authRouter.post(
+  "/reset-password",
+  authStrictLimiter,
+  requireDatabase,
+  async (req, res) => {
+    const parsed = resetPasswordSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        error: parsed.error.issues[0]?.message || "Dados de redefinição inválidos.",
+      });
+      return;
+    }
+
+    const tokenHash = hashOpaqueToken(parsed.data.token);
+    const now = new Date();
+    const user = await User.findOne({
+      passwordResetTokenHash: tokenHash,
+      passwordResetExpiresAt: { $gt: now },
+    }).select("+passwordResetTokenHash +passwordResetExpiresAt");
+
+    if (!user) {
+      res.status(400).json({
+        error: "Link de redefinição inválido ou expirado. Solicite um novo.",
+      });
+      return;
+    }
+
+    const passwordHash = await bcrypt.hash(parsed.data.password, 12);
+    await User.findByIdAndUpdate(user._id, {
+      $set: {
+        passwordHash,
+        passwordResetTokenHash: null,
+        passwordResetExpiresAt: null,
+        failedLoginAttempts: 0,
+        lockUntil: null,
+        lastPasswordChangedAt: now,
+      },
+      $inc: { tokenVersion: 1 },
+    });
+
+    clearAuthCookie(res);
+    res.json({
+      ok: true,
+      message: "Senha redefinida com sucesso. Faça login com a nova senha.",
+    });
+  }
+);
+
+authRouter.post(
+  "/verify-email",
+  authStrictLimiter,
+  requireDatabase,
+  async (req, res) => {
+    const parsed = verifyEmailSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        error: parsed.error.issues[0]?.message || "Link de verificação inválido.",
+      });
+      return;
+    }
+
+    const tokenHash = hashOpaqueToken(parsed.data.token);
+    const user = await User.findOne({
+      emailVerifyTokenHash: tokenHash,
+      emailVerifyExpiresAt: { $gt: new Date() },
+    }).select("+emailVerifyTokenHash +emailVerifyExpiresAt");
+
+    if (!user) {
+      res.status(400).json({
+        error: "Link de verificação inválido ou expirado.",
+      });
+      return;
+    }
+
+    user.emailVerified = true;
+    user.emailVerifyTokenHash = null;
+    user.emailVerifyExpiresAt = null;
+    await user.save();
+
+    res.json({
+      ok: true,
+      message: "E-mail verificado com sucesso.",
+    });
+  }
+);
+
+authRouter.post(
+  "/resend-verification",
+  authStrictLimiter,
+  requireDatabase,
+  requireAuth,
+  async (req: AuthenticatedRequest, res) => {
+    const user = await User.findById(req.user!.sub);
+    if (!user) {
+      clearAuthCookie(res);
+      res.status(401).json({ error: "Sessão inválida ou expirada." });
+      return;
+    }
+
+    if (user.emailVerified) {
+      res.json({
+        ok: true,
+        alreadyVerified: true,
+        message: "Seu e-mail já está verificado.",
+      });
+      return;
+    }
+
+    const verifyToken = generateOpaqueToken(32);
+    user.emailVerifyTokenHash = hashOpaqueToken(verifyToken);
+    user.emailVerifyExpiresAt = new Date(
+      Date.now() + env.emailVerifyExpiresHours * 60 * 60 * 1000
+    );
+    await user.save();
+
+    const emailResult = await sendVerificationEmail({
+      to: user.email,
+      name: user.name,
+      token: verifyToken,
+    }).catch(() => ({ sent: false, provider: "none" as const }));
+
+    res.json({
+      ok: true,
+      sent: emailResult.sent,
+      message: emailResult.sent
+        ? "Enviamos um novo link de confirmação para o seu e-mail."
+        : "O envio automático de e-mails ainda não está configurado neste ambiente. Seu acesso aos estudos continua liberado normalmente.",
+    });
+  }
+);
 
 authRouter.get(
   "/me",
@@ -229,6 +567,151 @@ authRouter.get(
 
     res.json({
       user: serializeUser(user),
+    });
+  }
+);
+
+authRouter.patch(
+  "/me",
+  apiWriteLimiter,
+  requireDatabase,
+  requireAuth,
+  async (req: AuthenticatedRequest, res) => {
+    const parsed = updateProfileSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        error: parsed.error.issues[0]?.message || "Dados inválidos.",
+      });
+      return;
+    }
+
+    const updates: { name?: string; nickname?: string } = {};
+
+    if (parsed.data.name !== undefined) {
+      const cleanName = sanitizeText(parsed.data.name);
+      if (cleanName.length < 2) {
+        res.status(400).json({ error: "Informe um nome válido (mínimo 2 caracteres)." });
+        return;
+      }
+      updates.name = cleanName;
+    }
+
+    if (parsed.data.nickname !== undefined) {
+      const cleanNickname = sanitizeText(parsed.data.nickname);
+      if (cleanNickname.length > 0 && cleanNickname.length < 2) {
+        res.status(400).json({
+          error: "O apelido deve ter pelo menos 2 caracteres ou ficar vazio.",
+        });
+        return;
+      }
+      updates.nickname = cleanNickname;
+    }
+
+    const updated = await User.findByIdAndUpdate(
+      req.user!.sub,
+      { $set: updates },
+      { new: true }
+    ).lean();
+
+    if (!updated) {
+      clearAuthCookie(res);
+      res.status(404).json({ error: "Usuário não encontrado." });
+      return;
+    }
+
+    res.json({ user: serializeUser(updated) });
+  }
+);
+
+authRouter.get(
+  "/me/export",
+  requireDatabase,
+  requireAuth,
+  async (req: AuthenticatedRequest, res) => {
+    const user = await User.findById(req.user!.sub).lean();
+    if (!user) {
+      clearAuthCookie(res);
+      res.status(401).json({ error: "Sessão inválida ou expirada." });
+      return;
+    }
+
+    const progress = (user.questionProgress || []).map(serializeProgressEntry);
+    const totalAnswered = progress.length;
+    const correctCount = progress.filter((item) => item.correct).length;
+    const accuracyPercent =
+      totalAnswered > 0 ? Math.round((correctCount / totalAnswered) * 100) : 0;
+
+    const payload = {
+      platform: "PreparOlímpia",
+      schemaVersion: "1.0",
+      exportedAt: new Date().toISOString(),
+      account: {
+        id: user._id.toString(),
+        name: user.name,
+        nickname: user.nickname || "",
+        email: user.email,
+        role: user.role,
+        emailVerified: Boolean(user.emailVerified),
+        createdAt:
+          user.createdAt instanceof Date ? user.createdAt.toISOString() : undefined,
+        updatedAt:
+          user.updatedAt instanceof Date ? user.updatedAt.toISOString() : undefined,
+      },
+      summary: {
+        totalAnswered,
+        correctCount,
+        accuracyPercent,
+        checklistCompletedCount: (user.completedChecklistKeys || []).length,
+      },
+      completedChecklistKeys: user.completedChecklistKeys || [],
+      questionProgress: progress,
+    };
+
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="preparolimpia-dados-${dateStamp}.json"`
+    );
+    res.setHeader("Cache-Control", "no-store");
+    res.send(JSON.stringify(payload, null, 2));
+  }
+);
+
+authRouter.delete(
+  "/me",
+  authStrictLimiter,
+  requireDatabase,
+  requireAuth,
+  async (req: AuthenticatedRequest, res) => {
+    const parsed = deleteAccountSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        error: parsed.error.issues[0]?.message || "Confirmação inválida.",
+      });
+      return;
+    }
+
+    const user = await User.findById(req.user!.sub).select("+passwordHash");
+    if (!user) {
+      clearAuthCookie(res);
+      res.status(404).json({ error: "Usuário não encontrado." });
+      return;
+    }
+
+    const valid = await bcrypt.compare(parsed.data.password, user.passwordHash);
+    if (!valid) {
+      res.status(401).json({ error: "Senha atual incorreta." });
+      return;
+    }
+
+    await User.findByIdAndUpdate(user._id, { $inc: { tokenVersion: 1 } });
+    await User.deleteOne({ _id: user._id });
+
+    clearAuthCookie(res);
+    res.json({
+      ok: true,
+      message: "Sua conta e os dados pessoais associados foram excluídos permanentemente.",
     });
   }
 );

@@ -72,8 +72,11 @@ export interface QuestionProgressEntry {
 export interface UserProfile {
   id: string;
   name: string;
+  nickname?: string;
   email: string;
   role: "student" | "admin";
+  emailVerified?: boolean;
+  createdAt?: string;
   completedChecklistKeys: string[];
   questionProgress?: QuestionProgressEntry[];
 }

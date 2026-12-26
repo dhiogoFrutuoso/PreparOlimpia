@@ -12,6 +12,7 @@ const PASSWORD_POLICY_HINT =
 export function AuthPage() {
   const [mode, setMode] = useState<"login" | "register">("login");
   const [name, setName] = useState("");
+  const [nickname, setNickname] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
@@ -47,6 +48,11 @@ export function AuthPage() {
         setMessage(PASSWORD_POLICY_HINT);
         return;
       }
+      if (nickname.trim().length === 1) {
+        setIsError(true);
+        setMessage("O apelido público deve ter pelo menos 2 caracteres ou ficar vazio.");
+        return;
+      }
     }
 
     if (isTurnstileEnabled && !turnstileToken) {
@@ -65,10 +71,11 @@ export function AuthPage() {
           name.trim(),
           email.trim(),
           password,
-          turnstileToken || undefined
+          turnstileToken || undefined,
+          nickname.trim() || undefined
         );
       }
-      navigate("/");
+      navigate("/perfil");
     } catch (err) {
       setIsError(true);
       setMessage(
@@ -86,9 +93,8 @@ export function AuthPage() {
       <section className="view active" aria-labelledby="account-title">
         <div className="olympiad-hero centered-hero">
           <div>
-            <span className="eyebrow">— Sua Conta —</span>
             <h1 id="account-title">
-              Olá, <span className="text-gold">{user.name}</span>
+              Olá, <span className="text-gold">{user.nickname || user.name}</span>
             </h1>
           </div>
         </div>
@@ -98,17 +104,23 @@ export function AuthPage() {
             <strong>{user.role === "admin" ? "Administrador" : "Estudante"}</strong>).
           </p>
           <p className="cta-note" style={{ margin: "12px auto 20px" }}>
-            Seu progresso nos checklists de preparação é salvo automaticamente na sua conta.
+            Gerencie seu progresso, apelido público, exportação de dados ou exclusão da
+            conta na página de perfil.
           </p>
-          <button
-            type="button"
-            className="btn-gold wide"
-            onClick={() => {
-              void logout();
-            }}
-          >
-            Sair da conta
-          </button>
+          <div className="auth-connected-actions">
+            <Link to="/perfil" className="btn-gold wide">
+              Ir para Meu perfil
+            </Link>
+            <button
+              type="button"
+              className="btn-outline-light wide"
+              onClick={() => {
+                void logout();
+              }}
+            >
+              Sair da conta
+            </button>
+          </div>
         </div>
       </section>
     );
@@ -118,7 +130,6 @@ export function AuthPage() {
     <section className="view active" aria-labelledby="auth-title">
       <div className="olympiad-hero centered-hero">
         <div>
-          <span className="eyebrow">— Área do Estudante —</span>
           <h1 id="auth-title">
             {mode === "login" ? (
               <>
@@ -157,20 +168,36 @@ export function AuthPage() {
 
         <form className="contact-form" onSubmit={handleSubmit}>
           {mode === "register" && (
-            <div className="form-field">
-              <label htmlFor="auth-name">Nome completo</label>
-              <input
-                id="auth-name"
-                type="text"
-                autoComplete="name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Ex: Lucas Pereira"
-                minLength={2}
-                maxLength={100}
-                required
-              />
-            </div>
+            <>
+              <div className="form-field">
+                <label htmlFor="auth-name">Nome completo</label>
+                <input
+                  id="auth-name"
+                  type="text"
+                  autoComplete="name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Ex: Lucas Pereira"
+                  minLength={2}
+                  maxLength={100}
+                  required
+                />
+              </div>
+              <div className="form-field">
+                <label htmlFor="auth-nickname">Apelido público (opcional)</label>
+                <input
+                  id="auth-nickname"
+                  type="text"
+                  value={nickname}
+                  onChange={(e) => setNickname(e.target.value)}
+                  placeholder="Ex: lucas_math"
+                  maxLength={40}
+                />
+                <span className="form-hint">
+                  Recomendado para não expor seu nome completo em futuros rankings.
+                </span>
+              </div>
+            </>
           )}
 
           <div className="form-field">
@@ -200,8 +227,14 @@ export function AuthPage() {
               maxLength={128}
               required
             />
-            {mode === "register" && (
+            {mode === "register" ? (
               <span className="form-hint">{PASSWORD_POLICY_HINT}</span>
+            ) : (
+              <div className="auth-forgot-row">
+                <Link to="/esqueci-senha" className="legal-inline-link">
+                  Esqueci minha senha
+                </Link>
+              </div>
             )}
           </div>
 
