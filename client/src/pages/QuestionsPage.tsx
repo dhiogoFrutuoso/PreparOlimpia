@@ -7,6 +7,7 @@ import {
   LuChevronRight,
   LuChevronUp,
   LuFilterX,
+  LuFlag,
   LuLightbulb,
   LuRotateCcw,
   LuBookOpenCheck,
@@ -627,6 +628,20 @@ export function QuestionsPage() {
 
                   <MathText text={q.statement} className="question-statement" />
 
+                  {q.figure?.url && (
+                    <figure className="question-figure">
+                      <img
+                        src={q.figure.url}
+                        alt={q.figure.alt}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      {q.figure.caption && (
+                        <figcaption>{q.figure.caption}</figcaption>
+                      )}
+                    </figure>
+                  )}
+
                   {!isEssay && q.options.length > 0 && (
                     <fieldset className="question-options-fieldset">
                       <legend className="sr-only">
@@ -885,7 +900,19 @@ export function QuestionsPage() {
                     </div>
                   )}
 
-                  <p className="question-source">{q.sourceNote}</p>
+                  <div className="question-card-footer">
+                    <p className="question-source">{q.sourceNote}</p>
+                    <Link
+                      to={`/contato?${new URLSearchParams({
+                        subject: "erro-questao",
+                        context: `Questão: ${q.title} (ID: ${q._id} · ${OLYMPIAD_LABELS[q.olympiad] || q.olympiad.toUpperCase()} · ${q.level})`,
+                      }).toString()}`}
+                      className="btn-report-subtle"
+                    >
+                      <LuFlag className="inline-icon" aria-hidden="true" />
+                      <span>Relatar erro</span>
+                    </Link>
+                  </div>
                 </article>
               );
             })}

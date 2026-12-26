@@ -1,13 +1,22 @@
 import type {
+  AdminExamTagPayload,
+  AdminOverviewResponse,
+  AdminPastExamPayload,
+  AdminQuestionPayload,
+  ContactMessageItem,
   ContactPayload,
   ContactResponse,
+  ContactStatus,
   ExamQuestionFacetsResponse,
   ExamQuestionsResponse,
   ExamQuestionsSummaryResponse,
+  ExamQuestionTagItem,
   OlympiadInfo,
   OlympiadSlug,
+  PastExamItem,
   PastExamOlympiadSlug,
   PastExamsResponse,
+  QuestionItem,
   QuestionProgressEntry,
   QuestionsResponse,
   UserProfile,
@@ -191,6 +200,107 @@ export const api = {
   submitContact(payload: ContactPayload) {
     return request<ContactResponse>("/contact", {
       method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  // ---------- Painel Administrativo ----------
+  adminGetOverview() {
+    return request<AdminOverviewResponse>("/admin/overview");
+  },
+  adminListQuestions(params: Record<string, string> = {}) {
+    const query = new URLSearchParams(params).toString();
+    return request<{
+      items: QuestionItem[];
+      total: number;
+      page: number;
+      limit: number;
+      totalPages: number;
+    }>(`/admin/questions${query ? `?${query}` : ""}`);
+  },
+  adminCreateQuestion(payload: AdminQuestionPayload) {
+    return request<QuestionItem>("/admin/questions", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  adminUpdateQuestion(id: string, payload: Partial<AdminQuestionPayload>) {
+    return request<QuestionItem>(`/admin/questions/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+  },
+  adminArchiveQuestion(id: string) {
+    return request<{ ok: boolean; item: QuestionItem }>(`/admin/questions/${id}`, {
+      method: "DELETE",
+    });
+  },
+  adminUploadQuestionImage(payload: { dataUri: string; name?: string }) {
+    return request<{ url: string; publicId: string; width?: number; height?: number }>(
+      "/admin/questions/upload-image",
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+  adminListPastExams(params: Record<string, string> = {}) {
+    const query = new URLSearchParams(params).toString();
+    return request<{ items: PastExamItem[]; total: number }>(
+      `/admin/past-exams${query ? `?${query}` : ""}`
+    );
+  },
+  adminCreatePastExam(payload: AdminPastExamPayload) {
+    return request<PastExamItem>("/admin/past-exams", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  adminUpdatePastExam(id: string, payload: Partial<AdminPastExamPayload>) {
+    return request<PastExamItem>(`/admin/past-exams/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+  },
+  adminDeletePastExam(id: string) {
+    return request<void>(`/admin/past-exams/${id}`, {
+      method: "DELETE",
+    });
+  },
+  adminListExamTags(params: Record<string, string> = {}) {
+    const query = new URLSearchParams(params).toString();
+    return request<{ items: ExamQuestionTagItem[]; total: number }>(
+      `/admin/exam-questions${query ? `?${query}` : ""}`
+    );
+  },
+  adminCreateExamTag(payload: AdminExamTagPayload) {
+    return request<ExamQuestionTagItem>("/admin/exam-questions", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  adminUpdateExamTag(id: string, payload: Partial<AdminExamTagPayload>) {
+    return request<ExamQuestionTagItem>(`/admin/exam-questions/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+  },
+  adminDeleteExamTag(id: string) {
+    return request<void>(`/admin/exam-questions/${id}`, {
+      method: "DELETE",
+    });
+  },
+  adminListContacts(params: Record<string, string> = {}) {
+    const query = new URLSearchParams(params).toString();
+    return request<{ items: ContactMessageItem[]; total: number }>(
+      `/admin/contact${query ? `?${query}` : ""}`
+    );
+  },
+  adminUpdateContact(
+    id: string,
+    payload: { status?: ContactStatus; adminNote?: string }
+  ) {
+    return request<ContactMessageItem>(`/admin/contact/${id}`, {
+      method: "PATCH",
       body: JSON.stringify(payload),
     });
   },

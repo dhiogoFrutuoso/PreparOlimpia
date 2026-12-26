@@ -3,12 +3,22 @@ import mongoose, { type InferSchemaType } from "mongoose";
 export const CONTACT_SUBJECTS = [
   "duvida",
   "sugestao",
+  "erro-questao",
   "link-quebrado",
+  "takedown",
   "privacidade-lgpd",
   "outro",
 ] as const;
 
+export const CONTACT_STATUSES = [
+  "new",
+  "in_review",
+  "resolved",
+  "reviewed",
+] as const;
+
 export type ContactSubject = (typeof CONTACT_SUBJECTS)[number];
+export type ContactStatus = (typeof CONTACT_STATUSES)[number];
 
 const contactMessageSchema = new mongoose.Schema(
   {
@@ -46,10 +56,16 @@ const contactMessageSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["new", "reviewed"],
+      enum: CONTACT_STATUSES,
       default: "new",
       required: true,
       index: true,
+    },
+    adminNote: {
+      type: String,
+      trim: true,
+      maxlength: 1000,
+      default: "",
     },
   },
   {

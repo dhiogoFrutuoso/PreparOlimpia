@@ -8,6 +8,15 @@ const optionSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const figureSchema = new mongoose.Schema(
+  {
+    url: { type: String, required: true, trim: true, maxlength: 1000 },
+    alt: { type: String, required: true, trim: true, maxlength: 240 },
+    caption: { type: String, trim: true, maxlength: 240, default: "" },
+  },
+  { _id: false }
+);
+
 const questionSchema = new mongoose.Schema(
   {
     title: { type: String, required: true, trim: true, maxlength: 140 },
@@ -35,6 +44,7 @@ const questionSchema = new mongoose.Schema(
     correctOption: { type: String, trim: true },
     hint: { type: String, trim: true, default: "" },
     authorSolution: { type: String, trim: true, default: "" },
+    figure: { type: figureSchema, default: null },
     isOriginal: { type: Boolean, default: true },
     sourceNote: {
       type: String,
@@ -42,6 +52,7 @@ const questionSchema = new mongoose.Schema(
       default: "Questão autoral PreparOlímpia.",
     },
     published: { type: Boolean, default: false, index: true },
+    deletedAt: { type: Date, default: null, index: true },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
   },
   {
@@ -51,6 +62,7 @@ const questionSchema = new mongoose.Schema(
 
 questionSchema.index({
   published: 1,
+  deletedAt: 1,
   olympiad: 1,
   topic: 1,
   level: 1,

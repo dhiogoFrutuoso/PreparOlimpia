@@ -76,6 +76,9 @@ const AuthPage = lazy(() =>
 const PerfilPage = lazy(() =>
   import("./pages/PerfilPage").then((m) => ({ default: m.PerfilPage }))
 );
+const AdminPage = lazy(() =>
+  import("./pages/AdminPage").then((m) => ({ default: m.AdminPage }))
+);
 const ForgotPasswordPage = lazy(() =>
   import("./pages/ForgotPasswordPage").then((m) => ({
     default: m.ForgotPasswordPage,
@@ -394,6 +397,7 @@ export function App() {
                 <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
                 <Route path="/verificar-email" element={<VerifyEmailPage />} />
                 <Route path="/perfil" element={<PerfilPage />} />
+                <Route path="/admin" element={<AdminPage />} />
                 <Route path="/sobre" element={<SobrePage />} />
                 <Route path="/contato" element={<ContatoPage />} />
                 <Route path="/privacidade" element={<PrivacidadePage />} />

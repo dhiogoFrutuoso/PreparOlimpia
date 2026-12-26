@@ -46,6 +46,7 @@ Site/
 │   │   ├── apple-touch-icon.png      # Ícone iOS (180×180)
 │   │   ├── favicon.ico               # Favicon legado (16×16 e 32×32)
 │   │   ├── favicon.svg               # Favicon vetorial derivado da BrandLogo
+│   │   ├── figures/                  # Figuras geométricas SVG otimizadas para questões autorais
 │   │   ├── icon-192.png              # Ícone PWA (192×192)
 │   │   ├── icon-512.png              # Ícone PWA (512×512)
 │   │   ├── icon-maskable-512.png     # Ícone PWA maskable (512×512)
@@ -64,6 +65,7 @@ Site/
 │       ├── config/
 │       │   └── navigation.ts         # Fonte única da arquitetura de navegação e tópicos
 │       ├── components/
+│       │   ├── admin/                # Abas do painel administrativo (questões, provas/tags, contato)
 │       │   ├── BrandLogo.tsx
 │       │   ├── Emblems.tsx           # Emblemas SVG das olimpíadas
 │       │   ├── common/
@@ -89,6 +91,7 @@ Site/
 │       ├── lib/
 │       │   └── api.ts                # Wrapper fetch para /api com credentials: "include"
 │       └── pages/
+│           ├── AdminPage.tsx         # Painel administrativo restrito a role === "admin" (/admin)
 │           ├── AuthPage.tsx          # Login e cadastro (apelido opcional, senha forte + Turnstile opcional)
 │           ├── ContatoPage.tsx       # Formulário conectado a POST /api/contact (honeypot + LGPD)
 │           ├── ForgotPasswordPage.tsx # Solicitação de link de redefinição (/esqueci-senha)
@@ -129,14 +132,18 @@ Site/
 │       │   ├── db.ts                 # Conexão Mongoose com cache global (compatível com serverless)
 │       │   └── env.ts                # Leitura e defaults das variáveis de ambiente
 │       ├── data/
+│       │   ├── authorQuestionsSeed.ts # Loader do seed de questões autorais
 │       │   ├── olympiads.ts          # Catálogo estático das olimpíadas
 │       │   ├── pastExamsSeed.ts      # Helpers/dados de apoio para provas antigas
 │       │   └── seeds/
+│       │       ├── authorQuestions.json # Seed inicial de questões originais com KaTeX e figuras
 │       │       ├── canguru.json      # Seed de provas da Canguru
 │       │       ├── pastExams.json    # Seed consolidado de provas antigas oficiais
 │       │       └── questionTags.json # Seed de questões mapeadas por tema/subtópico
 │       ├── lib/
+│       │   ├── cloudinary.ts         # Helper opcional para upload de figuras geométricas
 │       │   ├── email.ts              # Interface desacoplada de e-mail transacional (Resend ou no-op seguro)
+│       │   ├── questionSchemas.ts    # Schemas Zod compartilhados de Question (inclui figure/soft delete)
 │       │   └── security.ts           # Tokens opacos, hash SHA-256, sanitização e Turnstile
 │       ├── middleware/
 │       │   └── auth.ts               # requireDatabase, requireAuth (JWT + tokenVersion), requireRole
@@ -146,6 +153,7 @@ Site/
 │       │   ├── Question.ts           # Questões autorais do banco próprio
 │       │   └── User.ts               # Usuários, papéis e checklist sincronizado
 │       ├── routes/
+│       │   ├── admin.ts              # /api/admin (RBAC estrito admin)
 │       │   ├── auth.ts               # /api/auth
 │       │   ├── examQuestions.ts      # /api/exam-questions
 │       │   ├── health.ts             # /api/health
@@ -201,6 +209,7 @@ Todas as rotas são renderizadas dentro de `AppShell`.
 | `/redefinir-senha` | `ResetPasswordPage` | Redefinição de senha com token temporário de uso único e revogação de sessões |
 | `/verificar-email` | `VerifyEmailPage` | Confirmação de e-mail por token com validade curta |
 | `/perfil` | `PerfilPage` | Resumo de progresso, edição de nome/apelido, exportação JSON e exclusão de conta (LGPD) |
+| `/admin` | `AdminPage` | Painel administrativo restrito a `role === "admin"`: questões autorais (KaTeX + figura + soft delete), provas/tags e caixa de mensagens |
 | `/sobre` | `SobrePage` | Propósito, curadoria e direitos autorais |
 | `/contato` | `ContatoPage` | Formulário conectado a `POST /api/contact` (anti-spam honeypot, LGPD e Turnstile opcional) |
 | `/privacidade` | `PrivacidadePage` | Política de Privacidade (LGPD, proteção a menores, cookies e direitos do titular) |
@@ -269,14 +278,22 @@ Rate limiting geral (`60 req / 15 min`) em `/api/auth` e estrito (`10 req / 15 m
 > **MFA (2FA) para contas `admin`:** planejado como próxima subetapa junto ao painel administrativo (Etapa 3), usando TOTP (RFC 6238) com segredo criptografado em repouso e códigos de recuperação em hash, mantendo o escopo atual focado nos direitos LGPD e segurança essencial de sessão.
 
 ### Contato (`/api/contact`)
-- `POST /api/contact` — rate limit (`5 req / 15 min`), validação `zod`, aceite LGPD obrigatório, campo honeypot anti-spam (`website`), Turnstile opcional e persistência em `ContactMessage` (sem armazenar IP bruto).
+- `POST /api/contact` — rate limit (`5 req / 15 min`), validação `zod`, aceite LGPD obrigatório, campo honeypot anti-spam (`website`), Turnstile opcional e persistência em `ContactMessage` (sem armazenar IP bruto). Assuntos aceitos: `duvida`, `sugestao`, `erro-questao`, `link-quebrado`, `takedown`, `privacidade-lgpd`, `outro`.
+
+### Painel Administrativo (`/api/admin`) *(todas as rotas exigem `requireDatabase` + `requireAuth` + `requireRole("admin")`)*
+- `GET /api/admin/overview` — contagens de questões (publicadas, rascunhos, arquivadas), provas, tags, mensagens e flag `cloudinaryConfigured`.
+- `GET /api/admin/questions`, `POST /api/admin/questions`, `PATCH /api/admin/questions/:id`, `DELETE /api/admin/questions/:id` — gestão completa de questões autorais com figura validada (`alt` obrigatório), prévia no frontend, publicação, soft delete (`deletedAt`) e restauração (`restore: true`).
+- `POST /api/admin/questions/upload-image` — upload opcional de figura geométrica (PNG, JPEG, WEBP ou SVG até ~2 MB) via Cloudinary quando configurado por variáveis de ambiente.
+- `GET /api/admin/past-exams`, `POST /api/admin/past-exams`, `PATCH /api/admin/past-exams/:id`, `DELETE /api/admin/past-exams/:id` — gestão de `PastExam`.
+- `GET /api/admin/exam-questions`, `POST /api/admin/exam-questions`, `PATCH /api/admin/exam-questions/:id`, `DELETE /api/admin/exam-questions/:id` — gestão de `ExamQuestionTag`.
+- `GET /api/admin/contact`, `PATCH /api/admin/contact/:id` — inbox de mensagens com filtros por status (`new`, `in_review`, `resolved`) e assunto, e atualização de status/`adminNote`.
 
 ### Banco de Questões Autorais (`/api/questions`)
-- `GET /api/questions` — lista questões com `published: true` e paginação (`page` default `1`, `limit` default `10`, máx. `50`). Aceita filtros `olympiad`, `topic`, `level` e `difficulty`. Retorna `{ items, total, page, limit, totalPages, filters }`.
-- `GET /api/questions/:id` — retorna uma questão publicada específica.
-- `POST /api/questions` *(JWT + `admin`)* — cria questão autoral vinculada a `createdBy` (incluindo `hint` opcional).
-- `PATCH /api/questions/:id` *(JWT + `admin`)* — atualiza parcialmente.
-- `DELETE /api/questions/:id` *(JWT + `admin`)* — remove questão (`204`).
+- `GET /api/questions` — lista questões com `published: true` e `deletedAt: null` e paginação (`page` default `1`, `limit` default `10`, máx. `50`). Aceita filtros `olympiad`, `topic`, `level` e `difficulty`. Retorna `{ items, total, page, limit, totalPages, filters }`.
+- `GET /api/questions/:id` — retorna uma questão publicada específica (não arquivada).
+- `POST /api/questions` *(JWT + `admin`)* — cria questão autoral vinculada a `createdBy` (incluindo `hint` e `figure` opcionais).
+- `PATCH /api/questions/:id` *(JWT + `admin`)* — atualiza parcialmente (aceita `restore: true`).
+- `DELETE /api/questions/:id` *(JWT + `admin`)* — soft delete (`published: false`, `deletedAt: new Date()`).
 
 ---
 
@@ -313,11 +330,13 @@ Rate limiting geral (`60 req / 15 min`) em `/api/auth` e estrito (`10 req / 15 m
 - `correctOption`: string (opcional)
 - `hint`: string (dica opcional exibida sob demanda, default `""`)
 - `authorSolution`: string (solução comentada passo a passo, default `""`)
+- `figure`: `{ url, alt, caption? } | null` (figura geométrica opcional com URL HTTPS ou `/figures/...` e `alt` obrigatório)
 - `isOriginal`: boolean (default `true`)
 - `sourceNote`: string (default `"Questão autoral PreparOlímpia."`)
 - `published`: boolean (default `false`, indexado)
+- `deletedAt`: `Date | null` (soft delete, default `null`, indexado)
 - `createdBy`: `ObjectId` ref `User` (obrigatório)
-- **Índice composto:** `{ published: 1, olympiad: 1, topic: 1, level: 1, difficulty: 1, createdAt: -1 }`.
+- **Índice composto:** `{ published: 1, deletedAt: 1, olympiad: 1, topic: 1, level: 1, difficulty: 1, createdAt: -1 }`.
 - `timestamps`: `createdAt`, `updatedAt`
 
 ### `PastExam` (`server/src/models/PastExam.ts`)
@@ -386,7 +405,7 @@ Rate limiting geral (`60 req / 15 min`) em `/api/auth` e estrito (`10 req / 15 m
 | `npm run build:client` | Build de produção do frontend (`client/dist`) |
 | `npm run build:server` | Build de produção da API (`server/dist`) |
 | `npm run typecheck` | Executa `tsc --noEmit` em `server` e `client` |
-| `npm run seed` | Executa `server/src/scripts/seed.ts` para popular `PastExam` e `ExamQuestionTag` |
+| `npm run seed` | Executa `server/src/scripts/seed.ts` para popular `PastExam`, `ExamQuestionTag` e `Question` (10 questões autorais revisadas) |
 | `npm run test:e2e` | Roda a suíte Playwright (desktop e mobile) |
 | `npm run test:e2e:ui` | Abre o runner interativo do Playwright |
 
@@ -408,6 +427,7 @@ Suítes atuais em `e2e/`:
 - `e2e/faceted-filters.spec.ts` — valida o comportamento dos filtros facetados multi-seleção usando os dados de `server/src/data/seeds/questionTags.json`.
 - `e2e/questions-interactive.spec.ts` — valida resolução interativa em `/atividades/matematica/mistos` (múltipla escolha, feedback imediato, dica, solução comentada, dissertativa com rascunho/autoavaliação, filtros, paginação, progresso em `localStorage`, renderização KaTeX e responsividade em `360px`).
 - `e2e/profile.spec.ts` — valida `/perfil` (estado visitante sem overflow em `360px`/`390px`/`1440px` e fluxo autenticado mockado: edição de nome/apelido, exportação JSON e confirmação de exclusão de conta), além de `/esqueci-senha`, `/redefinir-senha` e `/verificar-email`.
+- `e2e/admin.spec.ts` — valida `/admin` (bloqueio para visitantes e estudantes, renderização das abas de questões, provas/tags e mensagens para `admin` mockado sem overflow em `360px`/`390px`/`1440px`), figuras geométricas responsivas com `alt` e fluxo de reporte de erro nas questões e provas.
 
 ---
 
@@ -427,6 +447,7 @@ Configurado via [vercel.json](vercel.json) e [api/index.js](api/index.js):
   - `TURNSTILE_SECRET_KEY` — chave secreta Cloudflare Turnstile (par de `VITE_TURNSTILE_SITE_KEY` no frontend)
   - `VITE_TURNSTILE_SITE_KEY` — chave pública do widget Turnstile (escopo frontend/build)
   - `RESEND_API_KEY` e `EMAIL_FROM` — *(opcional)* ativa envio de e-mails transacionais de recuperação e verificação
+  - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` e `CLOUDINARY_FOLDER` — *(opcional)* ativa upload de figuras geométricas no painel `/admin`
 
 ---
 
@@ -435,7 +456,7 @@ Configurado via [vercel.json](vercel.json) e [api/index.js](api/index.js):
 - **Implementado:** navegação mobile-first (`AppShell`, `TopBar`, `BottomNav`, `CategoryDrawer`, `Breadcrumb`), páginas de olimpíadas de Matemática (`Mandacaru`, `Canguru`, `OBMEP`, `OBM`) e de Astronomia/Foguetes (`OBA`, `OBAFOG`), catálogo de provas e regulamentos oficiais (`PastExam` + `/api/olympiads/:slug/exams`), mapeamento facetado multi-seleção por conteúdo/área/subtópico (`ExamQuestionTag` + `/api/exam-questions`), banco interativo de questões autorais (`QuestionsPage` em chunk lazy com KaTeX isolado via `React.lazy` + `Suspense`), página ativa de atividades por olimpíada (`/atividades/matematica/olimpiadas`), roteiros e checklist da OBAFOG, assets PWA/SEO em `client/public/` (`favicon.svg`, `favicon.ico`, ícones PNG, `manifest.webmanifest`, `robots.txt` e `sitemap.xml`), metadados dinâmicos por rota (`RouteMeta` / `useDocumentMeta`), páginas de sistema (`NotFoundPage` 404, `AppErrorBoundary` 500 e `OfflineBanner`), autenticação JWT com cookie `HttpOnly` e revogação via `tokenVersion`, bloqueio progressivo por falhas de login, fluxos de recuperação de senha e verificação de e-mail desacoplados, página `/perfil` com direitos LGPD (resumo, edição de nome/apelido, exportação JSON e exclusão permanente), páginas legais LGPD atualizadas e suíte Playwright.
 - **Em aberto / próximos passos:** acompanhe a visão de longo prazo em [ROADMAP_IDEIAS.md](ROADMAP_IDEIAS.md).
 - **Pontos específicos pendentes no código atual:**
-  - Painel administrativo `admin` para cadastro/edição visual de questões autorais (junto com suporte a MFA/TOTP para contas `admin`) ainda não foi criado (o cadastro hoje é via API `POST/PATCH/DELETE /api/questions`).
+  - Autenticação em duas etapas (MFA/TOTP RFC 6238) para contas `admin` permanece no planejamento de hardening operacional.
   - Demais rotas listadas em `ComingSoonPage` (trilhas, ENEM/vestibulares/concursos, simulados, videoaulas e comunidade) ainda aguardam implementação.
   - Se o site passar a usar domínio próprio em produção, atualizar as URLs base em `client/public/robots.txt` e `client/public/sitemap.xml` (hoje apontando para `https://preparolimpia.vercel.app`).
   - Persistência atual no navegador: sessão via cookie `HttpOnly` (`preparolimpia_session`), checklist local em `preparolimpia_checklist_v1`, progresso de questões em `preparolimpia_question_progress_v1` (fallback para visitantes; sincronizado no MongoDB quando autenticado) e rascunhos dissertativos em `preparolimpia_question_drafts_v1` (somente local).

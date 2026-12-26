@@ -41,4 +41,10 @@ export const env = {
   emailDebugLog: process.env.EMAIL_DEBUG_LOG === "true",
   passwordResetExpiresMinutes: Number(process.env.PASSWORD_RESET_EXPIRES_MINUTES) || 30,
   emailVerifyExpiresHours: Number(process.env.EMAIL_VERIFY_EXPIRES_HOURS) || 24,
+  cloudinaryCloudName: (process.env.CLOUDINARY_CLOUD_NAME || "").trim(),
+  cloudinaryApiKey: (process.env.CLOUDINARY_API_KEY || "").trim(),
+  cloudinaryApiSecret: (process.env.CLOUDINARY_API_SECRET || "").trim(),
+  cloudinaryFolder: (process.env.CLOUDINARY_FOLDER || "preparolimpia/questions")
+    .trim()
+    .replace(/^\/+|\/+$/g, ""),
 };

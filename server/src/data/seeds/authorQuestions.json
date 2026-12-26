@@ -1,0 +1,211 @@
+[
+  {
+    "title": "Sequência das caixas na feira de artesanato",
+    "statement": "Em uma feira, cinco caixas numeradas de $1$ a $5$ estão alinhadas da esquerda para a direita sobre uma bancada. Sabe-se que:\n\n- A caixa azul está imediatamente à esquerda da caixa verde.\n- A caixa amarela está na extremidade direita (posição $5$).\n- A caixa vermelha está entre a caixa branca e a caixa azul.\n\nQual caixa ocupa a posição $2$?",
+    "olympiad": "mandacaru",
+    "level": "Nível 1",
+    "topic": "logica",
+    "difficulty": "facil",
+    "type": "multipla_escolha",
+    "options": [
+      { "label": "A", "text": "Branca" },
+      { "label": "B", "text": "Vermelha" },
+      { "label": "C", "text": "Azul" },
+      { "label": "D", "text": "Verde" },
+      { "label": "E", "text": "Amarela" }
+    ],
+    "correctOption": "B",
+    "hint": "Fixe primeiro a caixa amarela na posição $5$ e depois encaixe o par (azul, verde) respeitando a ordem branca — vermelha — azul.",
+    "authorSolution": "A caixa amarela ocupa a posição $5$. Restam as posições $1, 2, 3$ e $4$ para as caixas branca, vermelha, azul e verde.\n\nComo a caixa azul está imediatamente à esquerda da verde, o par (Azul, Verde) ocupa duas posições consecutivas. Além disso, a vermelha está entre a branca e a azul, exigindo a ordem relativa Branca — Vermelha — Azul.\n\nA única disposição possível para as posições $1$ a $4$ é:\n\n$$1:\\text{ Branca},\\quad 2:\\text{ Vermelha},\\quad 3:\\text{ Azul},\\quad 4:\\text{ Verde},\\quad 5:\\text{ Amarela}.$$\n\nPortanto, a caixa que ocupa a posição $2$ é a Vermelha (alternativa B).",
+    "isOriginal": true,
+    "sourceNote": "Questão autoral PreparOlímpia.",
+    "published": true
+  },
+  {
+    "title": "Divisão exata de cestas de cajus",
+    "statement": "Um produtor colheu uma quantidade $n$ de cajus entre $100$ e $160$. Ao embalar em caixas com $6$ unidades, sobram $2$ cajus. Ao embalar em caixas com $8$ unidades, também sobram $2$ cajus. Por fim, ao embalar em pacotes com $5$ unidades, sobra exatamente $1$ caju. Quantos cajus o produtor colheu?",
+    "olympiad": "mandacaru",
+    "level": "Nível 2",
+    "topic": "teoria-dos-numeros",
+    "difficulty": "medio",
+    "type": "multipla_escolha",
+    "options": [
+      { "label": "A", "text": "$118$" },
+      { "label": "B", "text": "$122$" },
+      { "label": "C", "text": "$134$" },
+      { "label": "D", "text": "$146$" },
+      { "label": "E", "text": "$152$" }
+    ],
+    "correctOption": "D",
+    "hint": "Se sobram $2$ cajus tanto ao agrupar de $6$ em $6$ quanto de $8$ em $8$, então $n - 2$ é múltiplo comum de $6$ e $8$.",
+    "authorSolution": "Como a divisão de $n$ por $6$ e por $8$ deixa resto $2$, o número $n - 2$ é múltiplo simultâneo de $6$ e $8$.\n\nO mínimo múltiplo comum é:\n\n$$\\operatorname{mmc}(6, 8) = 24.$$\n\nNo intervalo entre $100$ e $160$, os valores de $n - 2$ múltiplos de $24$ estão entre $98$ e $158$, ou seja, $120$ e $144$. Assim, os únicos candidatos são $n = 122$ e $n = 146$.\n\nTestando a condição da divisão por $5$:\n\n- $122 = 5 \\cdot 24 + 2$ (resto $2$, descartado).\n- $146 = 5 \\cdot 29 + 1$ (resto $1$, satisfaz!).\n\nLogo, o produtor colheu $146$ cajus (alternativa D).",
+    "isOriginal": true,
+    "sourceNote": "Questão autoral PreparOlímpia.",
+    "published": true
+  },
+  {
+    "title": "Losango inscrito pelos pontos médios",
+    "statement": "No retângulo $ABCD$ da figura, temos $AB = 8\\text{ cm}$ e $BC = 6\\text{ cm}$. Os pontos $M, N, P$ e $Q$ são os pontos médios dos lados $AB, BC, CD$ e $DA$, respectivamente. Qual é a área da região sombreada $MNPQ$?",
+    "olympiad": "canguru",
+    "level": "Nível 1",
+    "topic": "geometria",
+    "difficulty": "facil",
+    "type": "multipla_escolha",
+    "options": [
+      { "label": "A", "text": "$18\\text{ cm}^2$" },
+      { "label": "B", "text": "$20\\text{ cm}^2$" },
+      { "label": "C", "text": "$24\\text{ cm}^2$" },
+      { "label": "D", "text": "$30\\text{ cm}^2$" },
+      { "label": "E", "text": "$36\\text{ cm}^2$" }
+    ],
+    "correctOption": "C",
+    "hint": "Observe que as diagonais $MP$ e $NQ$ do losango têm exatamente o mesmo comprimento dos lados do retângulo.",
+    "authorSolution": "A figura $MNPQ$ é um losango cujas diagonais são $MP = BC = 6\\text{ cm}$ e $NQ = AB = 8\\text{ cm}$.\n\nA área do losango é metade do produto de suas diagonais:\n\n$$A_{MNPQ} = \\frac{MP \\cdot NQ}{2} = \\frac{6 \\cdot 8}{2} = 24\\text{ cm}^2.$$\n\nOutra forma de enxergar: cada um dos quatro triângulos retângulos brancos nos cantos tem catetos $4\\text{ cm}$ e $3\\text{ cm}$, logo área $6\\text{ cm}^2$. Subtraindo $4 \\cdot 6 = 24\\text{ cm}^2$ da área do retângulo ($48\\text{ cm}^2$), sobram $24\\text{ cm}^2$ (alternativa C).",
+    "figure": {
+      "url": "/figures/losango-pontos-medios.svg",
+      "alt": "Retângulo ABCD de lados AB igual a 8 cm e BC igual a 6 cm, dividido em uma malha 4 por 3 com os pontos médios M, N, P e Q ligados formando um losango sombreado.",
+      "caption": "Figura 1 — Retângulo ABCD e quadrilátero MNPQ."
+    },
+    "isOriginal": true,
+    "sourceNote": "Questão autoral PreparOlímpia.",
+    "published": true
+  },
+  {
+    "title": "Altura relativa à hipotenusa",
+    "statement": "O triângulo $ABC$ representado na figura é retângulo em $A$, com catetos $AB = 6\\text{ cm}$ e $AC = 8\\text{ cm}$ e hipotenusa $BC = 10\\text{ cm}$. Qual é a medida da altura $h = AH$ relativa à hipotenusa?",
+    "olympiad": "canguru",
+    "level": "Nível 2",
+    "topic": "geometria",
+    "difficulty": "medio",
+    "type": "multipla_escolha",
+    "options": [
+      { "label": "A", "text": "$3{,}6\\text{ cm}$" },
+      { "label": "B", "text": "$4{,}0\\text{ cm}$" },
+      { "label": "C", "text": "$4{,}8\\text{ cm}$" },
+      { "label": "D", "text": "$5{,}0\\text{ cm}$" },
+      { "label": "E", "text": "$5{,}4\\text{ cm}$" }
+    ],
+    "correctOption": "C",
+    "hint": "Calcule a área do triângulo $ABC$ de duas maneiras diferentes: usando os catetos e usando a hipotenusa com a altura $h$.",
+    "authorSolution": "Usando os catetos como base e altura, a área do triângulo $ABC$ é:\n\n$$A = \\frac{AB \\cdot AC}{2} = \\frac{6 \\cdot 8}{2} = 24\\text{ cm}^2.$$\n\nUsando agora a hipotenusa $BC = 10\\text{ cm}$ como base e $h = AH$ como altura:\n\n$$A = \\frac{BC \\cdot h}{2} = \\frac{10 \\cdot h}{2} = 5h.$$\n\nIgualando as duas expressões:\n\n$$5h = 24 \\implies h = \\frac{24}{5} = 4{,}8\\text{ cm}.$$\n\nPortanto, a alternativa correta é C.",
+    "figure": {
+      "url": "/figures/triangulo-retangulo-altura.svg",
+      "alt": "Triângulo retângulo ABC com ângulo reto em A, catetos AB igual a 6 cm e AC igual a 8 cm, hipotenusa BC igual a 10 cm e altura tracejada AH perpendicular a BC.",
+      "caption": "Figura 2 — Triângulo retângulo ABC com altura AH."
+    },
+    "isOriginal": true,
+    "sourceNote": "Questão autoral PreparOlímpia.",
+    "published": true
+  },
+  {
+    "title": "Senhas pares de três algarismos distintos",
+    "statement": "Um cadeado aceita senhas de $3$ algarismos distintos escolhidos apenas entre $\\{1, 2, 3, 4, 5\\}$. Quantas senhas distintas formam um número par?",
+    "olympiad": "obmep",
+    "level": "Nível 2",
+    "topic": "combinatoria",
+    "difficulty": "medio",
+    "type": "multipla_escolha",
+    "options": [
+      { "label": "A", "text": "$12$" },
+      { "label": "B", "text": "$18$" },
+      { "label": "C", "text": "$24$" },
+      { "label": "D", "text": "$30$" },
+      { "label": "E", "text": "$48$" }
+    ],
+    "correctOption": "C",
+    "hint": "Comece pela restrição mais forte: escolha primeiro o algarismo das unidades para garantir que o número seja par.",
+    "authorSolution": "Para que a senha forme um número par, o último algarismo deve ser $2$ ou $4$. Aplicamos o princípio multiplicativo começando pela última posição:\n\n- Algarismo das unidades: $2$ opções ($2$ ou $4$).\n- Algarismo das centenas: como não podemos repetir o algarismo usado nas unidades, restam $4$ opções.\n- Algarismo das dezenas: restam $3$ opções entre os dígitos ainda não usados.\n\nLogo, o total de senhas possíveis é:\n\n$$2 \\cdot 4 \\cdot 3 = 24.$$\n\nAlternativa correta: C.",
+    "isOriginal": true,
+    "sourceNote": "Questão autoral PreparOlímpia.",
+    "published": true
+  },
+  {
+    "title": "Enchimento simultâneo de dois reservatórios",
+    "statement": "Um reservatório A começa com $120$ litros de água e recebe água a uma vazão constante de $15$ litros por minuto. No mesmo instante, um reservatório B, inicialmente vazio, começa a receber água a uma vazão constante de $25$ litros por minuto.\n\nDetermine:\n\n(a) A expressão do volume $V_A(t)$ do reservatório A após $t$ minutos.\n(b) Em quantos minutos o reservatório A atinge $300$ litros.\n(c) Em quantos minutos os dois reservatórios terão exatamente o mesmo volume de água.",
+    "olympiad": "obmep",
+    "level": "Nível 2",
+    "topic": "algebra",
+    "difficulty": "medio",
+    "type": "dissertativa",
+    "options": [],
+    "hint": "Escreva duas funções lineares $V_A(t)$ e $V_B(t)$ em função do tempo $t$ (em minutos) e iguale as expressões no item (c).",
+    "authorSolution": "Item (a): Como o reservatório A parte de $120$ litros e recebe $15$ litros por minuto:\n\n$$V_A(t) = 120 + 15t.$$\n\nItem (b): Queremos $V_A(t) = 300$:\n\n$$120 + 15t = 300 \\implies 15t = 180 \\implies t = 12\\text{ minutos}.$$\n\nItem (c): O reservatório B parte de zero e recebe $25$ litros por minuto, logo $V_B(t) = 25t$. Igualando os dois volumes:\n\n$$120 + 15t = 25t \\implies 120 = 10t \\implies t = 12\\text{ minutos}.$$\n\nNesse instante, ambos os reservatórios contêm $300$ litros de água.",
+    "isOriginal": true,
+    "sourceNote": "Questão autoral PreparOlímpia.",
+    "published": true
+  },
+  {
+    "title": "Divisibilidade de produto por seis",
+    "statement": "Prove que, para todo número inteiro $n$, a expressão\n\n$$n(n^2 - 1)$$\n\né sempre divisível por $6$.",
+    "olympiad": "obm",
+    "level": "Nível 2",
+    "topic": "teoria-dos-numeros",
+    "difficulty": "dificil",
+    "type": "dissertativa",
+    "options": [],
+    "hint": "Fatore $n^2 - 1$ como diferença de quadrados e analise a divisibilidade do produto resultante por $2$ e por $3$.",
+    "authorSolution": "Fatorando a expressão, obtemos o produto de três inteiros consecutivos:\n\n$$n(n^2 - 1) = n(n - 1)(n + 1) = (n - 1)n(n + 1).$$\n\n1. Divisibilidade por $2$: entre dois inteiros consecutivos quaisquer (por exemplo, $n - 1$ e $n$), exatamente um é par. Portanto, $(n - 1)n(n + 1)$ é múltiplo de $2$.\n\n2. Divisibilidade por $3$: ao dividir $n - 1, n$ e $n + 1$ por $3$, os restos possíveis são $0, 1$ e $2$, todos distintos. Logo, exatamente um deles deixa resto $0$ e é múltiplo de $3$.\n\nComo $2$ e $3$ são primos entre si ($\\operatorname{mdc}(2, 3) = 1$), um inteiro divisível por ambos é necessariamente divisível por $2 \\cdot 3 = 6$.\n\nPortanto, $n(n^2 - 1)$ é divisível por $6$ para todo $n \\in \\mathbb{Z}$.",
+    "isOriginal": true,
+    "sourceNote": "Questão autoral PreparOlímpia.",
+    "published": true
+  },
+  {
+    "title": "Valor máximo do produto com soma fixa",
+    "statement": "Sejam $a$ e $b$ números reais positivos tais que $a + b = 10$. Determine o valor máximo possível para o produto $ab$ e demonstre que nenhum valor maior pode ser alcançado.",
+    "olympiad": "obm",
+    "level": "Nível 3",
+    "topic": "algebra",
+    "difficulty": "dificil",
+    "type": "dissertativa",
+    "options": [],
+    "hint": "Use o fato de que o quadrado de qualquer número real é não negativo: $(a - b)^2 \\ge 0$.",
+    "authorSolution": "Para quaisquer reais $a$ e $b$, sabemos que:\n\n$$(a - b)^2 \\ge 0 \\implies a^2 - 2ab + b^2 \\ge 0.$$\n\nSomando $4ab$ aos dois lados da desigualdade:\n\n$$a^2 + 2ab + b^2 \\ge 4ab \\implies (a + b)^2 \\ge 4ab.$$\n\nComo $a + b = 10$, substituímos:\n\n$$10^2 \\ge 4ab \\implies 100 \\ge 4ab \\implies ab \\le 25.$$\n\nA igualdade $(a - b)^2 = 0$ ocorre se, e somente se, $a = b$. Como $a + b = 10$, temos $a = b = 5$, caso em que $ab = 5 \\cdot 5 = 25$.\n\nLogo, o valor máximo do produto $ab$ é $25$.",
+    "isOriginal": true,
+    "sourceNote": "Questão autoral PreparOlímpia.",
+    "published": true
+  },
+  {
+    "title": "Valor de expressão linear",
+    "statement": "Sabendo que $3x - 5 = 16$, qual é o valor de $2x + 1$?",
+    "olympiad": "geral",
+    "level": "Nível 1",
+    "topic": "algebra",
+    "difficulty": "facil",
+    "type": "multipla_escolha",
+    "options": [
+      { "label": "A", "text": "$11$" },
+      { "label": "B", "text": "$13$" },
+      { "label": "C", "text": "$15$" },
+      { "label": "D", "text": "$17$" },
+      { "label": "E", "text": "$19$" }
+    ],
+    "correctOption": "C",
+    "hint": "Resolva primeiro a equação para encontrar $x$ e só depois substitua em $2x + 1$.",
+    "authorSolution": "Isolando $x$ na equação dada:\n\n$$3x - 5 = 16 \\implies 3x = 21 \\implies x = 7.$$\n\nSubstituindo $x = 7$ em $2x + 1$:\n\n$$2(7) + 1 = 14 + 1 = 15.$$\n\nAlternativa correta: C.",
+    "isOriginal": true,
+    "sourceNote": "Questão autoral PreparOlímpia.",
+    "published": true
+  },
+  {
+    "title": "Retirada sucessiva sem reposição",
+    "statement": "Uma urna contém $4$ bolas azuis, $3$ bolas amarelas e $3$ bolas brancas, todas indistinguíveis ao tato. Retirando-se duas bolas sucessivamente, ao acaso e sem reposição, qual é a probabilidade de que ambas sejam azuis?",
+    "olympiad": "geral",
+    "level": "Nível 2",
+    "topic": "probabilidade-estatistica",
+    "difficulty": "medio",
+    "type": "multipla_escolha",
+    "options": [
+      { "label": "A", "text": "$\\dfrac{1}{10}$" },
+      { "label": "B", "text": "$\\dfrac{2}{15}$" },
+      { "label": "C", "text": "$\\dfrac{4}{25}$" },
+      { "label": "D", "text": "$\\dfrac{1}{5}$" },
+      { "label": "E", "text": "$\\dfrac{1}{3}$" }
+    ],
+    "correctOption": "B",
+    "hint": "Lembre-se de diminuir em $1$ tanto o número de bolas azuis quanto o total de bolas na segunda retirada.",
+    "authorSolution": "A urna possui $4 + 3 + 3 = 10$ bolas no total.\n\n- Na primeira retirada, há $4$ bolas azuis entre $10$: probabilidade $\\dfrac{4}{10}$.\n- Sem reposição, restam $3$ bolas azuis entre $9$ na segunda retirada: probabilidade $\\dfrac{3}{9}$.\n\nMultiplicando as probabilidades:\n\n$$P = \\frac{4}{10} \\cdot \\frac{3}{9} = \\frac{12}{90} = \\frac{2}{15}.$$\n\nPortanto, a alternativa correta é B.",
+    "isOriginal": true,
+    "sourceNote": "Questão autoral PreparOlímpia.",
+    "published": true
+  }
+]

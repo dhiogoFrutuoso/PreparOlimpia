@@ -4,7 +4,9 @@ import express, { type NextFunction, type Request, type Response } from "express
 import helmet from "helmet";
 import { env } from "./config/env.js";
 import { isAllowedOrigin } from "./lib/security.js";
+import { requireAuth, requireDatabase, requireRole } from "./middleware/auth.js";
 import { requireSameOriginCsrf } from "./middleware/csrf.js";
+import { adminRouter } from "./routes/admin.js";
 import { authRouter } from "./routes/auth.js";
 import { contactRouter } from "./routes/contact.js";
 import { examQuestionsRouter } from "./routes/examQuestions.js";
@@ -77,8 +79,16 @@ app.use(
 );
 
 app.use(cookieParser());
-app.use(express.json({ limit: "256kb" }));
 app.use("/api", requireSameOriginCsrf);
+// Parser ampliado exclusivamente para upload autenticado de figuras geométricas (Cloudinary)
+app.post(
+  "/api/admin/questions/upload-image",
+  requireDatabase,
+  requireAuth,
+  requireRole("admin"),
+  express.json({ limit: "3mb" })
+);
+app.use(express.json({ limit: "256kb" }));
 
 app.use("/api/health", healthRouter);
 app.use("/api/olympiads", olympiadsRouter);
@@ -86,6 +96,7 @@ app.use("/api/exam-questions", examQuestionsRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/contact", contactRouter);
 app.use("/api/questions", questionsRouter);
+app.use("/api/admin", adminRouter);
 
 app.use("/api", (_req, res) => {
   res.status(404).json({ error: "Rota não encontrada." });

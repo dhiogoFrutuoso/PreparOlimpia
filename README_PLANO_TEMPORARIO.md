@@ -49,13 +49,14 @@
 ---
 
 ## Etapa 3 — Conteúdo Real do Banco Próprio, Imagens e Painel `admin`
-- [ ] **Seed inicial de questões autorais (`Question`):** criar conjunto revisado de questões originais (múltipla escolha e dissertativas, com `hint`, `authorSolution` e fórmulas KaTeX) para popular `/atividades/matematica/mistos` no primeiro acesso.
-- [ ] **Painel administrativo (`admin`):**
-  - CRUD visual de **questões autorais** (criar, editar, revisar, pré-visualizar KaTeX, publicar/despublicar e soft delete).
-  - Gestão de **`PastExam`** e **`ExamQuestionTag`** (links oficiais, anos, subtópicos).
-  - Caixa de entrada para visualizar e atualizar status das mensagens de **`/api/contact`** (incluindo solicitações LGPD e *takedown*).
-- [ ] **Suporte a imagens/figuras geométricas:** integrar `cloudinary` (já presente em `server/package.json`) ou SVG otimizado no modelo `Question` e no editor `admin`, com texto alternativo (`alt`) obrigatório para acessibilidade.
-- [ ] **Fluxo de reporte de erro / *takedown*:** botão discreto nas questões e provas para relatar gabarito incorreto, erro de fórmula ou link quebrado.
+- [x] **Seed inicial de questões autorais (`Question`):** conjunto revisado de 10 questões originais em `server/src/data/seeds/authorQuestions.json` (múltipla escolha e dissertativas, com `hint`, `authorSolution`, figuras geométricas SVG e fórmulas KaTeX), integrado de forma idempotente em `server/src/scripts/seed.ts`.
+- [x] **Painel administrativo (`admin`):**
+  - CRUD visual de **questões autorais** em `/admin` (criar, editar, revisar, pré-visualizar KaTeX e figura ao vivo, publicar/despublicar, soft delete com `deletedAt` e restauração).
+  - Gestão de **`PastExam`** e **`ExamQuestionTag`** (links oficiais, anos, níveis, fases e subtópicos).
+  - Caixa de entrada para visualizar, filtrar e atualizar status (`new`, `in_review`, `resolved`) das mensagens de **`/api/contact`** (incluindo `erro-questao`, `link-quebrado`, `takedown` e `privacidade-lgpd`).
+- [x] **Suporte a imagens/figuras geométricas:** modelo `Question` estendido com `figure` (`url`, `alt` obrigatório, `caption`), figuras SVG otimizadas em `client/public/figures/`, renderização responsiva em `QuestionsPage.tsx` e helper/endpoint opcional `cloudinary` (`POST /api/admin/questions/upload-image`) ativado por variáveis de ambiente.
+- [x] **Fluxo de reporte de erro / *takedown*:** botão discreto nas questões (`QuestionsPage.tsx`) e nas provas (`PastExamsPage.tsx`) redirecionando para `/contato` com assunto e referência pré-preenchidos.
+- [ ] **MFA (TOTP RFC 6238) para contas `admin`:** mantido como próximo item dedicado de hardening operacional (sem inchar o escopo atual).
 
 ---
 

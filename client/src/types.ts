@@ -86,6 +86,12 @@ export interface QuestionOption {
   text: string;
 }
 
+export interface QuestionFigure {
+  url: string;
+  alt: string;
+  caption?: string;
+}
+
 export interface QuestionItem {
   _id: string;
   title: string;
@@ -99,8 +105,13 @@ export interface QuestionItem {
   correctOption?: string;
   hint?: string;
   authorSolution?: string;
+  figure?: QuestionFigure | null;
   isOriginal: boolean;
   sourceNote: string;
+  published?: boolean;
+  deletedAt?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface QuestionsResponse {
@@ -115,20 +126,6 @@ export interface QuestionsResponse {
     levels: string[];
     difficulties: string[];
   };
-}
-
-export interface PastExamItem {
-  _id: string;
-  olympiad: PastExamOlympiadSlug;
-  year: number;
-  edition?: string;
-  phase: string;
-  level: string;
-  variant?: string;
-  examPdfUrl: string;
-  answerKeyUrl?: string;
-  solutionUrl?: string;
-  officialPortalUrl: string;
 }
 
 export interface PastExamsResponse {
@@ -160,6 +157,7 @@ export interface ExamQuestionTagItem {
   answerKeyUrl?: string;
   solutionUrl?: string;
   officialPortalUrl?: string;
+  published?: boolean;
 }
 
 export interface ExamFacetOption<T extends string | number = string> {
@@ -218,9 +216,110 @@ export interface ExamQuestionsSummaryResponse {
 export type ContactSubject =
   | "duvida"
   | "sugestao"
+  | "erro-questao"
   | "link-quebrado"
+  | "takedown"
   | "privacidade-lgpd"
   | "outro";
+
+export type ContactStatus = "new" | "in_review" | "resolved" | "reviewed";
+
+export interface ContactMessageItem {
+  _id: string;
+  name: string;
+  email: string;
+  subject: ContactSubject;
+  message: string;
+  consentLgpd: boolean;
+  status: ContactStatus;
+  adminNote?: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface AdminOverviewResponse {
+  questions: {
+    published: number;
+    draft: number;
+    deleted: number;
+  };
+  pastExams: number;
+  examTags: number;
+  contacts: {
+    new: number;
+    inReview: number;
+    resolved: number;
+  };
+  cloudinaryConfigured: boolean;
+}
+
+export interface AdminQuestionPayload {
+  title: string;
+  statement: string;
+  olympiad: "mandacaru" | "canguru" | "obmep" | "obm" | "geral";
+  level: string;
+  topic: string;
+  difficulty: QuestionDifficulty;
+  type: "multipla_escolha" | "dissertativa";
+  options: QuestionOption[];
+  correctOption?: string;
+  hint?: string;
+  authorSolution?: string;
+  figure?: QuestionFigure | null;
+  isOriginal?: boolean;
+  sourceNote?: string;
+  published?: boolean;
+  restore?: boolean;
+}
+
+export interface AdminPastExamPayload {
+  olympiad: PastExamOlympiadSlug;
+  year: number;
+  edition?: string;
+  phase: string;
+  level: string;
+  variant?: string;
+  examPdfUrl: string;
+  answerKeyUrl?: string;
+  solutionUrl?: string;
+  officialPortalUrl: string;
+  published?: boolean;
+}
+
+export interface AdminExamTagPayload {
+  pastExamId?: string | null;
+  area: ExamArea;
+  olympiad: PastExamOlympiadSlug;
+  year: number;
+  phase: string;
+  level: string;
+  questionNumber: number;
+  title: string;
+  summary?: string;
+  topic: ExamTopicSlug;
+  subtopics: string[];
+  difficulty: QuestionDifficulty;
+  examPdfUrl: string;
+  answerKeyUrl?: string;
+  solutionUrl?: string;
+  officialPortalUrl?: string;
+  published?: boolean;
+}
+
+export interface PastExamItem {
+  _id: string;
+  olympiad: PastExamOlympiadSlug;
+  year: number;
+  edition?: string;
+  phase: string;
+  level: string;
+  variant?: string;
+  examPdfUrl: string;
+  answerKeyUrl?: string;
+  solutionUrl?: string;
+  officialPortalUrl: string;
+  published?: boolean;
+}
 
 export interface ContactPayload {
   name: string;

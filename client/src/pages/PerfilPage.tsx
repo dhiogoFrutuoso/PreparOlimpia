@@ -384,14 +384,17 @@ export function PerfilPage() {
         )}
 
         {user.role === "admin" && (
-          <p className="profile-admin-note">
+          <div className="profile-admin-note">
             <LuShieldAlert className="inline-icon" aria-hidden="true" />
-            <span>
+            <div>
               <strong>Conta administrativa:</strong> mantenha uma senha longa e exclusiva.
-              A autenticação em duas etapas (MFA/TOTP) está documentada como próxima
-              evolução de segurança junto ao painel administrativo.
-            </span>
-          </p>
+              A autenticação em duas etapas (MFA/TOTP) permanece no planejamento de
+              hardening.{" "}
+              <Link to="/admin" className="legal-inline-link profile-admin-link">
+                Abrir painel administrativo
+              </Link>
+            </div>
+          </div>
         )}
       </div>
 

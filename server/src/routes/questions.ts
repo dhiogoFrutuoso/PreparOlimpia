@@ -1,6 +1,12 @@
 import { Router } from "express";
 import mongoose from "mongoose";
-import { z } from "zod";
+import {
+  createQuestionSchema,
+  QUESTION_DIFFICULTY_VALUES,
+  QUESTION_OLYMPIAD_VALUES,
+  sanitizeQuestionPayload,
+  updateQuestionSchema,
+} from "../lib/questionSchemas.js";
 import { sanitizeText } from "../lib/security.js";
 import {
   requireAuth,
@@ -13,35 +19,9 @@ import { Question } from "../models/Question.js";
 
 export const questionsRouter = Router();
 
-const OLYMPIAD_FILTER_VALUES = ["mandacaru", "canguru", "obmep", "obm", "geral"] as const;
-const DIFFICULTY_FILTER_VALUES = ["facil", "medio", "dificil"] as const;
-
-const createQuestionSchema = z.object({
-  title: z.string().trim().min(3).max(140),
-  statement: z.string().trim().min(10).max(10000),
-  olympiad: z.enum(OLYMPIAD_FILTER_VALUES),
-  level: z.string().trim().min(1).max(60),
-  topic: z.string().trim().min(2).max(80),
-  difficulty: z.enum(DIFFICULTY_FILTER_VALUES).default("medio"),
-  type: z.enum(["multipla_escolha", "dissertativa"]).default("multipla_escolha"),
-  options: z
-    .array(
-      z.object({
-        label: z.string().trim().min(1).max(4),
-        text: z.string().trim().min(1).max(1000),
-      })
-    )
-    .max(10)
-    .default([]),
-  correctOption: z.string().trim().max(4).optional(),
-  hint: z.string().trim().max(2000).default(""),
-  authorSolution: z.string().trim().max(15000).default(""),
-  isOriginal: z.boolean().default(true),
-  sourceNote: z.string().trim().max(240).optional(),
-  published: z.boolean().default(false),
-});
-
-const updateQuestionSchema = createQuestionSchema.partial();
+const NOT_DELETED_CLAUSE = {
+  $or: [{ deletedAt: null }, { deletedAt: { $exists: false } }],
+};
 
 function parsePositiveInt(
   raw: unknown,
@@ -57,13 +37,16 @@ function parsePositiveInt(
   return value;
 }
 
-// Public listing of published original questions with filters and pagination
+// Public listing of published, non-deleted original questions with filters and pagination
 questionsRouter.get("/", requireDatabase, async (req, res) => {
-  const filter: Record<string, unknown> = { published: true };
+  const filter: Record<string, unknown> = {
+    published: true,
+    ...NOT_DELETED_CLAUSE,
+  };
 
   if (typeof req.query.olympiad === "string" && req.query.olympiad.trim()) {
     const olympiad = req.query.olympiad.trim().toLowerCase();
-    if (!(OLYMPIAD_FILTER_VALUES as readonly string[]).includes(olympiad)) {
+    if (!(QUESTION_OLYMPIAD_VALUES as readonly string[]).includes(olympiad)) {
       res.status(400).json({ error: "Olimpíada inválida." });
       return;
     }
@@ -77,7 +60,7 @@ questionsRouter.get("/", requireDatabase, async (req, res) => {
   }
   if (typeof req.query.difficulty === "string" && req.query.difficulty.trim()) {
     const difficulty = req.query.difficulty.trim().toLowerCase();
-    if (!(DIFFICULTY_FILTER_VALUES as readonly string[]).includes(difficulty)) {
+    if (!(QUESTION_DIFFICULTY_VALUES as readonly string[]).includes(difficulty)) {
       res.status(400).json({ error: "Dificuldade inválida." });
       return;
     }
@@ -97,7 +80,7 @@ questionsRouter.get("/", requireDatabase, async (req, res) => {
   }
 
   const skip = (page - 1) * limit;
-  const publishedFilter = { published: true };
+  const publishedFilter = { published: true, ...NOT_DELETED_CLAUSE };
 
   const [items, total, olympiads, topics, levels, difficulties] = await Promise.all([
     Question.find(filter)
@@ -128,7 +111,7 @@ questionsRouter.get("/", requireDatabase, async (req, res) => {
       olympiads: sortPt(olympiads),
       topics: sortPt(topics),
       levels: sortPt(levels),
-      difficulties: DIFFICULTY_FILTER_VALUES.filter((d) =>
+      difficulties: QUESTION_DIFFICULTY_VALUES.filter((d) =>
         (difficulties as unknown[]).includes(d)
       ),
     },
@@ -142,7 +125,11 @@ questionsRouter.get("/:id", requireDatabase, async (req, res) => {
     return;
   }
 
-  const question = await Question.findOne({ _id: id, published: true }).lean();
+  const question = await Question.findOne({
+    _id: id,
+    published: true,
+    ...NOT_DELETED_CLAUSE,
+  }).lean();
   if (!question) {
     res.status(404).json({ error: "Questão não encontrada." });
     return;
@@ -151,7 +138,7 @@ questionsRouter.get("/:id", requireDatabase, async (req, res) => {
   res.json(question);
 });
 
-// Admin-only routes for authoring the future original question bank
+// Admin-only routes for authoring the original question bank
 questionsRouter.post(
   "/",
   apiWriteLimiter,
@@ -167,8 +154,10 @@ questionsRouter.post(
       return;
     }
 
+    const sanitized = sanitizeQuestionPayload(parsed.data);
     const question = await Question.create({
-      ...parsed.data,
+      ...sanitized,
+      deletedAt: null,
       createdBy: req.user!.sub,
     });
 
@@ -197,7 +186,13 @@ questionsRouter.patch(
       return;
     }
 
-    const updated = await Question.findByIdAndUpdate(id, parsed.data, {
+    const { restore, ...rest } = parsed.data;
+    const sanitized = sanitizeQuestionPayload(rest);
+    if (restore) {
+      sanitized.deletedAt = null;
+    }
+
+    const updated = await Question.findByIdAndUpdate(id, sanitized, {
       new: true,
     }).lean();
 
@@ -210,6 +205,7 @@ questionsRouter.patch(
   }
 );
 
+// Soft delete: preserva o registro no banco como arquivado (deletedAt) e despublica.
 questionsRouter.delete(
   "/:id",
   apiWriteLimiter,
@@ -223,12 +219,16 @@ questionsRouter.delete(
       return;
     }
 
-    const deleted = await Question.findByIdAndDelete(id).lean();
-    if (!deleted) {
+    const archived = await Question.findByIdAndUpdate(
+      id,
+      { $set: { published: false, deletedAt: new Date() } },
+      { new: true }
+    ).lean();
+    if (!archived) {
       res.status(404).json({ error: "Questão não encontrada." });
       return;
     }
 
-    res.status(204).send();
+    res.json({ ok: true, item: archived });
   }
 );

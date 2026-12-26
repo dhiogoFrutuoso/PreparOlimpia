@@ -26,6 +26,38 @@ export function sanitizeText(value: string): string {
     .trim();
 }
 
+export function sanitizeMathContent(value: string): string {
+  // Preserva desigualdades matemáticas (ex.: $x < 5$ e $y > 2$), removendo
+  // apenas caracteres de controle e tags HTML explícitas/perigosas.
+  return value
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+    .replace(
+      /<\s*\/?\s*(script|style|iframe|object|embed|svg|math|link|meta|img|a|form|input|button|textarea|select|div|span|p|br|b|i|u|strong|em)\b[^>]*>/gi,
+      ""
+    )
+    .trim();
+}
+
+export function isSafeFigureUrl(raw: string): boolean {
+  const value = raw.trim();
+  if (!value) return false;
+
+  // Caminhos locais controlados para figuras SVG/PNG otimizadas em client/public/figures/
+  if (value.startsWith("/figures/")) {
+    if (value.includes("..") || value.includes("\\") || value.includes(" ")) {
+      return false;
+    }
+    return /^\/figures\/[a-zA-Z0-9._/-]+\.(svg|png|jpg|jpeg|webp)$/i.test(value);
+  }
+
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 export function parseDurationToMs(duration: string): number {
   const trimmed = duration.trim();
   const match = /^(\d+)([smhd])?$/i.exec(trimmed);

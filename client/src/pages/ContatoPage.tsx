@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   isTurnstileEnabled,
   TurnstileWidget,
@@ -11,12 +11,21 @@ import type { ContactSubject } from "../types";
 const SUBJECT_OPTIONS: Array<{ value: ContactSubject; label: string }> = [
   { value: "duvida", label: "Dúvida sobre a plataforma" },
   { value: "sugestao", label: "Sugestão de conteúdo ou olimpíada" },
+  { value: "erro-questao", label: "Erro em questão (gabarito, fórmula ou figura)" },
   { value: "link-quebrado", label: "Link oficial fora do ar" },
+  { value: "takedown", label: "Solicitação de remoção (direitos autorais / takedown)" },
   { value: "privacidade-lgpd", label: "Privacidade / LGPD (acesso ou exclusão)" },
   { value: "outro", label: "Outro assunto" },
 ];
 
+const VALID_SUBJECTS = new Set<ContactSubject>(
+  SUBJECT_OPTIONS.map((item) => item.value)
+);
+
 export function ContatoPage() {
+  const [searchParams] = useSearchParams();
+  const prefilledRef = useRef(false);
+
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState<ContactSubject>("duvida");
@@ -28,6 +37,22 @@ export function ContatoPage() {
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [isError, setIsError] = useState(false);
+
+  useEffect(() => {
+    if (prefilledRef.current) return;
+    const rawSubject = (searchParams.get("subject") || "").trim() as ContactSubject;
+    const rawContext = (searchParams.get("context") || "").trim().slice(0, 400);
+
+    if (VALID_SUBJECTS.has(rawSubject)) {
+      setSubject(rawSubject);
+    }
+    if (rawContext) {
+      setMensagem(`Referência: ${rawContext}\n\nDescreva o que encontrou: `);
+    }
+    if (rawSubject || rawContext) {
+      prefilledRef.current = true;
+    }
+  }, [searchParams]);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();

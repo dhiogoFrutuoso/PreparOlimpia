@@ -198,6 +198,12 @@ const EXACT_ROUTE_META: Record<string, DocumentMetaConfig> = {
       "Acompanhe seu resumo de progresso, edite nome e apelido público, exporte seus dados em JSON ou exclua sua conta conforme a LGPD.",
     robots: "noindex, follow",
   },
+  "/admin": {
+    title: "Painel Administrativo — PreparOlímpia",
+    description:
+      "Área restrita para gestão do banco de questões autorais, acervo de provas oficiais e caixa de mensagens.",
+    robots: "noindex, nofollow",
+  },
   "/sobre": {
     title: "Sobre o PreparOlímpia",
     description:

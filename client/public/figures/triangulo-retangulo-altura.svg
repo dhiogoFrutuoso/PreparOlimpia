@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220" width="360" height="220" role="img" aria-label="Triângulo retângulo ABC com ângulo reto em A, catetos AB igual a 6 cm e AC igual a 8 cm, hipotenusa BC igual a 10 cm e altura AH perpendicular a BC">
+  <rect width="360" height="220" fill="#ffffff"/>
+  <polygon points="60,172 300,172 146.4,56.8" fill="#eef3fc" stroke="#0f2452" stroke-width="2.5" stroke-linejoin="round"/>
+  <line x1="146.4" y1="56.8" x2="146.4" y2="172" stroke="#c98a00" stroke-width="2.2" stroke-dasharray="6,4"/>
+  <polyline points="146.4,158 160.4,158 160.4,172" fill="none" stroke="#c98a00" stroke-width="1.8"/>
+  <polyline points="138,68 149.2,76.4 157.6,65.2" fill="none" stroke="#0f2452" stroke-width="1.8"/>
+  <circle cx="146.4" cy="56.8" r="3.5" fill="#0f2452"/>
+  <circle cx="60" cy="172" r="3.5" fill="#0f2452"/>
+  <circle cx="300" cy="172" r="3.5" fill="#0f2452"/>
+  <circle cx="146.4" cy="172" r="3.5" fill="#c98a00"/>
+  <text x="146" y="42" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#0f2452">A</text>
+  <text x="43" y="178" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#0f2452">B</text>
+  <text x="317" y="178" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#0f2452">C</text>
+  <text x="146" y="191" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#9a6800">H</text>
+  <text x="90" y="106" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f2452">6 cm</text>
+  <text x="238" y="106" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f2452">8 cm</text>
+  <text x="157" y="124" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#9a6800">h</text>
+  <text x="223" y="191" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="600" fill="#3d527d">BC = 10 cm</text>
+</svg>

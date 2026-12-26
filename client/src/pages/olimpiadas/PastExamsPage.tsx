@@ -5,6 +5,7 @@ import {
   LuFileCheck2,
   LuFileText,
   LuFilterX,
+  LuFlag,
   LuLightbulb,
 } from "react-icons/lu";
 import { Link, useParams, useSearchParams } from "react-router-dom";
@@ -405,6 +406,18 @@ export function PastExamsPage() {
                             <span>Resolução (PDF)</span>
                           </a>
                         )}
+
+                        <Link
+                          to={`/contato?${new URLSearchParams({
+                            subject: "link-quebrado",
+                            context: `Prova: ${meta.shortTitle} ${exam.year} · ${exam.phase} · ${exam.level}${exam.variant ? ` · ${exam.variant}` : ""} (ID: ${exam._id})`,
+                          }).toString()}`}
+                          className="btn-report-subtle exam-report-link"
+                          title="Reportar link quebrado ou solicitar remoção (takedown)"
+                        >
+                          <LuFlag className="inline-icon" aria-hidden="true" />
+                          <span>Reportar</span>
+                        </Link>
                       </div>
                     </li>
                   ))}
