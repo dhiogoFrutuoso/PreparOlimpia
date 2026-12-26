@@ -63,23 +63,20 @@ export const TRILHAS_ITEMS: NavItem[] = [
     label: "Todas as trilhas",
     to: "/trilhas/todas",
     description:
-      "Planos guiados para OBMEP, Canguru, Mandacaru, OBM, ENEM, Vestibulares, Concursos, OBA e OBAFOG.",
+      "Planos anuais divididos por módulos e semanas para OBMEP, Mandacaru, Canguru, OBM, OBA e OBAFOG.",
     icon: "compass",
-    comingSoon: true,
   },
   {
     label: "Minhas trilhas",
     to: "/trilhas/minhas",
     description: "Acompanhe as trilhas iniciadas e retome exatamente de onde parou.",
     icon: "bookmark",
-    comingSoon: true,
   },
   {
     label: "Metas e selos",
     to: "/trilhas/metas",
     description: "Sequência de estudos, objetivos semanais e conquistas desbloqueadas.",
     icon: "award",
-    comingSoon: true,
   },
 ];
 
@@ -440,7 +437,6 @@ export const NAV_GROUPS: NavGroup[] = [
     to: "/trilhas",
     description: "Rotas de preparação organizadas por objetivo e progressão.",
     icon: "route",
-    comingSoon: true,
     items: TRILHAS_ITEMS,
   },
   {

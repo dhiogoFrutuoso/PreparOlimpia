@@ -193,6 +193,13 @@ beforeEach(() => {
       _id: id,
       completedChecklistKeys: (update.completedChecklistKeys as string[]) || [],
       questionProgress: (update.questionProgress as unknown[]) || [],
+      trackProgress:
+        ((update.$set as Record<string, unknown> | undefined)?.trackProgress as unknown[]) || [],
+      studyGoals:
+        ((update.$set as Record<string, unknown> | undefined)?.studyGoals as Record<string, unknown>) ||
+        undefined,
+      studyActivityDates:
+        ((update.$set as Record<string, unknown> | undefined)?.studyActivityDates as string[]) || [],
     });
   }) as unknown as typeof User.findByIdAndUpdate;
 
@@ -606,6 +613,96 @@ describe("/api/auth/me/checklist and /api/auth/me/progress", () => {
     assert.equal(body.questionProgress[0].selectedOption, "B");
     assert.equal(body.questionProgress[0].correct, true);
     assert.equal(Date.parse(body.questionProgress[0].answeredAt) <= beforeCall + 5000, true);
+  });
+
+  it("validates, deduplicates, clamps dates, and scopes /api/auth/me/tracks to authenticated user", async () => {
+    const unauth = await api("/api/auth/me/tracks", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tracks: [] }),
+    });
+    assert.equal(unauth.status, 401);
+
+    const headers = {
+      Authorization: `Bearer ${studentToken}`,
+      "Content-Type": "application/json",
+    };
+
+    const invalid = await api("/api/auth/me/tracks", {
+      method: "PUT",
+      headers,
+      body: JSON.stringify({
+        tracks: [{ trackId: "ID INVALIDO!", status: "active", completedStepIds: [] }],
+      }),
+    });
+    assert.equal(invalid.status, 400);
+
+    const emptyPayload = await api("/api/auth/me/tracks", {
+      method: "PUT",
+      headers,
+      body: JSON.stringify({}),
+    });
+    assert.equal(emptyPayload.status, 400);
+
+    const futureIso = new Date(Date.now() + 86_400_000 * 30).toISOString();
+    const futureDateKey = "2099-12-31";
+    const beforeCall = Date.now();
+    const valid = await api("/api/auth/me/tracks", {
+      method: "PUT",
+      headers,
+      body: JSON.stringify({
+        userId: ADMIN_ID, // tentativa de IDOR deve ser ignorada
+        tracks: [
+          {
+            trackId: "obmep-anual",
+            status: "active",
+            completedStepIds: ["obmep-m1-e1", "obmep-m1-e1"],
+            updatedAt: futureIso,
+          },
+          {
+            trackId: "obmep-anual",
+            status: "paused",
+            completedStepIds: ["obmep-m1-e1", "obmep-m1-e2"],
+            updatedAt: futureIso,
+          },
+        ],
+        goals: {
+          weeklyQuestionsTarget: 15,
+          weeklyVideosTarget: 3,
+          weeklyModulesTarget: 2,
+          timezone: "America/Sao_Paulo",
+        },
+        activityDates: ["2025-02-01", "2025-02-01", futureDateKey],
+      }),
+    });
+    assert.equal(valid.status, 200);
+    assert.equal(lastUserUpdate?.id, STUDENT_ID);
+
+    const body = (await valid.json()) as {
+      trackProgress: Array<{
+        trackId: string;
+        status: string;
+        completedStepIds: string[];
+        updatedAt: string;
+      }>;
+      studyGoals: {
+        weeklyQuestionsTarget: number;
+        weeklyVideosTarget: number;
+        weeklyModulesTarget: number;
+        timezone: string;
+      };
+      studyActivityDates: string[];
+    };
+    assert.equal(body.trackProgress.length, 1);
+    assert.equal(body.trackProgress[0].status, "paused");
+    assert.deepEqual(body.trackProgress[0].completedStepIds, [
+      "obmep-m1-e1",
+      "obmep-m1-e2",
+    ]);
+    assert.equal(Date.parse(body.trackProgress[0].updatedAt) <= beforeCall + 5000, true);
+    assert.equal(body.studyGoals.weeklyQuestionsTarget, 15);
+    assert.equal(body.studyGoals.timezone, "America/Sao_Paulo");
+    assert.deepEqual(body.studyActivityDates, ["2025-02-01"]);
   });
 });
 

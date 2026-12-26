@@ -53,6 +53,70 @@ const videoProgressEntrySchema = new mongoose.Schema(
   { _id: false }
 );
 
+const trackProgressEntrySchema = new mongoose.Schema(
+  {
+    trackId: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 64,
+    },
+    status: {
+      type: String,
+      enum: ["active", "paused", "completed"],
+      default: "active",
+      required: true,
+    },
+    completedStepIds: {
+      type: [String],
+      default: [],
+    },
+    startedAt: {
+      type: Date,
+      default: Date.now,
+    },
+    updatedAt: {
+      type: Date,
+      default: Date.now,
+    },
+    lastActivityAt: {
+      type: Date,
+      default: null,
+    },
+  },
+  { _id: false }
+);
+
+const studyGoalsSchema = new mongoose.Schema(
+  {
+    weeklyQuestionsTarget: {
+      type: Number,
+      default: 10,
+      min: 1,
+      max: 200,
+    },
+    weeklyVideosTarget: {
+      type: Number,
+      default: 2,
+      min: 1,
+      max: 50,
+    },
+    weeklyModulesTarget: {
+      type: Number,
+      default: 1,
+      min: 1,
+      max: 20,
+    },
+    timezone: {
+      type: String,
+      default: "America/Sao_Paulo",
+      trim: true,
+      maxlength: 64,
+    },
+  },
+  { _id: false }
+);
+
 const userSchema = new mongoose.Schema(
   {
     name: {
@@ -140,6 +204,23 @@ const userSchema = new mongoose.Schema(
     },
     videoProgress: {
       type: [videoProgressEntrySchema],
+      default: [],
+    },
+    trackProgress: {
+      type: [trackProgressEntrySchema],
+      default: [],
+    },
+    studyGoals: {
+      type: studyGoalsSchema,
+      default: () => ({
+        weeklyQuestionsTarget: 10,
+        weeklyVideosTarget: 2,
+        weeklyModulesTarget: 1,
+        timezone: "America/Sao_Paulo",
+      }),
+    },
+    studyActivityDates: {
+      type: [String],
       default: [],
     },
   },

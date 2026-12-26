@@ -91,9 +91,11 @@ Site/
 │       │   └── AuthContext.tsx       # Estado de auth via cookie HttpOnly + checklist local/remoto
 │       ├── data/
 │       │   ├── olympiads.ts          # Fallback local do catálogo de olimpíadas
+│       │   ├── studyTracks.ts        # Catálogo anual de trilhas (OBMEP, Mandacaru, Canguru, OBM, OBA e OBAFOG)
 │       │   └── topicGuides.ts        # Resumos, conceitos-chave e dicas dos 6 temas de Matemática
 │       ├── lib/
-│       │   └── api.ts                # Wrapper fetch para /api com credentials: "include"
+│       │   ├── api.ts                # Wrapper fetch para /api com credentials: "include"
+│       │   └── studyMetrics.ts       # Cálculo de streak (America/Sao_Paulo), metas semanais, pontos fracos e selos
 │       └── pages/
 │           ├── AdminPage.tsx         # Painel administrativo restrito a role === "admin" (/admin)
 │           ├── AuthPage.tsx          # Login e cadastro (apelido opcional, senha forte + Turnstile opcional)
@@ -111,7 +113,10 @@ Site/
 │           ├── home/
 │           │   └── LandingPage.tsx
 │           ├── trilhas/
-│           │   └── TrilhasHubPage.tsx
+│           │   ├── MetasSelosPage.tsx    # Metas semanais, streak (America/Sao_Paulo) e selos por progresso real
+│           │   ├── MinhasTrilhasPage.tsx # Painel pessoal, retomada rápida e revisão de pontos fracos
+│           │   ├── TodasTrilhasPage.tsx  # Catálogo anual em módulos/semanas com progresso local/sincronizado
+│           │   └── TrilhasHubPage.tsx    # Hub de trilhas com resumo rápido
 │           ├── olimpiadas/
 │           │   ├── OlimpiadasCatalogPage.tsx
 │           │   └── PastExamsPage.tsx # Provas antigas oficiais com filtros por ano/nível/fase
@@ -206,7 +211,10 @@ Todas as rotas são renderizadas dentro de `AppShell`.
 | Rota | Componente | Descrição |
 | --- | --- | --- |
 | `/` | `LandingPage` | Página inicial com atalhos principais |
-| `/trilhas` | `TrilhasHubPage` | Hub de trilhas de estudo |
+| `/trilhas` | `TrilhasHubPage` | Hub de trilhas de estudo com resumo rápido de progresso e sequência |
+| `/trilhas/todas` | `TodasTrilhasPage` | Catálogo anual em módulos/semanas para OBMEP, Mandacaru, Canguru, OBM, OBA e OBAFOG |
+| `/trilhas/minhas` | `MinhasTrilhasPage` | Painel pessoal com percentual concluído, retomada rápida e revisão de pontos fracos |
+| `/trilhas/metas` | `MetasSelosPage` | Metas semanais configuráveis, sequência de dias (`America/Sao_Paulo`) e selos |
 | `/olimpiadas` | `OlimpiadasCatalogPage` | Catálogo de olimpíadas de Matemática e Astronomia |
 | `/olimpiadas/mandacaru` | `OlympiadPage slug="mandacaru"` | Guia da Olimpíada Mandacaru |
 | `/olimpiadas/canguru` | `OlympiadPage slug="canguru"` | Guia da Olimpíada Canguru |
@@ -242,7 +250,6 @@ Todas as rotas são renderizadas dentro de `AppShell`.
 
 | Grupo | Rotas |
 | --- | --- |
-| **Trilhas** | `/trilhas/todas`, `/trilhas/minhas`, `/trilhas/metas` |
 | **Atividades — Matemática** | `/atividades/matematica/enem`, `/atividades/matematica/vestibulares`, `/atividades/matematica/concursos` |
 | **Comunidade** | `/comunidade/ranking`, `/comunidade/salas` |
 
@@ -297,6 +304,7 @@ Rate limiting geral (`60 req / 15 min`) em `/api/auth` e estrito (`10 req / 15 m
 - `PUT /api/auth/me/checklist` *(auth)* — salva `completedChecklistKeys` deduplicadas (máx. 200 itens, cada chave até 60 chars, formato alfanumérico/`_`/`-`/`:`).
 - `PUT /api/auth/me/progress` *(auth + rate limit)* — sincroniza o histórico de questões resolvidas (`questionProgress`, máx. 500 registros deduplicados por `questionId`, validados com Zod).
 - `PUT /api/auth/me/videos` *(auth + rate limit)* — sincroniza videoaulas marcadas como assistidas ou salvas (`videoProgress`, máx. 500 registros deduplicados por `videoId`, validados com Zod).
+- `PUT /api/auth/me/tracks` *(auth + rate limit)* — sincroniza trilhas iniciadas/pausadas (`trackProgress`), metas semanais (`studyGoals`) e datas de estudo (`studyActivityDates` no fuso `America/Sao_Paulo`).
 
 > **MFA (2FA) para contas `admin`:** planejado como próxima subetapa junto ao painel administrativo (Etapa 3), usando TOTP (RFC 6238) com segredo criptografado em repouso e códigos de recuperação em hash, mantendo o escopo atual focado nos direitos LGPD e segurança essencial de sessão.
 
@@ -350,6 +358,9 @@ Rate limiting geral (`60 req / 15 min`) em `/api/auth` e estrito (`10 req / 15 m
 - `completedChecklistKeys`: `string[]` (default `[]`)
 - `questionProgress`: `[{ questionId, selectedOption?, correct, selfAssessed, answeredAt }]` (sem `_id`, default `[]`)
 - `videoProgress`: `[{ videoId, watched, saved, updatedAt }]` (sem `_id`, default `[]`)
+- `trackProgress`: `[{ trackId, status, completedStepIds, startedAt, updatedAt, lastActivityAt }]` (sem `_id`, default `[]`)
+- `studyGoals`: `{ weeklyQuestionsTarget, weeklyVideosTarget, weeklyModulesTarget, timezone }` (default `10 / 2 / 1 / "America/Sao_Paulo"`)
+- `studyActivityDates`: `string[]` (datas `YYYY-MM-DD` no fuso `America/Sao_Paulo`, default `[]`)
 - `timestamps`: `createdAt`, `updatedAt`
 
 ### `VideoLesson` (`server/src/models/VideoLesson.ts`)
@@ -480,6 +491,7 @@ Suítes atuais em `e2e/`:
 - `e2e/profile.spec.ts` — valida `/perfil` (estado visitante sem overflow em `360px`/`390px`/`1440px` e fluxo autenticado mockado: edição de nome/apelido, exportação JSON e confirmação de exclusão de conta), além de `/esqueci-senha`, `/redefinir-senha` e `/verificar-email`.
 - `e2e/admin.spec.ts` — valida `/admin` (bloqueio para visitantes e estudantes, renderização das abas de questões, provas/tags e mensagens para `admin` mockado sem overflow em `360px`/`390px`/`1440px`), figuras geométricas responsivas com `alt` e fluxo de reporte de erro nas questões e provas.
 - `e2e/videoaulas-and-simulados.spec.ts` — valida `/atividades/videoaulas` (filtros, marcação assistida/salva, crédito aos autores), integração de guia/atalhos/videoaulas em `/atividades/matematica/conteudos/algebra`, `/atividades/simulados` (montagem, cronômetro, pausar/retomar, envio, resumo por tema/dificuldade e revisão KaTeX) e ausência de overflow em `360px`/`390px`/`1440px`.
+- `e2e/trilhas.spec.ts` — valida `/trilhas`, `/trilhas/todas` (filtros, iniciar/pausar trilha e concluir etapas), `/trilhas/minhas` (percentual, retomada rápida e revisão de pontos fracos), `/trilhas/metas` (streak em `America/Sao_Paulo`, metas semanais configuráveis e desbloqueio real de selos) e ausência de overflow em `360px`/`390px`/`1440px`.
 
 ---
 

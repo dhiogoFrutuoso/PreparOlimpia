@@ -8,8 +8,15 @@ import {
   type ReactNode,
 } from "react";
 import { api } from "../lib/api";
+import {
+  DEFAULT_STUDY_GOALS,
+  STUDY_TIMEZONE,
+  getStudyDateKey,
+} from "../lib/studyMetrics";
 import type {
   QuestionProgressEntry,
+  StudyGoals,
+  TrackProgressEntry,
   UserProfile,
   VideoProgressEntry,
 } from "../types";
@@ -44,16 +51,30 @@ interface AuthContextValue {
   toggleVideoWatched: (videoId: string) => void;
   toggleVideoSaved: (videoId: string) => void;
   getVideoProgress: (videoId: string) => VideoProgressEntry | undefined;
+  trackProgress: TrackProgressEntry[];
+  studyGoals: StudyGoals;
+  studyActivityDates: string[];
+  trackSyncStatus: "idle" | "saving" | "saved" | "error";
+  startTrack: (trackId: string) => void;
+  togglePauseTrack: (trackId: string) => void;
+  toggleTrackStep: (trackId: string, stepId: string, totalStepIds: string[]) => void;
+  getTrackProgress: (trackId: string) => TrackProgressEntry | undefined;
+  updateStudyGoals: (goals: Pick<StudyGoals, "weeklyQuestionsTarget" | "weeklyVideosTarget" | "weeklyModulesTarget">) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 const LOCAL_CHECKLIST_KEY = "preparolimpia_checklist_v1";
 const LOCAL_PROGRESS_KEY = "preparolimpia_question_progress_v1";
 const LOCAL_VIDEO_PROGRESS_KEY = "preparolimpia_video_progress_v1";
+const LOCAL_TRACK_PROGRESS_KEY = "preparolimpia_tracks_v1";
+const LOCAL_STUDY_GOALS_KEY = "preparolimpia_goals_v1";
+const LOCAL_STUDY_DATES_KEY = "preparolimpia_activity_dates_v1";
 const LOCAL_SIMULADO_HISTORY_KEY = "preparolimpia_simulado_history_v1";
 const LEGACY_TOKEN_KEY = "preparolimpia_token";
 const MAX_LOCAL_PROGRESS = 500;
 const MAX_LOCAL_VIDEOS = 500;
+const MAX_LOCAL_TRACKS = 30;
+const MAX_LOCAL_STUDY_DATES = 400;
 
 function loadLocalChecklist(): string[] {
   try {
@@ -130,6 +151,103 @@ function saveLocalVideoProgress(entries: VideoProgressEntry[]): void {
   }
 }
 
+function isValidTrackProgressEntry(item: unknown): item is TrackProgressEntry {
+  if (!item || typeof item !== "object") return false;
+  const c = item as Record<string, unknown>;
+  return (
+    typeof c.trackId === "string" &&
+    c.trackId.length > 0 &&
+    (c.status === "active" || c.status === "paused" || c.status === "completed") &&
+    Array.isArray(c.completedStepIds) &&
+    c.completedStepIds.every((id) => typeof id === "string") &&
+    typeof c.startedAt === "string" &&
+    typeof c.updatedAt === "string"
+  );
+}
+
+function loadLocalTrackProgress(): TrackProgressEntry[] {
+  try {
+    const raw = localStorage.getItem(LOCAL_TRACK_PROGRESS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(isValidTrackProgressEntry).slice(-MAX_LOCAL_TRACKS);
+  } catch {
+    return [];
+  }
+}
+
+function saveLocalTrackProgress(entries: TrackProgressEntry[]): void {
+  try {
+    localStorage.setItem(LOCAL_TRACK_PROGRESS_KEY, JSON.stringify(entries));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function loadLocalStudyGoals(): StudyGoals {
+  try {
+    const raw = localStorage.getItem(LOCAL_STUDY_GOALS_KEY);
+    if (!raw) return DEFAULT_STUDY_GOALS;
+    const parsed = JSON.parse(raw) as Partial<StudyGoals>;
+    const clamp = (val: unknown, fallback: number, min: number, max: number) =>
+      typeof val === "number" && Number.isFinite(val)
+        ? Math.min(max, Math.max(min, Math.round(val)))
+        : fallback;
+    return {
+      weeklyQuestionsTarget: clamp(
+        parsed.weeklyQuestionsTarget,
+        DEFAULT_STUDY_GOALS.weeklyQuestionsTarget,
+        1,
+        200
+      ),
+      weeklyVideosTarget: clamp(
+        parsed.weeklyVideosTarget,
+        DEFAULT_STUDY_GOALS.weeklyVideosTarget,
+        1,
+        50
+      ),
+      weeklyModulesTarget: clamp(
+        parsed.weeklyModulesTarget,
+        DEFAULT_STUDY_GOALS.weeklyModulesTarget,
+        1,
+        20
+      ),
+      timezone: STUDY_TIMEZONE,
+    };
+  } catch {
+    return DEFAULT_STUDY_GOALS;
+  }
+}
+
+function saveLocalStudyGoals(goals: StudyGoals): void {
+  try {
+    localStorage.setItem(LOCAL_STUDY_GOALS_KEY, JSON.stringify(goals));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function loadLocalStudyDates(): string[] {
+  try {
+    const raw = localStorage.getItem(LOCAL_STUDY_DATES_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((d): d is string => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d))
+      .slice(-MAX_LOCAL_STUDY_DATES);
+  } catch {
+    return [];
+  }
+}
+
+function saveLocalStudyDates(dates: string[]): void {
+  try {
+    localStorage.setItem(LOCAL_STUDY_DATES_KEY, JSON.stringify(dates));
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -145,8 +263,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [videoSyncStatus, setVideoSyncStatus] = useState<
     "idle" | "saving" | "saved" | "error"
   >("idle");
+  const [trackProgress, setTrackProgress] = useState<TrackProgressEntry[]>(
+    loadLocalTrackProgress
+  );
+  const [studyGoals, setStudyGoals] = useState<StudyGoals>(loadLocalStudyGoals);
+  const [studyActivityDates, setStudyActivityDates] = useState<string[]>(
+    loadLocalStudyDates
+  );
+  const [trackSyncStatus, setTrackSyncStatus] = useState<
+    "idle" | "saving" | "saved" | "error"
+  >("idle");
   const progressRef = useRef<QuestionProgressEntry[]>(questionProgress);
   const videoProgressRef = useRef<VideoProgressEntry[]>(videoProgress);
+  const trackProgressRef = useRef<TrackProgressEntry[]>(trackProgress);
+  const studyGoalsRef = useRef<StudyGoals>(studyGoals);
+  const studyDatesRef = useRef<string[]>(studyActivityDates);
 
   useEffect(() => {
     progressRef.current = questionProgress;
@@ -155,6 +286,47 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     videoProgressRef.current = videoProgress;
   }, [videoProgress]);
+
+  useEffect(() => {
+    trackProgressRef.current = trackProgress;
+  }, [trackProgress]);
+
+  useEffect(() => {
+    studyGoalsRef.current = studyGoals;
+  }, [studyGoals]);
+
+  useEffect(() => {
+    studyDatesRef.current = studyActivityDates;
+  }, [studyActivityDates]);
+
+  const applyRemoteUserState = useCallback((remoteUser: UserProfile) => {
+    const remoteProgress = Array.isArray(remoteUser.questionProgress)
+      ? remoteUser.questionProgress
+      : [];
+    const remoteVideos = Array.isArray(remoteUser.videoProgress)
+      ? remoteUser.videoProgress
+      : [];
+    const remoteTracks = Array.isArray(remoteUser.trackProgress)
+      ? remoteUser.trackProgress
+      : [];
+    const remoteGoals = remoteUser.studyGoals || DEFAULT_STUDY_GOALS;
+    const remoteDates = Array.isArray(remoteUser.studyActivityDates)
+      ? remoteUser.studyActivityDates
+      : [];
+
+    setUser(remoteUser);
+    setCheckedKeys(remoteUser.completedChecklistKeys || []);
+    progressRef.current = remoteProgress;
+    setQuestionProgress(remoteProgress);
+    videoProgressRef.current = remoteVideos;
+    setVideoProgress(remoteVideos);
+    trackProgressRef.current = remoteTracks;
+    setTrackProgress(remoteTracks);
+    studyGoalsRef.current = remoteGoals;
+    setStudyGoals(remoteGoals);
+    studyDatesRef.current = remoteDates;
+    setStudyActivityDates(remoteDates);
+  }, []);
 
   useEffect(() => {
     // Limpa eventual token legado do localStorage após migração para cookie HttpOnly.
@@ -169,18 +341,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .me()
       .then((res) => {
         if (cancelled) return;
-        const remoteProgress = Array.isArray(res.user.questionProgress)
-          ? res.user.questionProgress
-          : [];
-        const remoteVideos = Array.isArray(res.user.videoProgress)
-          ? res.user.videoProgress
-          : [];
-        setUser(res.user);
-        setCheckedKeys(res.user.completedChecklistKeys || []);
-        progressRef.current = remoteProgress;
-        setQuestionProgress(remoteProgress);
-        videoProgressRef.current = remoteVideos;
-        setVideoProgress(remoteVideos);
+        applyRemoteUserState(res.user);
       })
       .catch(() => {
         if (!cancelled) {
@@ -201,22 +362,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(
     async (email: string, password: string, turnstileToken?: string) => {
       const res = await api.login({ email, password, turnstileToken });
-      const remoteProgress = Array.isArray(res.user.questionProgress)
-        ? res.user.questionProgress
-        : [];
-      const remoteVideos = Array.isArray(res.user.videoProgress)
-        ? res.user.videoProgress
-        : [];
-      setUser(res.user);
-      setCheckedKeys(res.user.completedChecklistKeys || []);
-      progressRef.current = remoteProgress;
-      setQuestionProgress(remoteProgress);
+      applyRemoteUserState(res.user);
       setProgressSyncStatus("idle");
-      videoProgressRef.current = remoteVideos;
-      setVideoProgress(remoteVideos);
       setVideoSyncStatus("idle");
+      setTrackSyncStatus("idle");
     },
-    []
+    [applyRemoteUserState]
   );
 
   const register = useCallback(
@@ -234,39 +385,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         turnstileToken,
         ...(nickname ? { nickname } : {}),
       });
-      const remoteProgress = Array.isArray(res.user.questionProgress)
-        ? res.user.questionProgress
-        : [];
-      const remoteVideos = Array.isArray(res.user.videoProgress)
-        ? res.user.videoProgress
-        : [];
-      setUser(res.user);
-      setCheckedKeys(res.user.completedChecklistKeys || []);
-      progressRef.current = remoteProgress;
-      setQuestionProgress(remoteProgress);
+      applyRemoteUserState(res.user);
       setProgressSyncStatus("idle");
-      videoProgressRef.current = remoteVideos;
-      setVideoProgress(remoteVideos);
       setVideoSyncStatus("idle");
+      setTrackSyncStatus("idle");
     },
-    []
+    [applyRemoteUserState]
   );
 
   const refreshUser = useCallback(async () => {
     const res = await api.me();
-    const remoteProgress = Array.isArray(res.user.questionProgress)
-      ? res.user.questionProgress
-      : [];
-    const remoteVideos = Array.isArray(res.user.videoProgress)
-      ? res.user.videoProgress
-      : [];
-    setUser(res.user);
-    setCheckedKeys(res.user.completedChecklistKeys || []);
-    progressRef.current = remoteProgress;
-    setQuestionProgress(remoteProgress);
-    videoProgressRef.current = remoteVideos;
-    setVideoProgress(remoteVideos);
-  }, []);
+    applyRemoteUserState(res.user);
+  }, [applyRemoteUserState]);
 
   const updateProfile = useCallback(
     async (payload: { name?: string; nickname?: string }) => {
@@ -284,6 +414,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         localStorage.removeItem(LOCAL_CHECKLIST_KEY);
         localStorage.removeItem(LOCAL_PROGRESS_KEY);
         localStorage.removeItem(LOCAL_VIDEO_PROGRESS_KEY);
+        localStorage.removeItem(LOCAL_TRACK_PROGRESS_KEY);
+        localStorage.removeItem(LOCAL_STUDY_GOALS_KEY);
+        localStorage.removeItem(LOCAL_STUDY_DATES_KEY);
         localStorage.removeItem(LOCAL_SIMULADO_HISTORY_KEY);
       } catch {
         // ignore storage errors
@@ -296,6 +429,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       videoProgressRef.current = [];
       setVideoProgress([]);
       setVideoSyncStatus("idle");
+      trackProgressRef.current = [];
+      setTrackProgress([]);
+      studyGoalsRef.current = DEFAULT_STUDY_GOALS;
+      setStudyGoals(DEFAULT_STUDY_GOALS);
+      studyDatesRef.current = [];
+      setStudyActivityDates([]);
+      setTrackSyncStatus("idle");
       return res.message;
     },
     []
@@ -316,6 +456,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       videoProgressRef.current = localVideos;
       setVideoProgress(localVideos);
       setVideoSyncStatus("idle");
+      const localTracks = loadLocalTrackProgress();
+      trackProgressRef.current = localTracks;
+      setTrackProgress(localTracks);
+      const localGoals = loadLocalStudyGoals();
+      studyGoalsRef.current = localGoals;
+      setStudyGoals(localGoals);
+      const localDates = loadLocalStudyDates();
+      studyDatesRef.current = localDates;
+      setStudyActivityDates(localDates);
+      setTrackSyncStatus("idle");
     }
   }, []);
 
@@ -479,6 +629,167 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [videoProgress]
   );
 
+  const persistStudyState = useCallback(
+    (
+      nextTracks: TrackProgressEntry[],
+      nextGoals: StudyGoals,
+      nextDates: string[]
+    ) => {
+      trackProgressRef.current = nextTracks;
+      setTrackProgress(nextTracks);
+      studyGoalsRef.current = nextGoals;
+      setStudyGoals(nextGoals);
+      studyDatesRef.current = nextDates;
+      setStudyActivityDates(nextDates);
+
+      if (!user) {
+        saveLocalTrackProgress(nextTracks);
+        saveLocalStudyGoals(nextGoals);
+        saveLocalStudyDates(nextDates);
+        setTrackSyncStatus("idle");
+        return;
+      }
+
+      setTrackSyncStatus("saving");
+      api
+        .saveStudyTracks({
+          tracks: nextTracks,
+          goals: nextGoals,
+          activityDates: nextDates,
+        })
+        .then((res) => {
+          setTrackSyncStatus("saved");
+          if (Array.isArray(res.trackProgress)) {
+            trackProgressRef.current = res.trackProgress;
+            setTrackProgress(res.trackProgress);
+          }
+          if (res.studyGoals) {
+            studyGoalsRef.current = res.studyGoals;
+            setStudyGoals(res.studyGoals);
+          }
+          if (Array.isArray(res.studyActivityDates)) {
+            studyDatesRef.current = res.studyActivityDates;
+            setStudyActivityDates(res.studyActivityDates);
+          }
+        })
+        .catch(() => {
+          saveLocalTrackProgress(nextTracks);
+          saveLocalStudyGoals(nextGoals);
+          saveLocalStudyDates(nextDates);
+          setTrackSyncStatus("error");
+        });
+    },
+    [user]
+  );
+
+  const withTodayActivityDate = useCallback((current: string[]): string[] => {
+    const todayKey = getStudyDateKey();
+    if (current.includes(todayKey)) return current;
+    return [...current, todayKey].sort().slice(-MAX_LOCAL_STUDY_DATES);
+  }, []);
+
+  const startTrack = useCallback(
+    (trackId: string) => {
+      const nowIso = new Date().toISOString();
+      const existing = trackProgressRef.current.find((t) => t.trackId === trackId);
+      const updatedEntry: TrackProgressEntry = existing
+        ? {
+            ...existing,
+            status: existing.status === "completed" ? "completed" : "active",
+            updatedAt: nowIso,
+          }
+        : {
+            trackId,
+            status: "active",
+            completedStepIds: [],
+            startedAt: nowIso,
+            updatedAt: nowIso,
+            lastActivityAt: null,
+          };
+      const filtered = trackProgressRef.current.filter((t) => t.trackId !== trackId);
+      const nextTracks = [...filtered, updatedEntry].slice(-MAX_LOCAL_TRACKS);
+      persistStudyState(nextTracks, studyGoalsRef.current, studyDatesRef.current);
+    },
+    [persistStudyState]
+  );
+
+  const togglePauseTrack = useCallback(
+    (trackId: string) => {
+      const existing = trackProgressRef.current.find((t) => t.trackId === trackId);
+      if (!existing || existing.status === "completed") return;
+      const updatedEntry: TrackProgressEntry = {
+        ...existing,
+        status: existing.status === "paused" ? "active" : "paused",
+        updatedAt: new Date().toISOString(),
+      };
+      const filtered = trackProgressRef.current.filter((t) => t.trackId !== trackId);
+      const nextTracks = [...filtered, updatedEntry].slice(-MAX_LOCAL_TRACKS);
+      persistStudyState(nextTracks, studyGoalsRef.current, studyDatesRef.current);
+    },
+    [persistStudyState]
+  );
+
+  const toggleTrackStep = useCallback(
+    (trackId: string, stepId: string, totalStepIds: string[]) => {
+      const nowIso = new Date().toISOString();
+      const existing = trackProgressRef.current.find((t) => t.trackId === trackId);
+      const currentSteps = existing ? existing.completedStepIds : [];
+      const isAlreadyDone = currentSteps.includes(stepId);
+      const nextSteps = isAlreadyDone
+        ? currentSteps.filter((id) => id !== stepId)
+        : Array.from(new Set([...currentSteps, stepId]));
+
+      const allSet = new Set(totalStepIds);
+      const completedValid = nextSteps.filter((id) => allSet.has(id)).length;
+      const isComplete = totalStepIds.length > 0 && completedValid >= totalStepIds.length;
+
+      const updatedEntry: TrackProgressEntry = {
+        trackId,
+        status: isComplete
+          ? "completed"
+          : existing?.status === "paused"
+            ? "active"
+            : "active",
+        completedStepIds: nextSteps,
+        startedAt: existing?.startedAt || nowIso,
+        updatedAt: nowIso,
+        lastActivityAt: isAlreadyDone ? existing?.lastActivityAt || null : nowIso,
+      };
+      const filtered = trackProgressRef.current.filter((t) => t.trackId !== trackId);
+      const nextTracks = [...filtered, updatedEntry].slice(-MAX_LOCAL_TRACKS);
+      const nextDates = isAlreadyDone
+        ? studyDatesRef.current
+        : withTodayActivityDate(studyDatesRef.current);
+      persistStudyState(nextTracks, studyGoalsRef.current, nextDates);
+    },
+    [persistStudyState, withTodayActivityDate]
+  );
+
+  const getTrackProgress = useCallback(
+    (trackId: string) => trackProgress.find((t) => t.trackId === trackId),
+    [trackProgress]
+  );
+
+  const updateStudyGoals = useCallback(
+    (
+      goalsInput: Pick<
+        StudyGoals,
+        "weeklyQuestionsTarget" | "weeklyVideosTarget" | "weeklyModulesTarget"
+      >
+    ) => {
+      const clamp = (v: number, min: number, max: number) =>
+        Math.min(max, Math.max(min, Math.round(v)));
+      const nextGoals: StudyGoals = {
+        weeklyQuestionsTarget: clamp(goalsInput.weeklyQuestionsTarget, 1, 200),
+        weeklyVideosTarget: clamp(goalsInput.weeklyVideosTarget, 1, 50),
+        weeklyModulesTarget: clamp(goalsInput.weeklyModulesTarget, 1, 20),
+        timezone: STUDY_TIMEZONE,
+      };
+      persistStudyState(trackProgressRef.current, nextGoals, studyDatesRef.current);
+    },
+    [persistStudyState]
+  );
+
   return (
     <AuthContext.Provider
       value={{
@@ -503,6 +814,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         toggleVideoWatched,
         toggleVideoSaved,
         getVideoProgress,
+        trackProgress,
+        studyGoals,
+        studyActivityDates,
+        trackSyncStatus,
+        startTrack,
+        togglePauseTrack,
+        toggleTrackStep,
+        getTrackProgress,
+        updateStudyGoals,
       }}
     >
       {children}

@@ -82,9 +82,9 @@
 ---
 
 ## Etapa 6 — Trilhas de Estudo Anuais, Metas, Streaks e Selos
-- [ ] **Todas as Trilhas (`/trilhas/todas`):** catálogo anual dividido em módulos/semanas (combinando teoria, videoaulas, listas de questões e simulados).
-- [ ] **Minhas Trilhas (`/trilhas/minhas`):** painel pessoal com percentual concluído, retomada rápida e revisão de pontos fracos.
-- [ ] **Metas e Selos (`/trilhas/metas`):** metas semanais, sequência de dias estudados (*streak* com fuso consistente `America/Sao_Paulo` / UTC) e sistema de conquistas/badges desbloqueadas por progresso real.
+- [x] **Todas as Trilhas (`/trilhas/todas`):** catálogo anual dividido em módulos/semanas (combinando teoria, videoaulas, listas de questões e simulados).
+- [x] **Minhas Trilhas (`/trilhas/minhas`):** painel pessoal com percentual concluído, retomada rápida e revisão de pontos fracos.
+- [x] **Metas e Selos (`/trilhas/metas`):** metas semanais, sequência de dias estudados (*streak* com fuso consistente `America/Sao_Paulo` / UTC) e sistema de conquistas/badges desbloqueadas por progresso real.
 
 ---
 

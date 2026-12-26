@@ -22,6 +22,8 @@ import type {
   SimuladoAttemptItem,
   SimuladoQuestionsResponse,
   SimuladoSubmitPayload,
+  StudyTracksSyncPayload,
+  StudyTracksSyncResponse,
   UserProfile,
   VideoProgressEntry,
   VideosResponse,
@@ -101,6 +103,12 @@ export const api = {
     return request<{ videoProgress: VideoProgressEntry[] }>("/auth/me/videos", {
       method: "PUT",
       body: JSON.stringify({ entries }),
+    });
+  },
+  saveStudyTracks(payload: StudyTracksSyncPayload) {
+    return request<StudyTracksSyncResponse>("/auth/me/tracks", {
+      method: "PUT",
+      body: JSON.stringify(payload),
     });
   },
   getSimuladoQuestions(params: Record<string, string> = {}) {

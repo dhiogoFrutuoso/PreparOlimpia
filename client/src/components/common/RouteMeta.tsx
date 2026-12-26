@@ -34,21 +34,20 @@ const EXACT_ROUTE_META: Record<string, DocumentMetaConfig> = {
       "Visão geral das rotas anuais de preparação para olimpíadas de Matemática, Astronomia e Foguetes, ENEM, vestibulares e concursos.",
   },
   "/trilhas/todas": {
-    title: "Todas as Trilhas (Em breve) — PreparOlímpia",
+    title: "Todas as Trilhas — PreparOlímpia",
     description:
-      "Catálogo em preparação de trilhas guiadas por semanas e módulos para OBMEP, Mandacaru, Canguru, OBM, OBA e OBAFOG.",
-    robots: "noindex, follow",
+      "Catálogo anual de trilhas guiadas por semanas e módulos para OBMEP, Mandacaru, Canguru, OBM, OBA e OBAFOG, com teoria, videoaulas, questões e simulados.",
   },
   "/trilhas/minhas": {
-    title: "Minhas Trilhas (Em breve) — PreparOlímpia",
+    title: "Minhas Trilhas — PreparOlímpia",
     description:
-      "Painel pessoal em preparação para retomar trilhas iniciadas e acompanhar evolução de estudo.",
+      "Painel pessoal para acompanhar percentual concluído, retomar rapidamente a próxima etapa e revisar pontos fracos com base no seu progresso real.",
     robots: "noindex, follow",
   },
   "/trilhas/metas": {
-    title: "Metas e Selos (Em breve) — PreparOlímpia",
+    title: "Metas e Selos — PreparOlímpia",
     description:
-      "Sistema em preparação de metas semanais, constância de estudos e conquistas por módulo concluído.",
+      "Configure metas semanais, acompanhe sua sequência de dias estudados (streak) e desbloqueie selos pelo seu progresso em questões, videoaulas, simulados e trilhas.",
     robots: "noindex, follow",
   },
   "/olimpiadas": {

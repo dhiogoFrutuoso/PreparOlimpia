@@ -1,0 +1,123 @@
+import { expect, test } from "@playwright/test";
+
+test.describe("Etapa 6 — Trilhas de Estudo Anuais, Metas, Streaks e Selos", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route("**/api/auth/me", async (route) => {
+      await route.fulfill({
+        status: 401,
+        contentType: "application/json",
+        body: JSON.stringify({ error: "Sessão ausente." }),
+      });
+    });
+  });
+
+  test("Hub de Trilhas exibe subcategorias ativas sem 'Em breve'", async ({
+    page,
+  }) => {
+    await page.goto("/trilhas");
+    await expect(
+      page.getByRole("heading", { name: "Trilhas de Estudo" })
+    ).toBeVisible();
+    await expect(page.getByRole("link", { name: /Todas as trilhas/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Minhas trilhas/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Metas e selos/i })).toBeVisible();
+    await expect(page.locator("main .coming-soon-badge")).toHaveCount(0);
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1
+    );
+    expect(overflow).toBe(false);
+  });
+
+  test("Fluxo completo: iniciar trilha, concluir etapa, pausar/retomar, Minhas Trilhas e Metas/Selos", async ({
+    page,
+  }) => {
+    // 1. Todas as Trilhas
+    await page.goto("/trilhas/todas");
+    await expect(
+      page.getByRole("heading", { name: "Todas as Trilhas" })
+    ).toBeVisible();
+
+    const obmepCard = page.locator('[data-track-id="obmep-anual"]');
+    await expect(obmepCard).toBeVisible();
+    await obmepCard.getByRole("button", { name: "Iniciar trilha" }).click();
+    await expect(obmepCard).toHaveAttribute("data-track-status", "active");
+    await expect(page.getByTestId("tracks-started-count")).toHaveText("1");
+
+    // Conclui primeira etapa da OBMEP
+    const firstStep = obmepCard.locator('[data-step-id="obmep-m1-e1"]');
+    await firstStep.locator("button.trilha-step-check").click();
+    await expect(firstStep).toHaveClass(/is-checked/);
+
+    // Pausa e retoma a trilha
+    await obmepCard.getByRole("button", { name: "Pausar trilha" }).click();
+    await expect(obmepCard).toHaveAttribute("data-track-status", "paused");
+    await obmepCard.getByRole("button", { name: "Retomar trilha" }).click();
+    await expect(obmepCard).toHaveAttribute("data-track-status", "active");
+
+    // Filtro por área Astronomia
+    await page.selectOption("#track-filter-area", "astronomia");
+    await expect(page.locator('[data-track-id="oba-anual"]')).toBeVisible();
+    await expect(page.locator('[data-track-id="obafog-anual"]')).toBeVisible();
+    await expect(page.locator('[data-track-id="obmep-anual"]')).toHaveCount(0);
+
+    // 2. Minhas Trilhas (percentual, retomada rápida e revisão de pontos fracos)
+    await page.goto("/trilhas/minhas");
+    await expect(
+      page.getByRole("heading", { name: "Minhas Trilhas" })
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "OBMEP — Plano Anual" })
+    ).toBeVisible();
+    await expect(page.getByText("Retomada rápida")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Revisão de pontos fracos" })
+    ).toBeVisible();
+
+    // 3. Metas e Selos (streak America/Sao_Paulo, metas configuráveis e selos desbloqueados)
+    await page.goto("/trilhas/metas");
+    await expect(
+      page.getByRole("heading", { name: "Metas e Selos" })
+    ).toBeVisible();
+    await expect(page.getByTestId("current-streak-value")).toHaveText("1");
+    await expect(page.getByText("America/Sao_Paulo").first()).toBeVisible();
+    await expect(
+      page.locator('[data-badge-id="primeira-trilha"]')
+    ).toHaveAttribute("data-unlocked", "true");
+
+    // Ajusta metas semanais
+    await page.fill("#goal-questions", "15");
+    await page.fill("#goal-videos", "4");
+    await page.fill("#goal-modules", "2");
+    await page.getByRole("button", { name: "Salvar metas semanais" }).click();
+    await expect(
+      page.getByText("Metas semanais salvas neste navegador.")
+    ).toBeVisible();
+    await expect(page.getByText("0/15")).toBeVisible();
+
+    // Confere persistência após reload
+    await page.reload();
+    await expect(page.locator("#goal-questions")).toHaveValue("15");
+  });
+
+  test("Responsividade sem overflow horizontal em 360px em todas as rotas de Trilhas", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    for (const route of [
+      "/trilhas",
+      "/trilhas/todas",
+      "/trilhas/minhas",
+      "/trilhas/metas",
+    ]) {
+      await page.goto(route);
+      await page.waitForLoadState("networkidle");
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth + 1
+      );
+      expect(overflow, `Overflow horizontal em 360px na rota ${route}`).toBe(
+        false
+      );
+    }
+  });
+});

@@ -13,6 +13,15 @@ import { NotFoundPage } from "./pages/NotFoundPage";
 const TrilhasHubPage = lazy(() =>
   import("./pages/trilhas/TrilhasHubPage").then((m) => ({ default: m.TrilhasHubPage }))
 );
+const TodasTrilhasPage = lazy(() =>
+  import("./pages/trilhas/TodasTrilhasPage").then((m) => ({ default: m.TodasTrilhasPage }))
+);
+const MinhasTrilhasPage = lazy(() =>
+  import("./pages/trilhas/MinhasTrilhasPage").then((m) => ({ default: m.MinhasTrilhasPage }))
+);
+const MetasSelosPage = lazy(() =>
+  import("./pages/trilhas/MetasSelosPage").then((m) => ({ default: m.MetasSelosPage }))
+);
 const OlimpiadasCatalogPage = lazy(() =>
   import("./pages/olimpiadas/OlimpiadasCatalogPage").then((m) => ({
     default: m.OlimpiadasCatalogPage,
@@ -143,73 +152,9 @@ export function App() {
 
                 {/* Trilhas de Estudo */}
                 <Route path="/trilhas" element={<TrilhasHubPage />} />
-                <Route
-                  path="/trilhas/todas"
-                  element={
-                    <ComingSoonPage
-                      title="Todas as Trilhas"
-                      description="Catálogo completo de rotas de estudo anuais para olimpíadas, ENEM, vestibulares e concursos."
-                      icon="compass"
-                      plannedFeatures={[
-                        "Trilhas para OBMEP, Mandacaru, Canguru e OBM.",
-                        "Trilhas de Matemática para ENEM, Vestibulares e Concursos.",
-                        "Trilhas dedicadas para OBA e OBAFOG.",
-                        "Divisão semanal/por módulos com teoria, questões e simulados.",
-                      ]}
-                      breadcrumbs={[
-                        { label: "Início", to: "/" },
-                        { label: "Trilhas", to: "/trilhas" },
-                        { label: "Todas as trilhas" },
-                      ]}
-                      backTo="/trilhas"
-                      backLabel="Voltar para Trilhas"
-                    />
-                  }
-                />
-                <Route
-                  path="/trilhas/minhas"
-                  element={
-                    <ComingSoonPage
-                      title="Minhas Trilhas"
-                      description="Seu painel pessoal para acompanhar progresso e retomar exatamente de onde parou."
-                      icon="bookmark"
-                      plannedFeatures={[
-                        "Lista das trilhas iniciadas e percentual concluído.",
-                        "Atalho rápido para a próxima aula ou lista de exercícios.",
-                        "Histórico de metas e revisão de pontos fracos.",
-                      ]}
-                      breadcrumbs={[
-                        { label: "Início", to: "/" },
-                        { label: "Trilhas", to: "/trilhas" },
-                        { label: "Minhas trilhas" },
-                      ]}
-                      backTo="/trilhas"
-                      backLabel="Voltar para Trilhas"
-                    />
-                  }
-                />
-                <Route
-                  path="/trilhas/metas"
-                  element={
-                    <ComingSoonPage
-                      title="Metas e Selos"
-                      description="Sistema de motivação com metas semanais, constância e conquistas por trilha concluída."
-                      icon="award"
-                      plannedFeatures={[
-                        "Sequência de dias estudados (streak).",
-                        "Selos por concluir módulos e simulados.",
-                        "Objetivos semanais ajustáveis para estudar pelo celular.",
-                      ]}
-                      breadcrumbs={[
-                        { label: "Início", to: "/" },
-                        { label: "Trilhas", to: "/trilhas" },
-                        { label: "Metas e selos" },
-                      ]}
-                      backTo="/trilhas"
-                      backLabel="Voltar para Trilhas"
-                    />
-                  }
-                />
+                <Route path="/trilhas/todas" element={<TodasTrilhasPage />} />
+                <Route path="/trilhas/minhas" element={<MinhasTrilhasPage />} />
+                <Route path="/trilhas/metas" element={<MetasSelosPage />} />
 
                 {/* Olimpíadas */}
                 <Route path="/olimpiadas" element={<OlimpiadasCatalogPage />} />

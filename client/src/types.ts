@@ -76,6 +76,69 @@ export interface VideoProgressEntry {
   updatedAt: string;
 }
 
+export type StudyTrackStatus = "active" | "paused" | "completed";
+export type StudyTrackArea = "matematica" | "astronomia";
+export type StudyStepKind = "teoria" | "videoaula" | "questoes" | "simulado";
+
+export interface StudyTrackStep {
+  id: string;
+  kind: StudyStepKind;
+  title: string;
+  description: string;
+  estimatedMinutes: number;
+  to: string;
+  topic?: string;
+}
+
+export interface StudyTrackModule {
+  id: string;
+  weekRange: string;
+  title: string;
+  summary: string;
+  steps: StudyTrackStep[];
+}
+
+export interface StudyTrack {
+  id: string;
+  olympiad: OlympiadSlug;
+  area: StudyTrackArea;
+  title: string;
+  subtitle: string;
+  audience: string;
+  durationWeeks: number;
+  levelLabel: string;
+  description: string;
+  modules: StudyTrackModule[];
+}
+
+export interface TrackProgressEntry {
+  trackId: string;
+  status: StudyTrackStatus;
+  completedStepIds: string[];
+  startedAt: string;
+  updatedAt: string;
+  lastActivityAt?: string | null;
+}
+
+export interface StudyGoals {
+  weeklyQuestionsTarget: number;
+  weeklyVideosTarget: number;
+  weeklyModulesTarget: number;
+  timezone: string;
+}
+
+export interface StudyTracksSyncPayload {
+  tracks?: TrackProgressEntry[];
+  goals?: StudyGoals;
+  activityDates?: string[];
+}
+
+export interface StudyTracksSyncResponse {
+  trackProgress: TrackProgressEntry[];
+  studyGoals: StudyGoals;
+  studyActivityDates: string[];
+}
+
 export interface UserProfile {
   id: string;
   name: string;
@@ -87,6 +150,9 @@ export interface UserProfile {
   completedChecklistKeys: string[];
   questionProgress?: QuestionProgressEntry[];
   videoProgress?: VideoProgressEntry[];
+  trackProgress?: TrackProgressEntry[];
+  studyGoals?: StudyGoals;
+  studyActivityDates?: string[];
 }
 
 export interface QuestionOption {

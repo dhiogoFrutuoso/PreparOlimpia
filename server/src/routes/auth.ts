@@ -21,6 +21,14 @@ import {
   type AuthenticatedRequest,
 } from "../middleware/auth.js";
 import {
+  DEFAULT_STUDY_GOALS,
+  MAX_COMPLETED_STEPS_PER_TRACK,
+  MAX_TRACK_PROGRESS_ENTRIES,
+  STUDY_TIMEZONE,
+  normalizeStudyActivityDates,
+  studyTracksSyncSchema,
+} from "../lib/studyTrackSchemas.js";
+import {
   MAX_VIDEO_PROGRESS_ENTRIES,
   videoProgressSchema,
 } from "../lib/videoSchemas.js";
@@ -189,6 +197,59 @@ function serializeVideoProgressEntry(entry: SerializableVideoProgressEntry) {
   };
 }
 
+interface SerializableTrackProgressEntry {
+  trackId: string;
+  status: "active" | "paused" | "completed";
+  completedStepIds?: string[];
+  startedAt?: Date | string | null;
+  updatedAt?: Date | string | null;
+  lastActivityAt?: Date | string | null;
+}
+
+function serializeIsoDate(value?: Date | string | null): string {
+  if (value instanceof Date) return value.toISOString();
+  if (typeof value === "string" && !Number.isNaN(Date.parse(value))) {
+    return new Date(value).toISOString();
+  }
+  return new Date().toISOString();
+}
+
+function serializeTrackProgressEntry(entry: SerializableTrackProgressEntry) {
+  return {
+    trackId: entry.trackId,
+    status: entry.status,
+    completedStepIds: Array.from(new Set(entry.completedStepIds || [])),
+    startedAt: serializeIsoDate(entry.startedAt),
+    updatedAt: serializeIsoDate(entry.updatedAt),
+    lastActivityAt: entry.lastActivityAt
+      ? serializeIsoDate(entry.lastActivityAt)
+      : null,
+  };
+}
+
+function serializeStudyGoals(goals?: {
+  weeklyQuestionsTarget?: number | null;
+  weeklyVideosTarget?: number | null;
+  weeklyModulesTarget?: number | null;
+  timezone?: string | null;
+} | null) {
+  return {
+    weeklyQuestionsTarget:
+      typeof goals?.weeklyQuestionsTarget === "number"
+        ? goals.weeklyQuestionsTarget
+        : DEFAULT_STUDY_GOALS.weeklyQuestionsTarget,
+    weeklyVideosTarget:
+      typeof goals?.weeklyVideosTarget === "number"
+        ? goals.weeklyVideosTarget
+        : DEFAULT_STUDY_GOALS.weeklyVideosTarget,
+    weeklyModulesTarget:
+      typeof goals?.weeklyModulesTarget === "number"
+        ? goals.weeklyModulesTarget
+        : DEFAULT_STUDY_GOALS.weeklyModulesTarget,
+    timezone: goals?.timezone || STUDY_TIMEZONE,
+  };
+}
+
 function serializeUser(user: {
   _id: { toString(): string };
   name: string;
@@ -200,6 +261,14 @@ function serializeUser(user: {
   completedChecklistKeys: string[];
   questionProgress?: SerializableProgressEntry[];
   videoProgress?: SerializableVideoProgressEntry[];
+  trackProgress?: SerializableTrackProgressEntry[];
+  studyGoals?: {
+    weeklyQuestionsTarget?: number | null;
+    weeklyVideosTarget?: number | null;
+    weeklyModulesTarget?: number | null;
+    timezone?: string | null;
+  } | null;
+  studyActivityDates?: string[];
 }) {
   return {
     id: user._id.toString(),
@@ -217,6 +286,9 @@ function serializeUser(user: {
     completedChecklistKeys: user.completedChecklistKeys,
     questionProgress: (user.questionProgress || []).map(serializeProgressEntry),
     videoProgress: (user.videoProgress || []).map(serializeVideoProgressEntry),
+    trackProgress: (user.trackProgress || []).map(serializeTrackProgressEntry),
+    studyGoals: serializeStudyGoals(user.studyGoals),
+    studyActivityDates: normalizeStudyActivityDates(user.studyActivityDates || []),
   };
 }
 
@@ -693,6 +765,9 @@ authRouter.get(
       completedChecklistKeys: user.completedChecklistKeys || [],
       questionProgress: progress,
       videoProgress: (user.videoProgress || []).map(serializeVideoProgressEntry),
+      trackProgress: (user.trackProgress || []).map(serializeTrackProgressEntry),
+      studyGoals: serializeStudyGoals(user.studyGoals),
+      studyActivityDates: normalizeStudyActivityDates(user.studyActivityDates || []),
     };
 
     const dateStamp = new Date().toISOString().slice(0, 10);
@@ -928,6 +1003,111 @@ authRouter.put(
 
     res.json({
       videoProgress: (updated.videoProgress || []).map(serializeVideoProgressEntry),
+    });
+  }
+);
+
+authRouter.put(
+  "/me/tracks",
+  apiWriteLimiter,
+  requireDatabase,
+  requireAuth,
+  async (req: AuthenticatedRequest, res) => {
+    const parsed = studyTracksSyncSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        error:
+          parsed.error.issues[0]?.message ||
+          "Dados de trilhas e metas inválidos.",
+      });
+      return;
+    }
+
+    const nowDate = new Date();
+    const now = nowDate.getTime();
+    const updateSet: Record<string, unknown> = {};
+
+    if (parsed.data.tracks !== undefined) {
+      const byTrackId = new Map<
+        string,
+        {
+          trackId: string;
+          status: "active" | "paused" | "completed";
+          completedStepIds: string[];
+          startedAt: Date;
+          updatedAt: Date;
+          lastActivityAt: Date | null;
+        }
+      >();
+
+      for (const entry of parsed.data.tracks) {
+        const startedTime = entry.startedAt
+          ? Math.min(Date.parse(entry.startedAt), now)
+          : now;
+        const updatedTime = entry.updatedAt
+          ? Math.min(Date.parse(entry.updatedAt), now)
+          : now;
+        const lastActivityTime = entry.lastActivityAt
+          ? Math.min(Date.parse(entry.lastActivityAt), now)
+          : null;
+
+        byTrackId.set(entry.trackId, {
+          trackId: entry.trackId,
+          status: entry.status,
+          completedStepIds: Array.from(new Set(entry.completedStepIds)).slice(
+            -MAX_COMPLETED_STEPS_PER_TRACK
+          ),
+          startedAt: new Date(startedTime),
+          updatedAt: new Date(updatedTime),
+          lastActivityAt:
+            lastActivityTime !== null ? new Date(lastActivityTime) : null,
+        });
+      }
+
+      updateSet.trackProgress = Array.from(byTrackId.values()).slice(
+        -MAX_TRACK_PROGRESS_ENTRIES
+      );
+    }
+
+    if (parsed.data.goals !== undefined) {
+      updateSet.studyGoals = {
+        weeklyQuestionsTarget: parsed.data.goals.weeklyQuestionsTarget,
+        weeklyVideosTarget: parsed.data.goals.weeklyVideosTarget,
+        weeklyModulesTarget: parsed.data.goals.weeklyModulesTarget,
+        timezone: STUDY_TIMEZONE,
+      };
+    }
+
+    if (parsed.data.activityDates !== undefined) {
+      updateSet.studyActivityDates = normalizeStudyActivityDates(
+        parsed.data.activityDates,
+        nowDate
+      );
+    }
+
+    if (Object.keys(updateSet).length === 0) {
+      res.status(400).json({ error: "Informe ao menos um campo para sincronizar." });
+      return;
+    }
+
+    const updated = await User.findByIdAndUpdate(
+      req.user!.sub,
+      { $set: updateSet },
+      { new: true }
+    ).lean();
+
+    if (!updated) {
+      res.status(404).json({ error: "Usuário não encontrado." });
+      return;
+    }
+
+    res.json({
+      trackProgress: (updated.trackProgress || []).map(serializeTrackProgressEntry),
+      studyGoals: serializeStudyGoals(updated.studyGoals),
+      studyActivityDates: normalizeStudyActivityDates(
+        updated.studyActivityDates || [],
+        nowDate
+      ),
     });
   }
 );
