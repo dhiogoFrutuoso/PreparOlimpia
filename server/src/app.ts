@@ -14,6 +14,8 @@ import { examQuestionsRouter } from "./routes/examQuestions.js";
 import { healthRouter } from "./routes/health.js";
 import { olympiadsRouter } from "./routes/olympiads.js";
 import { questionsRouter } from "./routes/questions.js";
+import { simuladosRouter } from "./routes/simulados.js";
+import { videosRouter } from "./routes/videos.js";
 
 export const app = express();
 
@@ -98,6 +100,8 @@ app.use("/api/exam-questions", examQuestionsRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/contact", contactRouter);
 app.use("/api/questions", questionsRouter);
+app.use("/api/videos", videosRouter);
+app.use("/api/simulados", simuladosRouter);
 app.use("/api/admin", adminRouter);
 
 app.use("/api", (_req, res) => {

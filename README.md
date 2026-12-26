@@ -90,7 +90,8 @@ Site/
 │       ├── context/
 │       │   └── AuthContext.tsx       # Estado de auth via cookie HttpOnly + checklist local/remoto
 │       ├── data/
-│       │   └── olympiads.ts          # Fallback local do catálogo de olimpíadas
+│       │   ├── olympiads.ts          # Fallback local do catálogo de olimpíadas
+│       │   └── topicGuides.ts        # Resumos, conceitos-chave e dicas dos 6 temas de Matemática
 │       ├── lib/
 │       │   └── api.ts                # Wrapper fetch para /api com credentials: "include"
 │       └── pages/
@@ -118,12 +119,14 @@ Site/
 │               ├── AtividadesHubPage.tsx
 │               ├── AstronomiaHubPage.tsx # Hub de Astronomia e Foguetes (OBA e OBAFOG)
 │               ├── ConteudosListPage.tsx
-│               ├── ConteudoTopicPage.tsx # Listagem de questões mapeadas com filtros facetados
+│               ├── ConteudoTopicPage.tsx # Guia do tópico, atalhos, questões mapeadas e videoaulas recomendadas
 │               ├── MatematicaHubPage.tsx
 │               ├── ObaAtividadesPage.tsx # Índice numerado das 6 categorias da OBA
 │               ├── ObaTopicPage.tsx      # Filtros facetados multi-seleção por categoria/subtópico da OBA
 │               ├── ObafogAtividadesPage.tsx # Roteiros por modelo (1–7), desafios e checklist OBAFOG
-│               └── OlimpiadasAtividadesPage.tsx
+│               ├── OlimpiadasAtividadesPage.tsx
+│               ├── SimuladosPage.tsx     # Simulados cronometrados com revisão KaTeX e histórico
+│               └── VideoaulasPage.tsx    # Curadoria de videoaulas/cursos gratuitos com filtros e progresso
 ├── server/
 │   ├── .env.example
 │   ├── package.json
@@ -138,16 +141,20 @@ Site/
 │       │   ├── authorQuestionsSeed.ts # Loader do seed de questões autorais
 │       │   ├── olympiads.ts          # Catálogo estático das olimpíadas
 │       │   ├── pastExamsSeed.ts      # Helpers/dados de apoio para provas antigas
+│       │   ├── videoLessonsSeed.ts   # Loader do seed de videoaulas e cursos gratuitos
 │       │   └── seeds/
 │       │       ├── authorQuestions.json # Seed inicial de questões originais com KaTeX e figuras
 │       │       ├── canguru.json      # Seed de provas da Canguru
 │       │       ├── pastExams.json    # Seed consolidado de provas antigas oficiais
-│       │       └── questionTags.json # Seed de questões mapeadas por tema/subtópico
+│       │       ├── questionTags.json # Seed de questões mapeadas por tema/subtópico
+│       │       └── videoLessons.json # Curadoria inicial de aulas/cursos externos gratuitos
 │       ├── lib/
 │       │   ├── cloudinary.ts         # Helper opcional para upload de figuras geométricas
 │       │   ├── email.ts              # Interface desacoplada de e-mail transacional (Resend ou no-op seguro)
 │       │   ├── questionSchemas.ts    # Schemas Zod compartilhados de Question (inclui figure/soft delete)
-│       │   └── security.ts           # Tokens opacos, hash SHA-256, sanitização e Turnstile
+│       │   ├── security.ts           # Tokens opacos, hash SHA-256, sanitização e Turnstile
+│       │   ├── simuladoSchemas.ts    # Schemas Zod e cálculo de desempenho por tema/dificuldade
+│       │   └── videoSchemas.ts       # Schemas Zod de VideoLesson e progresso de aulas
 │       ├── middleware/
 │       │   ├── auth.ts               # requireDatabase, requireAuth (JWT + tokenVersion), requireRole
 │       │   ├── csrf.ts               # Proteção CSRF por Origin/Referer
@@ -157,14 +164,18 @@ Site/
 │       │   ├── ExamQuestionTag.ts    # Mapeamento facetado de questões de provas antigas
 │       │   ├── PastExam.ts           # Catálogo de links oficiais de provas antigas
 │       │   ├── Question.ts           # Questões autorais do banco próprio
-│       │   └── User.ts               # Usuários, papéis e checklist sincronizado
+│       │   ├── SimuladoAttempt.ts    # Histórico de simulados cronometrados por usuário
+│       │   ├── User.ts               # Usuários, papéis, checklist, questões e videoaulas sincronizadas
+│       │   └── VideoLesson.ts        # Curadoria de videoaulas e cursos gratuitos externos
 │       ├── routes/
 │       │   ├── admin.ts              # /api/admin (RBAC estrito admin)
 │       │   ├── auth.ts               # /api/auth
 │       │   ├── examQuestions.ts      # /api/exam-questions
 │       │   ├── health.ts             # /api/health
 │       │   ├── olympiads.ts          # /api/olympiads
-│       │   └── questions.ts          # /api/questions
+│       │   ├── questions.ts          # /api/questions
+│       │   ├── simulados.ts          # /api/simulados
+│       │   └── videos.ts             # /api/videos
 │       └── scripts/
 │           ├── checkOfficialLinks.mjs   # Verifica URLs oficiais (MongoDB ou seeds JSON) com timeout/relatório
 │           ├── collectOfficialLinks.mjs # Utilitário para coleta de links oficiais
@@ -207,9 +218,11 @@ Todas as rotas são renderizadas dentro de `AppShell`.
 | `/atividades` | `AtividadesHubPage` | Hub geral de atividades |
 | `/atividades/matematica` | `MatematicaHubPage` | Hub de atividades de Matemática |
 | `/atividades/matematica/conteudos` | `ConteudosListPage` | Lista de conteúdos específicos de Matemática |
-| `/atividades/matematica/conteudos/:slug` | `ConteudoTopicPage` | Questões mapeadas por conteúdo com filtros facetados |
+| `/atividades/matematica/conteudos/:slug` | `ConteudoTopicPage` | Guia rápido do tema, atalhos para questões autorais/simulado, questões mapeadas e videoaulas recomendadas |
 | `/atividades/matematica/mistos` | `QuestionsPage` | Banco interativo de questões autorais (correção imediata, dicas, solução comentada, filtros, paginação, progresso e KaTeX) |
 | `/atividades/matematica/olimpiadas` | `OlimpiadasAtividadesPage` | Atividades filtradas por olimpíada (Mandacaru, Canguru, OBMEP e OBM) com estratégia e links oficiais |
+| `/atividades/simulados` | `SimuladosPage` | Simulados cronometrados por olimpíada ou mistos, resumo por tema/dificuldade, revisão KaTeX e histórico |
+| `/atividades/videoaulas` | `VideoaulasPage` | Curadoria de videoaulas e cursos gratuitos externos com crédito aos autores, filtros e marcação de assistidas/salvas |
 | `/atividades/astronomia` | `AstronomiaHubPage` | Hub de Astronomia e Foguetes (OBA, OBAFOG e 6 categorias do edital) |
 | `/atividades/astronomia/oba` | `ObaAtividadesPage` | Índice numerado das 6 categorias da OBA (3 Astronomia + 3 Astronáutica) |
 | `/atividades/astronomia/oba/:slug` | `ObaTopicPage` | Tópicos mapeados da OBA com filtros facetados multi-seleção por subtópico |
@@ -231,7 +244,6 @@ Todas as rotas são renderizadas dentro de `AppShell`.
 | --- | --- |
 | **Trilhas** | `/trilhas/todas`, `/trilhas/minhas`, `/trilhas/metas` |
 | **Atividades — Matemática** | `/atividades/matematica/enem`, `/atividades/matematica/vestibulares`, `/atividades/matematica/concursos` |
-| **Recursos extras** | `/atividades/simulados`, `/atividades/videoaulas` |
 | **Comunidade** | `/comunidade/ranking`, `/comunidade/salas` |
 
 ### Redirecionamentos de compatibilidade e fallback
@@ -284,6 +296,7 @@ Rate limiting geral (`60 req / 15 min`) em `/api/auth` e estrito (`10 req / 15 m
 - `DELETE /api/auth/me` *(auth + rate limit estrito)* — exclui permanentemente a conta e seus dados exigindo confirmação explícita (`"EXCLUIR"`) e senha atual, incrementando `tokenVersion` e limpando o cookie `HttpOnly`.
 - `PUT /api/auth/me/checklist` *(auth)* — salva `completedChecklistKeys` deduplicadas (máx. 200 itens, cada chave até 60 chars, formato alfanumérico/`_`/`-`/`:`).
 - `PUT /api/auth/me/progress` *(auth + rate limit)* — sincroniza o histórico de questões resolvidas (`questionProgress`, máx. 500 registros deduplicados por `questionId`, validados com Zod).
+- `PUT /api/auth/me/videos` *(auth + rate limit)* — sincroniza videoaulas marcadas como assistidas ou salvas (`videoProgress`, máx. 500 registros deduplicados por `videoId`, validados com Zod).
 
 > **MFA (2FA) para contas `admin`:** planejado como próxima subetapa junto ao painel administrativo (Etapa 3), usando TOTP (RFC 6238) com segredo criptografado em repouso e códigos de recuperação em hash, mantendo o escopo atual focado nos direitos LGPD e segurança essencial de sessão.
 
@@ -297,6 +310,16 @@ Rate limiting geral (`60 req / 15 min`) em `/api/auth` e estrito (`10 req / 15 m
 - `GET /api/admin/past-exams`, `POST /api/admin/past-exams`, `PATCH /api/admin/past-exams/:id`, `DELETE /api/admin/past-exams/:id` — gestão de `PastExam`.
 - `GET /api/admin/exam-questions`, `POST /api/admin/exam-questions`, `PATCH /api/admin/exam-questions/:id`, `DELETE /api/admin/exam-questions/:id` — gestão de `ExamQuestionTag`.
 - `GET /api/admin/contact`, `PATCH /api/admin/contact/:id` — inbox de mensagens com filtros por status (`new`, `in_review`, `resolved`) e assunto, e atualização de status/`adminNote`.
+
+### Videoaulas e Cursos Gratuitos (`/api/videos`)
+- `GET /api/videos` — lista videoaulas e cursos externos publicados (`VideoLesson`) com filtros `topic`, `area`, `olympiad`, `difficulty`, `platform`, `format` (`aula` | `curso`) e `duration` (`curta` ≤ 15 min | `media` 16–45 min | `longa` > 45 min), além de paginação (`page`, `limit`).
+- `GET /api/videos/:id` — retorna uma videoaula publicada por `ObjectId`.
+
+### Simulados Cronometrados (`/api/simulados`)
+- `GET /api/simulados/questions` — monta um simulado aleatório a partir de questões publicadas de múltipla escolha (`Question`), aceitando `olympiad` (`misto`, `mandacaru`, `canguru`, `obmep`, `obm`, `geral`), `topic`, `level`, `difficulty` e `count` (`1–30`).
+- `GET /api/simulados/attempts` *(auth)* — lista o histórico de tentativas do usuário autenticado (mais recentes primeiro).
+- `POST /api/simulados/attempts` *(auth + rate limit)* — corrige o simulado no servidor consultando as questões reais no MongoDB, calcula desempenho por tema e dificuldade e persiste `SimuladoAttempt`.
+- `DELETE /api/simulados/attempts/:id` *(auth + rate limit)* — remove uma tentativa própria do usuário (com escopo `userId` contra IDOR).
 
 ### Banco de Questões Autorais (`/api/questions`)
 - `GET /api/questions` — lista questões com `published: true` e `deletedAt: null` e paginação (`page` default `1`, `limit` default `10`, máx. `50`). Aceita filtros `olympiad`, `topic`, `level` e `difficulty`. Retorna `{ items, total, page, limit, totalPages, filters }`.
@@ -326,6 +349,21 @@ Rate limiting geral (`60 req / 15 min`) em `/api/auth` e estrito (`10 req / 15 m
 - `lastPasswordChangedAt`: `Date | null` (default `null`)
 - `completedChecklistKeys`: `string[]` (default `[]`)
 - `questionProgress`: `[{ questionId, selectedOption?, correct, selfAssessed, answeredAt }]` (sem `_id`, default `[]`)
+- `videoProgress`: `[{ videoId, watched, saved, updatedAt }]` (sem `_id`, default `[]`)
+- `timestamps`: `createdAt`, `updatedAt`
+
+### `VideoLesson` (`server/src/models/VideoLesson.ts`)
+- `title`, `description`, `url` (HTTPS), `platform` (`"portal-obmep" | "youtube" | "khan-academy" | "outro"`), `author` (crédito explícito), `authorUrl`
+- `area` (`"matematica" | "astronomia" | "astronautica"`), `topic`, `olympiads`, `difficulty`, `format` (`"aula" | "curso"`), `durationMinutes`, `language`, `published`
+- **Índices:** único em `{ title, topic, platform }`; composto em `{ published, topic, difficulty, platform, format, durationMinutes }`.
+- `timestamps`: `createdAt`, `updatedAt`
+
+### `SimuladoAttempt` (`server/src/models/SimuladoAttempt.ts`)
+- `userId` (ref `User`, indexado), `title`, `olympiad` (`"mandacaru" | "canguru" | "obmep" | "obm" | "geral" | "misto"`), `level`, `difficulty`
+- `questionIds`, `answers` (`[{ questionId, selectedOption, correct, topic, difficulty }]`)
+- `totalQuestions`, `correctCount`, `accuracyPercent`, `timerEnabled`, `timeLimitSeconds`, `elapsedSeconds`
+- `byTopic` (`[{ topic, total, correct, accuracyPercent }]`), `byDifficulty` (`[{ difficulty, total, correct, accuracyPercent }]`), `completedAt`
+- **Índice composto:** `{ userId: 1, completedAt: -1 }`.
 - `timestamps`: `createdAt`, `updatedAt`
 
 ### `Question` (`server/src/models/Question.ts`)
@@ -415,7 +453,7 @@ Rate limiting geral (`60 req / 15 min`) em `/api/auth` e estrito (`10 req / 15 m
 | `npm run build:client` | Build de produção do frontend (`client/dist`) |
 | `npm run build:server` | Build de produção da API (`server/dist`) |
 | `npm run typecheck` | Executa `tsc --noEmit` em `server` e `client` |
-| `npm run seed` | Executa `server/src/scripts/seed.ts` para popular `PastExam`, `ExamQuestionTag` e `Question` (10 questões autorais revisadas) |
+| `npm run seed` | Executa `server/src/scripts/seed.ts` para popular `PastExam`, `ExamQuestionTag`, `Question` (10 questões autorais) e `VideoLesson` (19 videoaulas/cursos gratuitos) |
 | `npm run test:server` | Roda a suíte de testes de backend (`node --import tsx --test tests/*.test.ts`) |
 | `npm run test:e2e` | Roda a suíte Playwright (desktop e mobile) |
 | `npm run test:e2e:ui` | Abre o runner interativo do Playwright |
@@ -441,6 +479,7 @@ Suítes atuais em `e2e/`:
 - `e2e/questions-interactive.spec.ts` — valida resolução interativa em `/atividades/matematica/mistos` (múltipla escolha, feedback imediato, dica, solução comentada, dissertativa com rascunho/autoavaliação, filtros, paginação, progresso em `localStorage`, renderização KaTeX e responsividade em `360px`).
 - `e2e/profile.spec.ts` — valida `/perfil` (estado visitante sem overflow em `360px`/`390px`/`1440px` e fluxo autenticado mockado: edição de nome/apelido, exportação JSON e confirmação de exclusão de conta), além de `/esqueci-senha`, `/redefinir-senha` e `/verificar-email`.
 - `e2e/admin.spec.ts` — valida `/admin` (bloqueio para visitantes e estudantes, renderização das abas de questões, provas/tags e mensagens para `admin` mockado sem overflow em `360px`/`390px`/`1440px`), figuras geométricas responsivas com `alt` e fluxo de reporte de erro nas questões e provas.
+- `e2e/videoaulas-and-simulados.spec.ts` — valida `/atividades/videoaulas` (filtros, marcação assistida/salva, crédito aos autores), integração de guia/atalhos/videoaulas em `/atividades/matematica/conteudos/algebra`, `/atividades/simulados` (montagem, cronômetro, pausar/retomar, envio, resumo por tema/dificuldade e revisão KaTeX) e ausência de overflow em `360px`/`390px`/`1440px`.
 
 ---
 
@@ -501,9 +540,9 @@ Configurado via [vercel.json](vercel.json) e [api/index.js](api/index.js):
 - **Em aberto / próximos passos:** acompanhe a visão de longo prazo em [ROADMAP_IDEIAS.md](ROADMAP_IDEIAS.md).
 - **Pontos específicos pendentes no código atual:**
   - Autenticação em duas etapas (MFA/TOTP RFC 6238) para contas `admin` permanece no planejamento de hardening operacional.
-  - Demais rotas listadas em `ComingSoonPage` (trilhas, ENEM/vestibulares/concursos, simulados, videoaulas e comunidade) ainda aguardam implementação.
+  - Demais rotas listadas em `ComingSoonPage` (trilhas, ENEM/vestibulares/concursos e comunidade) ainda aguardam implementação.
   - Se o site passar a usar domínio próprio em produção, atualizar as URLs base em `client/public/robots.txt` e `client/public/sitemap.xml` (hoje apontando para `https://preparolimpia.vercel.app`).
-  - Persistência atual no navegador: sessão via cookie `HttpOnly` (`preparolimpia_session`), checklist local em `preparolimpia_checklist_v1`, progresso de questões em `preparolimpia_question_progress_v1` (fallback para visitantes; sincronizado no MongoDB quando autenticado) e rascunhos dissertativos em `preparolimpia_question_drafts_v1` (somente local).
+  - Persistência atual no navegador: sessão via cookie `HttpOnly` (`preparolimpia_session`), checklist local em `preparolimpia_checklist_v1`, progresso de questões em `preparolimpia_question_progress_v1`, progresso de videoaulas em `preparolimpia_video_progress_v1`, histórico local de simulados em `preparolimpia_simulado_history_v1` (fallbacks para visitantes; sincronizados no MongoDB quando autenticado) e rascunhos dissertativos em `preparolimpia_question_drafts_v1` (somente local).
 
 ---
 

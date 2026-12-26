@@ -176,6 +176,16 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://preparolimpia.vercel.app/atividades/videoaulas</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://preparolimpia.vercel.app/atividades/simulados</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://preparolimpia.vercel.app/sobre</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>

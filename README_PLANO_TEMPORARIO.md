@@ -70,12 +70,12 @@
 ---
 
 ## Etapa 5 — Videoaulas/Cursos Gratuitos e Simulados Cronometrados
-- [ ] **Videoaulas e Cursos (`/atividades/videoaulas`):**
+- [x] **Videoaulas e Cursos (`/atividades/videoaulas`):**
   - Modelo e rotas de curadoria com links externos gratuitos (Portal da OBMEP, YouTube, Khan Academy etc.) e crédito aos autores.
   - Filtros por conteúdo, dificuldade, plataforma, duração e formato (aula única / curso).
   - Opção de marcar aulas como **assistidas ou salvas** (local para visitantes + sincronizado para autenticados).
-- [ ] **Integração nos hubs de conteúdo:** conectar resumo/guia do tópico + questões mapeadas + questões autorais + videoaulas recomendadas na mesma página de conteúdo.
-- [ ] **Simulados (`/atividades/simulados`):**
+- [x] **Integração nos hubs de conteúdo:** conectar resumo/guia do tópico + questões mapeadas + questões autorais + videoaulas recomendadas na mesma página de conteúdo.
+- [x] **Simulados (`/atividades/simulados`):**
   - Montagem de simulados por olimpíada ou mistos.
   - Cronômetro opcional, envio final com resumo de desempenho por tema/dificuldade e histórico de tentativas no MongoDB.
 

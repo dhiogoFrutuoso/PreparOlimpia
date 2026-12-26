@@ -69,6 +69,13 @@ export interface QuestionProgressEntry {
   answeredAt: string;
 }
 
+export interface VideoProgressEntry {
+  videoId: string;
+  watched: boolean;
+  saved: boolean;
+  updatedAt: string;
+}
+
 export interface UserProfile {
   id: string;
   name: string;
@@ -79,6 +86,7 @@ export interface UserProfile {
   createdAt?: string;
   completedChecklistKeys: string[];
   questionProgress?: QuestionProgressEntry[];
+  videoProgress?: VideoProgressEntry[];
 }
 
 export interface QuestionOption {
@@ -334,4 +342,109 @@ export interface ContactPayload {
 export interface ContactResponse {
   ok: boolean;
   message: string;
+}
+
+export type VideoPlatform = "portal-obmep" | "youtube" | "khan-academy" | "outro";
+export type VideoFormat = "aula" | "curso";
+export type VideoDurationBucket = "curta" | "media" | "longa";
+
+export interface VideoLessonItem {
+  _id: string;
+  title: string;
+  description: string;
+  url: string;
+  platform: VideoPlatform;
+  author: string;
+  authorUrl?: string;
+  area: ExamArea;
+  topic: string;
+  olympiads: string[];
+  difficulty: QuestionDifficulty;
+  format: VideoFormat;
+  durationMinutes: number;
+  language?: string;
+  published?: boolean;
+}
+
+export interface VideosResponse {
+  items: VideoLessonItem[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  filters?: {
+    topics: string[];
+    platforms: VideoPlatform[];
+    formats: VideoFormat[];
+    difficulties: QuestionDifficulty[];
+    areas: ExamArea[];
+    olympiads: string[];
+  };
+}
+
+export type SimuladoOlympiadMode =
+  | "mandacaru"
+  | "canguru"
+  | "obmep"
+  | "obm"
+  | "geral"
+  | "misto";
+
+export interface SimuladoQuestionsResponse {
+  items: QuestionItem[];
+  totalAvailable: number;
+  requested: number;
+}
+
+export interface SimuladoAnswerItem {
+  questionId: string;
+  selectedOption: string;
+  correct: boolean;
+  topic: string;
+  difficulty: QuestionDifficulty;
+}
+
+export interface SimuladoTopicBreakdown {
+  topic: string;
+  total: number;
+  correct: number;
+  accuracyPercent: number;
+}
+
+export interface SimuladoDifficultyBreakdown {
+  difficulty: QuestionDifficulty;
+  total: number;
+  correct: number;
+  accuracyPercent: number;
+}
+
+export interface SimuladoAttemptItem {
+  _id: string;
+  title: string;
+  olympiad: SimuladoOlympiadMode;
+  level?: string;
+  difficulty: "todas" | QuestionDifficulty;
+  questionIds: string[];
+  answers: SimuladoAnswerItem[];
+  totalQuestions: number;
+  correctCount: number;
+  accuracyPercent: number;
+  timerEnabled: boolean;
+  timeLimitSeconds: number | null;
+  elapsedSeconds: number;
+  byTopic: SimuladoTopicBreakdown[];
+  byDifficulty: SimuladoDifficultyBreakdown[];
+  completedAt: string;
+}
+
+export interface SimuladoSubmitPayload {
+  title: string;
+  olympiad: SimuladoOlympiadMode;
+  level?: string;
+  difficulty?: "todas" | QuestionDifficulty;
+  questionIds: string[];
+  answers: Array<{ questionId: string; selectedOption: string }>;
+  timerEnabled?: boolean;
+  timeLimitSeconds?: number | null;
+  elapsedSeconds?: number;
 }

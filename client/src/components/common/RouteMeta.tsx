@@ -145,16 +145,14 @@ const EXACT_ROUTE_META: Record<string, DocumentMetaConfig> = {
       "Guia prático dos Modelos 1 a 7 da OBAFOG, desafios de lançamento, regras de segurança e checklist salvo automaticamente para preparar seu foguete.",
   },
   "/atividades/simulados": {
-    title: "Simulados (Em breve) — PreparOlímpia",
+    title: "Simulados Cronometrados — PreparOlímpia",
     description:
-      "Treinos cronometrados em preparação para simular a experiência real de prova e acompanhar evolução.",
-    robots: "noindex, follow",
+      "Monte simulados por olimpíada ou mistos com cronômetro opcional, resumo de desempenho por tema e dificuldade e revisão comentada com KaTeX.",
   },
   "/atividades/videoaulas": {
-    title: "Videoaulas e Cursos Gratuitos (Em breve) — PreparOlímpia",
+    title: "Videoaulas e Cursos Gratuitos — PreparOlímpia",
     description:
-      "Curadoria em preparação de aulas e cursos gratuitos externos organizados por tema e nível.",
-    robots: "noindex, follow",
+      "Curadoria de aulas e cursos gratuitos externos (Portal da OBMEP, YouTube, Khan Academy) com crédito aos autores e filtros por conteúdo, dificuldade e duração.",
   },
   "/comunidade/ranking": {
     title: "Ranking Geral (Em breve) — PreparOlímpia",

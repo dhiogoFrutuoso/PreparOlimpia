@@ -8,7 +8,11 @@ import {
   type ReactNode,
 } from "react";
 import { api } from "../lib/api";
-import type { QuestionProgressEntry, UserProfile } from "../types";
+import type {
+  QuestionProgressEntry,
+  UserProfile,
+  VideoProgressEntry,
+} from "../types";
 
 interface AuthContextValue {
   user: UserProfile | null;
@@ -35,13 +39,21 @@ interface AuthContextValue {
   ) => void;
   getQuestionProgress: (questionId: string) => QuestionProgressEntry | undefined;
   clearQuestionProgress: () => void;
+  videoProgress: VideoProgressEntry[];
+  videoSyncStatus: "idle" | "saving" | "saved" | "error";
+  toggleVideoWatched: (videoId: string) => void;
+  toggleVideoSaved: (videoId: string) => void;
+  getVideoProgress: (videoId: string) => VideoProgressEntry | undefined;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 const LOCAL_CHECKLIST_KEY = "preparolimpia_checklist_v1";
 const LOCAL_PROGRESS_KEY = "preparolimpia_question_progress_v1";
+const LOCAL_VIDEO_PROGRESS_KEY = "preparolimpia_video_progress_v1";
+const LOCAL_SIMULADO_HISTORY_KEY = "preparolimpia_simulado_history_v1";
 const LEGACY_TOKEN_KEY = "preparolimpia_token";
 const MAX_LOCAL_PROGRESS = 500;
+const MAX_LOCAL_VIDEOS = 500;
 
 function loadLocalChecklist(): string[] {
   try {
@@ -87,6 +99,37 @@ function saveLocalProgress(entries: QuestionProgressEntry[]): void {
   }
 }
 
+function isValidVideoProgressEntry(item: unknown): item is VideoProgressEntry {
+  if (!item || typeof item !== "object") return false;
+  const candidate = item as Record<string, unknown>;
+  return (
+    typeof candidate.videoId === "string" &&
+    candidate.videoId.length > 0 &&
+    typeof candidate.watched === "boolean" &&
+    typeof candidate.saved === "boolean" &&
+    typeof candidate.updatedAt === "string"
+  );
+}
+
+function loadLocalVideoProgress(): VideoProgressEntry[] {
+  try {
+    const raw = localStorage.getItem(LOCAL_VIDEO_PROGRESS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(isValidVideoProgressEntry).slice(-MAX_LOCAL_VIDEOS);
+  } catch {
+    return [];
+  }
+}
+
+function saveLocalVideoProgress(entries: VideoProgressEntry[]): void {
+  try {
+    localStorage.setItem(LOCAL_VIDEO_PROGRESS_KEY, JSON.stringify(entries));
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -96,11 +139,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [progressSyncStatus, setProgressSyncStatus] = useState<
     "idle" | "saving" | "saved" | "error"
   >("idle");
+  const [videoProgress, setVideoProgress] = useState<VideoProgressEntry[]>(
+    loadLocalVideoProgress
+  );
+  const [videoSyncStatus, setVideoSyncStatus] = useState<
+    "idle" | "saving" | "saved" | "error"
+  >("idle");
   const progressRef = useRef<QuestionProgressEntry[]>(questionProgress);
+  const videoProgressRef = useRef<VideoProgressEntry[]>(videoProgress);
 
   useEffect(() => {
     progressRef.current = questionProgress;
   }, [questionProgress]);
+
+  useEffect(() => {
+    videoProgressRef.current = videoProgress;
+  }, [videoProgress]);
 
   useEffect(() => {
     // Limpa eventual token legado do localStorage após migração para cookie HttpOnly.
@@ -118,10 +172,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const remoteProgress = Array.isArray(res.user.questionProgress)
           ? res.user.questionProgress
           : [];
+        const remoteVideos = Array.isArray(res.user.videoProgress)
+          ? res.user.videoProgress
+          : [];
         setUser(res.user);
         setCheckedKeys(res.user.completedChecklistKeys || []);
         progressRef.current = remoteProgress;
         setQuestionProgress(remoteProgress);
+        videoProgressRef.current = remoteVideos;
+        setVideoProgress(remoteVideos);
       })
       .catch(() => {
         if (!cancelled) {
@@ -145,11 +204,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const remoteProgress = Array.isArray(res.user.questionProgress)
         ? res.user.questionProgress
         : [];
+      const remoteVideos = Array.isArray(res.user.videoProgress)
+        ? res.user.videoProgress
+        : [];
       setUser(res.user);
       setCheckedKeys(res.user.completedChecklistKeys || []);
       progressRef.current = remoteProgress;
       setQuestionProgress(remoteProgress);
       setProgressSyncStatus("idle");
+      videoProgressRef.current = remoteVideos;
+      setVideoProgress(remoteVideos);
+      setVideoSyncStatus("idle");
     },
     []
   );
@@ -172,11 +237,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const remoteProgress = Array.isArray(res.user.questionProgress)
         ? res.user.questionProgress
         : [];
+      const remoteVideos = Array.isArray(res.user.videoProgress)
+        ? res.user.videoProgress
+        : [];
       setUser(res.user);
       setCheckedKeys(res.user.completedChecklistKeys || []);
       progressRef.current = remoteProgress;
       setQuestionProgress(remoteProgress);
       setProgressSyncStatus("idle");
+      videoProgressRef.current = remoteVideos;
+      setVideoProgress(remoteVideos);
+      setVideoSyncStatus("idle");
     },
     []
   );
@@ -186,10 +257,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const remoteProgress = Array.isArray(res.user.questionProgress)
       ? res.user.questionProgress
       : [];
+    const remoteVideos = Array.isArray(res.user.videoProgress)
+      ? res.user.videoProgress
+      : [];
     setUser(res.user);
     setCheckedKeys(res.user.completedChecklistKeys || []);
     progressRef.current = remoteProgress;
     setQuestionProgress(remoteProgress);
+    videoProgressRef.current = remoteVideos;
+    setVideoProgress(remoteVideos);
   }, []);
 
   const updateProfile = useCallback(
@@ -207,6 +283,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         localStorage.removeItem(LOCAL_CHECKLIST_KEY);
         localStorage.removeItem(LOCAL_PROGRESS_KEY);
+        localStorage.removeItem(LOCAL_VIDEO_PROGRESS_KEY);
+        localStorage.removeItem(LOCAL_SIMULADO_HISTORY_KEY);
       } catch {
         // ignore storage errors
       }
@@ -215,6 +293,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       progressRef.current = [];
       setQuestionProgress([]);
       setProgressSyncStatus("idle");
+      videoProgressRef.current = [];
+      setVideoProgress([]);
+      setVideoSyncStatus("idle");
       return res.message;
     },
     []
@@ -231,6 +312,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       progressRef.current = localProgress;
       setQuestionProgress(localProgress);
       setProgressSyncStatus("idle");
+      const localVideos = loadLocalVideoProgress();
+      videoProgressRef.current = localVideos;
+      setVideoProgress(localVideos);
+      setVideoSyncStatus("idle");
     }
   }, []);
 
@@ -327,6 +412,73 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     persistProgress([]);
   }, [persistProgress]);
 
+  const persistVideoProgress = useCallback(
+    (next: VideoProgressEntry[]) => {
+      videoProgressRef.current = next;
+      setVideoProgress(next);
+
+      if (!user) {
+        saveLocalVideoProgress(next);
+        setVideoSyncStatus("idle");
+        return;
+      }
+
+      setVideoSyncStatus("saving");
+      api
+        .saveVideoProgress(next)
+        .then((res) => {
+          setVideoSyncStatus("saved");
+          if (Array.isArray(res.videoProgress)) {
+            videoProgressRef.current = res.videoProgress;
+            setVideoProgress(res.videoProgress);
+          }
+        })
+        .catch(() => {
+          saveLocalVideoProgress(next);
+          setVideoSyncStatus("error");
+        });
+    },
+    [user]
+  );
+
+  const updateVideoFlag = useCallback(
+    (videoId: string, field: "watched" | "saved") => {
+      const existing = videoProgressRef.current.find(
+        (item) => item.videoId === videoId
+      );
+      const nextEntry: VideoProgressEntry = {
+        videoId,
+        watched: field === "watched" ? !existing?.watched : Boolean(existing?.watched),
+        saved: field === "saved" ? !existing?.saved : Boolean(existing?.saved),
+        updatedAt: new Date().toISOString(),
+      };
+      const filtered = videoProgressRef.current.filter(
+        (item) => item.videoId !== videoId
+      );
+      const next =
+        nextEntry.watched || nextEntry.saved
+          ? [...filtered, nextEntry].slice(-MAX_LOCAL_VIDEOS)
+          : filtered;
+      persistVideoProgress(next);
+    },
+    [persistVideoProgress]
+  );
+
+  const toggleVideoWatched = useCallback(
+    (videoId: string) => updateVideoFlag(videoId, "watched"),
+    [updateVideoFlag]
+  );
+
+  const toggleVideoSaved = useCallback(
+    (videoId: string) => updateVideoFlag(videoId, "saved"),
+    [updateVideoFlag]
+  );
+
+  const getVideoProgress = useCallback(
+    (videoId: string) => videoProgress.find((item) => item.videoId === videoId),
+    [videoProgress]
+  );
+
   return (
     <AuthContext.Provider
       value={{
@@ -346,6 +498,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         recordQuestionProgress,
         getQuestionProgress,
         clearQuestionProgress,
+        videoProgress,
+        videoSyncStatus,
+        toggleVideoWatched,
+        toggleVideoSaved,
+        getVideoProgress,
       }}
     >
       {children}

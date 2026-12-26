@@ -29,6 +29,30 @@ const questionProgressEntrySchema = new mongoose.Schema(
   { _id: false }
 );
 
+const videoProgressEntrySchema = new mongoose.Schema(
+  {
+    videoId: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 64,
+    },
+    watched: {
+      type: Boolean,
+      default: false,
+    },
+    saved: {
+      type: Boolean,
+      default: false,
+    },
+    updatedAt: {
+      type: Date,
+      default: Date.now,
+    },
+  },
+  { _id: false }
+);
+
 const userSchema = new mongoose.Schema(
   {
     name: {
@@ -112,6 +136,10 @@ const userSchema = new mongoose.Schema(
     },
     questionProgress: {
       type: [questionProgressEntrySchema],
+      default: [],
+    },
+    videoProgress: {
+      type: [videoProgressEntrySchema],
       default: [],
     },
   },

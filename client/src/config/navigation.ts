@@ -191,14 +191,12 @@ export const ATIVIDADES_EXTRAS_ITEMS: NavItem[] = [
     to: "/atividades/simulados",
     description: "Treinos cronometrados para testar ritmo e estratégia de prova.",
     icon: "clock",
-    comingSoon: true,
   },
   {
     label: "Videoaulas e cursos",
     to: "/atividades/videoaulas",
     description: "Curadoria de aulas e cursos gratuitos organizados por tema.",
     icon: "play",
-    comingSoon: true,
   },
 ];
 

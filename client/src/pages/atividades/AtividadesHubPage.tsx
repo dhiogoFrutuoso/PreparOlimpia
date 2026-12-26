@@ -1,5 +1,4 @@
 import { CategoryCard } from "../../components/common/CategoryCard";
-import { ComingSoonBadge } from "../../components/common/ComingSoonBadge";
 import { Breadcrumb } from "../../components/layout/Breadcrumb";
 import { ATIVIDADES_EXTRAS_ITEMS } from "../../config/navigation";
 
@@ -44,7 +43,6 @@ export function AtividadesHubPage() {
       <div className="section-block">
         <div className="section-title-row">
           <h2 className="section-heading">Recursos complementares</h2>
-          <ComingSoonBadge compact />
         </div>
         <div className="category-grid two-col">
           {ATIVIDADES_EXTRAS_ITEMS.map((item) => (

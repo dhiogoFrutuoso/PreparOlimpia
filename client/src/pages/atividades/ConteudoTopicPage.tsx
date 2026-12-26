@@ -1,22 +1,33 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   LuArrowLeft,
+  LuArrowRight,
+  LuBookmark,
+  LuBookmarkCheck,
+  LuCheck,
+  LuClock,
   LuExternalLink,
   LuFileCheck2,
   LuFileText,
   LuFilterX,
   LuLightbulb,
+  LuPlay,
+  LuShuffle,
   LuX,
 } from "react-icons/lu";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Breadcrumb } from "../../components/layout/Breadcrumb";
 import { MATEMATICA_TOPICOS } from "../../config/navigation";
+import { useAuth } from "../../context/AuthContext";
+import { MATH_TOPIC_GUIDES } from "../../data/topicGuides";
 import { api } from "../../lib/api";
 import type {
   ExamFacetOption,
   ExamQuestionFacets,
   ExamQuestionTagItem,
   QuestionDifficulty,
+  VideoLessonItem,
+  VideoPlatform,
 } from "../../types";
 
 type FilterKey =
@@ -41,6 +52,20 @@ const DIFFICULTY_LABELS: Record<QuestionDifficulty, string> = {
   medio: "Média",
   dificil: "Difícil",
 };
+
+const VIDEO_PLATFORM_LABELS: Record<VideoPlatform, string> = {
+  "portal-obmep": "Portal da OBMEP",
+  youtube: "YouTube",
+  "khan-academy": "Khan Academy",
+  outro: "Portal oficial",
+};
+
+function formatVideoMinutes(minutes: number): string {
+  if (minutes < 60) return `${minutes} min`;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return m === 0 ? `${h}h` : `${h}h ${m}min`;
+}
 
 const TOPIC_LABELS: Record<string, string> = Object.fromEntries(
   MATEMATICA_TOPICOS.map((t) => [t.slug, t.label])
@@ -113,7 +138,14 @@ const EMPTY_FACETS: ExamQuestionFacets = {
 export function ConteudoTopicPage() {
   const { slug } = useParams<{ slug: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
+  const { toggleVideoWatched, toggleVideoSaved, getVideoProgress } = useAuth();
   const topicMeta = MATEMATICA_TOPICOS.find((item) => item.slug === slug);
+  const topicGuide = topicMeta ? MATH_TOPIC_GUIDES[topicMeta.slug] : undefined;
+
+  const [recommendedVideos, setRecommendedVideos] = useState<VideoLessonItem[]>([]);
+  const [videosStatus, setVideosStatus] = useState<"loading" | "ready" | "error">(
+    "loading"
+  );
 
   const selectedOlympiads = useMemo(
     () => parseParamList(searchParams.get("olympiad")).map((v) => v.toLowerCase()),
@@ -235,6 +267,27 @@ export function ConteudoTopicPage() {
     phaseParam,
     difficultyParam,
   ]);
+
+  useEffect(() => {
+    if (!topicMeta) return;
+    let cancelled = false;
+    setVideosStatus("loading");
+    api
+      .getVideos({ topic: topicMeta.slug, limit: "4" })
+      .then((res) => {
+        if (cancelled) return;
+        setRecommendedVideos(res.items);
+        setVideosStatus("ready");
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setRecommendedVideos([]);
+        setVideosStatus("error");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [topicMeta]);
 
   function addFilterValue(key: FilterKey, value: string) {
     if (!value) return;
@@ -455,6 +508,62 @@ export function ConteudoTopicPage() {
           </Link>
         ))}
       </nav>
+
+      {topicGuide && (
+        <section
+          className="topic-guide-band"
+          aria-labelledby="topic-guide-heading"
+        >
+          <div className="topic-guide-main">
+            <h2 id="topic-guide-heading" className="topic-guide-heading">
+              Resumo rápido do tema
+            </h2>
+            <p className="topic-guide-summary">{topicGuide.summary}</p>
+            <div className="topic-guide-grid">
+              <div>
+                <h3 className="topic-guide-subheading">Conceitos-chave</h3>
+                <ul className="topic-guide-list">
+                  {topicGuide.keyConcepts.map((concept) => (
+                    <li key={concept}>{concept}</li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h3 className="topic-guide-subheading">Dicas de prova</h3>
+                <ul className="topic-guide-list">
+                  {topicGuide.examTips.map((tip) => (
+                    <li key={tip}>{tip}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div className="topic-quick-links" aria-label="Atalhos de estudo do tema">
+            <Link
+              to={`/atividades/matematica/mistos?topic=${topicMeta.slug}`}
+              className="btn-topic-primary"
+            >
+              <LuShuffle className="inline-icon" aria-hidden="true" />
+              <span>Questões autorais de {topicMeta.label}</span>
+            </Link>
+            <Link
+              to={`/atividades/simulados?topic=${topicMeta.slug}`}
+              className="btn-topic-secondary"
+            >
+              <LuClock className="inline-icon" aria-hidden="true" />
+              <span>Montar simulado</span>
+            </Link>
+            <Link
+              to={`/atividades/videoaulas?topic=${topicMeta.slug}`}
+              className="btn-topic-secondary"
+            >
+              <LuPlay className="inline-icon" aria-hidden="true" />
+              <span>Ver videoaulas do tema</span>
+            </Link>
+          </div>
+        </section>
+      )}
 
       <div
         className="faceted-filters"
@@ -677,6 +786,111 @@ export function ConteudoTopicPage() {
           </ul>
         </div>
       )}
+
+      <section
+        className="topic-recommended-videos"
+        aria-labelledby="topic-videos-heading"
+      >
+        <div className="topic-videos-header">
+          <div>
+            <h2 id="topic-videos-heading" className="section-heading">
+              Videoaulas e cursos recomendados
+            </h2>
+            <p className="topic-videos-lead">
+              Aulas gratuitas externas sobre {topicMeta.label}, com crédito aos
+              autores.
+            </p>
+          </div>
+          <Link
+            to={`/atividades/videoaulas?topic=${topicMeta.slug}`}
+            className="btn-exam-link"
+          >
+            <span>Ver todas</span>
+            <LuArrowRight className="inline-icon" aria-hidden="true" />
+          </Link>
+        </div>
+
+        {videosStatus === "loading" && (
+          <p className="topic-videos-note">Carregando recomendações...</p>
+        )}
+
+        {videosStatus === "ready" && recommendedVideos.length > 0 && (
+          <ul className="topic-video-list">
+            {recommendedVideos.map((video) => {
+              const prog = getVideoProgress(video._id);
+              const isWatched = Boolean(prog?.watched);
+              const isSaved = Boolean(prog?.saved);
+              return (
+                <li key={video._id} className="topic-video-item">
+                  <div className="video-lesson-meta">
+                    <span className="video-format-tag">
+                      {video.format === "curso" ? "Curso" : "Aula"}
+                    </span>
+                    <span className="meta-tag">
+                      {VIDEO_PLATFORM_LABELS[video.platform] || video.platform}
+                    </span>
+                    <span className="video-duration-tag tabular-num">
+                      <LuClock className="inline-icon" aria-hidden="true" />
+                      <span>{formatVideoMinutes(video.durationMinutes)}</span>
+                    </span>
+                  </div>
+                  <h3>{video.title}</h3>
+                  <p className="video-author-credit">
+                    Crédito: <strong>{video.author}</strong>
+                  </p>
+                  <div className="video-lesson-actions">
+                    <a
+                      href={video.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-exam-primary"
+                    >
+                      <LuPlay className="inline-icon" aria-hidden="true" />
+                      <span>Abrir aula</span>
+                    </a>
+                    <button
+                      type="button"
+                      className={`btn-video-toggle${isWatched ? " is-active-watched" : ""}`}
+                      aria-pressed={isWatched}
+                      onClick={() => toggleVideoWatched(video._id)}
+                    >
+                      <LuCheck className="inline-icon" aria-hidden="true" />
+                      <span>{isWatched ? "Assistida" : "Marcar assistida"}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={`btn-video-toggle${isSaved ? " is-active-saved" : ""}`}
+                      aria-pressed={isSaved}
+                      onClick={() => toggleVideoSaved(video._id)}
+                    >
+                      {isSaved ? (
+                        <LuBookmarkCheck className="inline-icon" aria-hidden="true" />
+                      ) : (
+                        <LuBookmark className="inline-icon" aria-hidden="true" />
+                      )}
+                      <span>{isSaved ? "Salva" : "Salvar"}</span>
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+
+        {(videosStatus === "error" ||
+          (videosStatus === "ready" && recommendedVideos.length === 0)) && (
+          <p className="topic-videos-note">
+            Consulte a página de{" "}
+            <Link
+              to={`/atividades/videoaulas?topic=${topicMeta.slug}`}
+              className="legal-inline-link"
+            >
+              videoaulas e cursos gratuitos
+            </Link>{" "}
+            para ver a curadoria completa deste tema.
+          </p>
+        )}
+      </section>
 
       <div className="back-wrap">
         <Link to="/atividades/matematica/conteudos" className="btn-back">

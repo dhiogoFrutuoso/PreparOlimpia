@@ -20,6 +20,10 @@ import {
   verifyAuthToken,
   type AuthenticatedRequest,
 } from "../middleware/auth.js";
+import {
+  MAX_VIDEO_PROGRESS_ENTRIES,
+  videoProgressSchema,
+} from "../lib/videoSchemas.js";
 import { apiWriteLimiter, authGeneralLimiter, authStrictLimiter } from "../middleware/rateLimit.js";
 import { User } from "../models/User.js";
 
@@ -164,6 +168,27 @@ function serializeProgressEntry(entry: SerializableProgressEntry) {
   };
 }
 
+interface SerializableVideoProgressEntry {
+  videoId: string;
+  watched?: boolean | null;
+  saved?: boolean | null;
+  updatedAt?: Date | string | null;
+}
+
+function serializeVideoProgressEntry(entry: SerializableVideoProgressEntry) {
+  return {
+    videoId: entry.videoId,
+    watched: Boolean(entry.watched),
+    saved: Boolean(entry.saved),
+    updatedAt:
+      entry.updatedAt instanceof Date
+        ? entry.updatedAt.toISOString()
+        : typeof entry.updatedAt === "string" && !Number.isNaN(Date.parse(entry.updatedAt))
+          ? new Date(entry.updatedAt).toISOString()
+          : new Date().toISOString(),
+  };
+}
+
 function serializeUser(user: {
   _id: { toString(): string };
   name: string;
@@ -174,6 +199,7 @@ function serializeUser(user: {
   createdAt?: Date | string | null;
   completedChecklistKeys: string[];
   questionProgress?: SerializableProgressEntry[];
+  videoProgress?: SerializableVideoProgressEntry[];
 }) {
   return {
     id: user._id.toString(),
@@ -190,6 +216,7 @@ function serializeUser(user: {
           : undefined,
     completedChecklistKeys: user.completedChecklistKeys,
     questionProgress: (user.questionProgress || []).map(serializeProgressEntry),
+    videoProgress: (user.videoProgress || []).map(serializeVideoProgressEntry),
   };
 }
 
@@ -665,6 +692,7 @@ authRouter.get(
       },
       completedChecklistKeys: user.completedChecklistKeys || [],
       questionProgress: progress,
+      videoProgress: (user.videoProgress || []).map(serializeVideoProgressEntry),
     };
 
     const dateStamp = new Date().toISOString().slice(0, 10);
@@ -842,6 +870,64 @@ authRouter.put(
 
     res.json({
       questionProgress: (updated.questionProgress || []).map(serializeProgressEntry),
+    });
+  }
+);
+
+authRouter.put(
+  "/me/videos",
+  apiWriteLimiter,
+  requireDatabase,
+  requireAuth,
+  async (req: AuthenticatedRequest, res) => {
+    const parsed = videoProgressSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        error:
+          parsed.error.issues[0]?.message ||
+          "Histórico de videoaulas inválido.",
+      });
+      return;
+    }
+
+    const now = Date.now();
+    const byVideoId = new Map<
+      string,
+      { videoId: string; watched: boolean; saved: boolean; updatedAt: Date }
+    >();
+
+    for (const entry of parsed.data.entries) {
+      if (!entry.watched && !entry.saved) {
+        byVideoId.delete(entry.videoId);
+        continue;
+      }
+      const parsedTime = entry.updatedAt ? Date.parse(entry.updatedAt) : now;
+      const clampedTime = Math.min(parsedTime, now);
+      byVideoId.set(entry.videoId, {
+        videoId: entry.videoId,
+        watched: Boolean(entry.watched),
+        saved: Boolean(entry.saved),
+        updatedAt: new Date(clampedTime),
+      });
+    }
+
+    const normalized = Array.from(byVideoId.values()).slice(
+      -MAX_VIDEO_PROGRESS_ENTRIES
+    );
+
+    const updated = await User.findByIdAndUpdate(
+      req.user!.sub,
+      { videoProgress: normalized },
+      { new: true }
+    ).lean();
+
+    if (!updated) {
+      res.status(404).json({ error: "Usuário não encontrado." });
+      return;
+    }
+
+    res.json({
+      videoProgress: (updated.videoProgress || []).map(serializeVideoProgressEntry),
     });
   }
 );

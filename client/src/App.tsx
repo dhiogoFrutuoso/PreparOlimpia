@@ -70,6 +70,16 @@ const ObafogAtividadesPage = lazy(() =>
     default: m.ObafogAtividadesPage,
   }))
 );
+const VideoaulasPage = lazy(() =>
+  import("./pages/atividades/VideoaulasPage").then((m) => ({
+    default: m.VideoaulasPage,
+  }))
+);
+const SimuladosPage = lazy(() =>
+  import("./pages/atividades/SimuladosPage").then((m) => ({
+    default: m.SimuladosPage,
+  }))
+);
 const AuthPage = lazy(() =>
   import("./pages/AuthPage").then((m) => ({ default: m.AuthPage }))
 );
@@ -302,50 +312,8 @@ export function App() {
                 <Route path="/atividades/astronomia/obafog" element={<ObafogAtividadesPage />} />
 
                 {/* Recursos extras */}
-                <Route
-                  path="/atividades/simulados"
-                  element={
-                    <ComingSoonPage
-                      title="Simulados"
-                      description="Treinos cronometrados para simular a experiência real de prova e medir sua evolução."
-                      icon="clock"
-                      plannedFeatures={[
-                        "Simulados por olimpíada ou mistos.",
-                        "Cronômetro e resumo de desempenho ao final.",
-                        "Histórico de tentativas na sua conta.",
-                      ]}
-                      breadcrumbs={[
-                        { label: "Início", to: "/" },
-                        { label: "Atividades", to: "/atividades" },
-                        { label: "Simulados" },
-                      ]}
-                      backTo="/atividades"
-                      backLabel="Voltar para Atividades"
-                    />
-                  }
-                />
-                <Route
-                  path="/atividades/videoaulas"
-                  element={
-                    <ComingSoonPage
-                      title="Videoaulas e Cursos Gratuitos"
-                      description="Curadoria organizada de aulas e cursos gratuitos externos por assunto, nível e prova."
-                      icon="play"
-                      plannedFeatures={[
-                        "Recomendações filtráveis por conteúdo e dificuldade.",
-                        "Links diretos para plataformas gratuitas com crédito aos autores.",
-                        "Opção de marcar aulas como assistidas ou salvas.",
-                      ]}
-                      breadcrumbs={[
-                        { label: "Início", to: "/" },
-                        { label: "Atividades", to: "/atividades" },
-                        { label: "Videoaulas e cursos" },
-                      ]}
-                      backTo="/atividades"
-                      backLabel="Voltar para Atividades"
-                    />
-                  }
-                />
+                <Route path="/atividades/simulados" element={<SimuladosPage />} />
+                <Route path="/atividades/videoaulas" element={<VideoaulasPage />} />
 
                 {/* Comunidade */}
                 <Route

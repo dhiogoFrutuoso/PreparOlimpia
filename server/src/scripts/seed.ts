@@ -2,10 +2,12 @@ import mongoose from "mongoose";
 import { connectDatabase } from "../config/db.js";
 import { AUTHOR_QUESTIONS_SEED } from "../data/authorQuestionsSeed.js";
 import { EXAM_QUESTION_TAGS_SEED, PAST_EXAMS_SEED } from "../data/pastExamsSeed.js";
+import { VIDEO_LESSONS_SEED } from "../data/videoLessonsSeed.js";
 import { ExamQuestionTag } from "../models/ExamQuestionTag.js";
 import { PastExam } from "../models/PastExam.js";
 import { Question } from "../models/Question.js";
 import { User } from "../models/User.js";
+import { VideoLesson } from "../models/VideoLesson.js";
 
 // ID determinístico usado apenas caso o seed rode antes de existir qualquer usuário admin.
 const FALLBACK_SEED_CREATOR_ID = new mongoose.Types.ObjectId("000000000000000000000001");
@@ -115,8 +117,38 @@ async function runSeed() {
     await Question.bulkWrite(authorOps, { ordered: false });
   }
 
+  const videoOps = VIDEO_LESSONS_SEED.map((video) => ({
+    updateOne: {
+      filter: {
+        title: video.title,
+        topic: video.topic,
+        platform: video.platform,
+      },
+      update: {
+        $set: {
+          description: video.description,
+          url: video.url,
+          author: video.author,
+          authorUrl: video.authorUrl || "",
+          area: video.area,
+          olympiads: video.olympiads,
+          difficulty: video.difficulty,
+          format: video.format,
+          durationMinutes: video.durationMinutes,
+          language: video.language || "pt-BR",
+          published: video.published,
+        },
+      },
+      upsert: true,
+    },
+  }));
+
+  if (videoOps.length > 0) {
+    await VideoLesson.bulkWrite(videoOps, { ordered: false });
+  }
+
   console.log(
-    `[Seed] Concluído: ${examOps.length} provas antigas, ${tagOps.length} questões mapeadas e ${authorOps.length} questões autorais sincronizadas.`
+    `[Seed] Concluído: ${examOps.length} provas antigas, ${tagOps.length} questões mapeadas, ${authorOps.length} questões autorais e ${videoOps.length} videoaulas/cursos sincronizados.`
   );
   await mongoose.disconnect();
 }

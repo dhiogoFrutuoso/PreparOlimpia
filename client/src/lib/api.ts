@@ -19,7 +19,12 @@ import type {
   QuestionItem,
   QuestionProgressEntry,
   QuestionsResponse,
+  SimuladoAttemptItem,
+  SimuladoQuestionsResponse,
+  SimuladoSubmitPayload,
   UserProfile,
+  VideoProgressEntry,
+  VideosResponse,
 } from "../types";
 
 const API_BASE = "/api";
@@ -87,6 +92,36 @@ export const api = {
     return request<QuestionsResponse>(
       `/questions${query ? `?${query}` : ""}`
     );
+  },
+  getVideos(params: Record<string, string> = {}) {
+    const query = new URLSearchParams(params).toString();
+    return request<VideosResponse>(`/videos${query ? `?${query}` : ""}`);
+  },
+  saveVideoProgress(entries: VideoProgressEntry[]) {
+    return request<{ videoProgress: VideoProgressEntry[] }>("/auth/me/videos", {
+      method: "PUT",
+      body: JSON.stringify({ entries }),
+    });
+  },
+  getSimuladoQuestions(params: Record<string, string> = {}) {
+    const query = new URLSearchParams(params).toString();
+    return request<SimuladoQuestionsResponse>(
+      `/simulados/questions${query ? `?${query}` : ""}`
+    );
+  },
+  getSimuladoAttempts() {
+    return request<{ items: SimuladoAttemptItem[] }>("/simulados/attempts");
+  },
+  submitSimuladoAttempt(payload: SimuladoSubmitPayload) {
+    return request<{ attempt: SimuladoAttemptItem }>("/simulados/attempts", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  deleteSimuladoAttempt(id: string) {
+    return request<{ ok: boolean }>(`/simulados/attempts/${id}`, {
+      method: "DELETE",
+    });
   },
   register(payload: {
     name: string;

@@ -1,0 +1,238 @@
+import { Router } from "express";
+import mongoose from "mongoose";
+import { QUESTION_DIFFICULTY_VALUES } from "../lib/questionSchemas.js";
+import { sanitizeText } from "../lib/security.js";
+import {
+  computeSimuladoBreakdown,
+  sanitizeSimuladoTitle,
+  submitSimuladoAttemptSchema,
+  type ScoredAnswerEntry,
+} from "../lib/simuladoSchemas.js";
+import {
+  requireAuth,
+  requireDatabase,
+  type AuthenticatedRequest,
+} from "../middleware/auth.js";
+import { apiWriteLimiter } from "../middleware/rateLimit.js";
+import { Question } from "../models/Question.js";
+import {
+  SIMULADO_OLYMPIADS,
+  SimuladoAttempt,
+} from "../models/SimuladoAttempt.js";
+
+export const simuladosRouter = Router();
+
+const NOT_DELETED_CLAUSE = {
+  $or: [{ deletedAt: null }, { deletedAt: { $exists: false } }],
+};
+
+function parsePositiveInt(
+  raw: unknown,
+  fallback: number,
+  min: number,
+  max: number
+): number | null {
+  if (raw === undefined || raw === null || raw === "") return fallback;
+  if (typeof raw !== "string") return null;
+  if (!/^\d+$/.test(raw.trim())) return null;
+  const value = Number.parseInt(raw.trim(), 10);
+  if (!Number.isFinite(value) || value < min || value > max) return null;
+  return value;
+}
+
+function shuffleArray<T>(list: T[]): T[] {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+// Public endpoint to assemble a timed simulado from published multiple-choice questions
+simuladosRouter.get("/questions", requireDatabase, async (req, res) => {
+  const filter: Record<string, unknown> = {
+    published: true,
+    type: "multipla_escolha",
+    correctOption: { $exists: true, $nin: ["", null] },
+    ...NOT_DELETED_CLAUSE,
+  };
+
+  if (typeof req.query.olympiad === "string" && req.query.olympiad.trim()) {
+    const olympiad = req.query.olympiad.trim().toLowerCase();
+    if (!(SIMULADO_OLYMPIADS as readonly string[]).includes(olympiad)) {
+      res.status(400).json({ error: "Olimpíada inválida." });
+      return;
+    }
+    if (olympiad !== "misto") {
+      filter.olympiad = olympiad;
+    }
+  }
+
+  if (typeof req.query.topic === "string" && req.query.topic.trim()) {
+    filter.topic = sanitizeText(req.query.topic).slice(0, 80);
+  }
+
+  if (typeof req.query.level === "string" && req.query.level.trim()) {
+    filter.level = sanitizeText(req.query.level).slice(0, 60);
+  }
+
+  if (typeof req.query.difficulty === "string" && req.query.difficulty.trim()) {
+    const difficulty = req.query.difficulty.trim().toLowerCase();
+    if (
+      difficulty !== "todas" &&
+      !(QUESTION_DIFFICULTY_VALUES as readonly string[]).includes(difficulty)
+    ) {
+      res.status(400).json({ error: "Dificuldade inválida." });
+      return;
+    }
+    if (difficulty !== "todas") {
+      filter.difficulty = difficulty;
+    }
+  }
+
+  const count = parsePositiveInt(req.query.count, 5, 1, 30);
+  if (count === null) {
+    res.status(400).json({ error: "Quantidade de questões inválida (1 a 30)." });
+    return;
+  }
+
+  const pool = await Question.find(filter).sort({ createdAt: -1 }).limit(100).lean();
+  const validPool = pool.filter(
+    (q) => Array.isArray(q.options) && q.options.length >= 2 && Boolean(q.correctOption)
+  );
+  const selected = shuffleArray(validPool).slice(0, count);
+
+  res.json({
+    items: selected,
+    totalAvailable: validPool.length,
+    requested: count,
+  });
+});
+
+// List authenticated user's simulado history
+simuladosRouter.get(
+  "/attempts",
+  requireDatabase,
+  requireAuth,
+  async (req: AuthenticatedRequest, res) => {
+    const items = await SimuladoAttempt.find({ userId: req.user!.sub })
+      .sort({ completedAt: -1 })
+      .limit(50)
+      .lean();
+
+    res.json({ items });
+  }
+);
+
+// Submit a simulado attempt; scoring is computed authoritatively on the server
+simuladosRouter.post(
+  "/attempts",
+  apiWriteLimiter,
+  requireDatabase,
+  requireAuth,
+  async (req: AuthenticatedRequest, res) => {
+    const parsed = submitSimuladoAttemptSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        error: parsed.error.issues[0]?.message || "Dados do simulado inválidos.",
+      });
+      return;
+    }
+
+    const uniqueIds = Array.from(new Set(parsed.data.questionIds));
+    const questions = await Question.find({
+      _id: { $in: uniqueIds },
+      published: true,
+      ...NOT_DELETED_CLAUSE,
+    }).lean();
+
+    const byId = new Map<string, (typeof questions)[number]>();
+    for (const q of questions) {
+      byId.set(String(q._id), q);
+    }
+
+    const selectedMap = new Map<string, string>();
+    for (const ans of parsed.data.answers) {
+      selectedMap.set(ans.questionId, ans.selectedOption.trim().toUpperCase());
+    }
+
+    const scoredAnswers: ScoredAnswerEntry[] = [];
+    for (const qId of uniqueIds) {
+      const q = byId.get(qId);
+      if (!q) continue;
+      const chosen = selectedMap.get(qId) || "";
+      const correctOpt = (q.correctOption || "").trim().toUpperCase();
+      const isCorrect = Boolean(chosen && correctOpt && chosen === correctOpt);
+      const difficulty =
+        q.difficulty === "facil" || q.difficulty === "dificil"
+          ? q.difficulty
+          : "medio";
+      scoredAnswers.push({
+        questionId: qId,
+        selectedOption: chosen,
+        correct: isCorrect,
+        topic: q.topic || "geral",
+        difficulty,
+      });
+    }
+
+    if (scoredAnswers.length === 0) {
+      res.status(400).json({
+        error: "Nenhuma questão válida encontrada para registrar o simulado.",
+      });
+      return;
+    }
+
+    const breakdown = computeSimuladoBreakdown(scoredAnswers);
+    const attempt = await SimuladoAttempt.create({
+      userId: req.user!.sub,
+      title: sanitizeSimuladoTitle(parsed.data.title),
+      olympiad: parsed.data.olympiad,
+      level: sanitizeText(parsed.data.level || "").slice(0, 60),
+      difficulty: parsed.data.difficulty || "todas",
+      questionIds: scoredAnswers.map((a) => a.questionId),
+      answers: scoredAnswers,
+      totalQuestions: breakdown.totalQuestions,
+      correctCount: breakdown.correctCount,
+      accuracyPercent: breakdown.accuracyPercent,
+      timerEnabled: Boolean(parsed.data.timerEnabled),
+      timeLimitSeconds: parsed.data.timerEnabled
+        ? parsed.data.timeLimitSeconds ?? null
+        : null,
+      elapsedSeconds: parsed.data.elapsedSeconds ?? 0,
+      byTopic: breakdown.byTopic,
+      byDifficulty: breakdown.byDifficulty,
+      completedAt: new Date(),
+    });
+
+    res.status(201).json({ attempt });
+  }
+);
+
+// Delete own simulado attempt (scoped strictly to req.user.sub against IDOR)
+simuladosRouter.delete(
+  "/attempts/:id",
+  apiWriteLimiter,
+  requireDatabase,
+  requireAuth,
+  async (req: AuthenticatedRequest, res) => {
+    const id = String(req.params.id);
+    if (!mongoose.isValidObjectId(id)) {
+      res.status(400).json({ error: "ID de tentativa inválido." });
+      return;
+    }
+
+    const deleted = await SimuladoAttempt.findOneAndDelete({
+      _id: id,
+      userId: req.user!.sub,
+    }).lean();
+
+    if (!deleted) {
+      res.status(404).json({ error: "Tentativa não encontrada." });
+      return;
+    }
+
+    res.json({ ok: true });
+  }
+);
