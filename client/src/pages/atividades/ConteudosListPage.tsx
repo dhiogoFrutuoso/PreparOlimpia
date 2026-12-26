@@ -12,7 +12,7 @@ export function ConteudosListPage() {
   useEffect(() => {
     let cancelled = false;
     api
-      .getExamQuestionsSummary()
+      .getExamQuestionsSummary({ area: "matematica" })
       .then((res) => {
         if (cancelled) return;
         setCounts(res.counts);

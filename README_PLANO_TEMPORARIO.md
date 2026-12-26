@@ -49,9 +49,9 @@
 - Remover `comingSoon: true` dos itens correspondentes quando forem publicados.
 
 ### OBA — Provas antigas e aba de Física (Astronomia e Astronáutica)
-- [ ] Popular o catálogo `PastExam` com **todas as provas antigas oficiais da OBA** disponíveis (anos, fases, níveis 1 a 4, gabaritos e portal oficial).
-- [ ] Criar/expandir a aba de **Física / Astronomia e Astronáutica** com questões mapeadas por conteúdo de acordo com o edital da OBA.
-- [ ] Como há muitos conteúdos, dividir o modelo e a interface em **6 categorias principais** (3 de Astronomia + 3 de Astronáutica), e dentro de cada uma permitir **filtrar por conteúdo específico** (subtópicos), no mesmo modelo facetado de Matemática:
+- [x] Popular o catálogo `PastExam` com **todas as provas antigas oficiais da OBA** disponíveis (anos, fases, níveis 1 a 4, gabaritos e portal oficial).
+- [x] Criar/expandir a aba de **Física / Astronomia e Astronáutica** com questões mapeadas por conteúdo de acordo com o edital da OBA.
+- [x] Como há muitos conteúdos, dividir o modelo e a interface em **6 categorias principais** (3 de Astronomia + 3 de Astronáutica), e dentro de cada uma permitir **filtrar por conteúdo específico** (subtópicos), no mesmo modelo facetado de Matemática:
 
 #### Categorias de Astronomia (3)
 1. **Astronomia — Base (Níveis 1 e 2)**
@@ -95,12 +95,12 @@
    - Satélites meteorológicos, sensoriamento remoto, ISS e telescópios espaciais (como Hubble e James Webb)
 
 ### OBAFOG
-- [ ] Popular guia completo da **OBAFOG** (`/olimpiadas/obafog`), níveis/categorias, regulamento, dicas e links oficiais de provas/materiais anteriores (`/olimpiadas/obafog/provas`).
-- [ ] Popular a seção de atividades da **OBAFOG** (`/atividades/astronomia/obafog`) com roteiros/desafios e checklist de preparação.
+- [x] Popular guia completo da **OBAFOG** (`/olimpiadas/obafog`), níveis/categorias, regulamento, dicas e links oficiais de provas/materiais anteriores (`/olimpiadas/obafog/provas`).
+- [x] Popular a seção de atividades da **OBAFOG** (`/atividades/astronomia/obafog`) com roteiros/desafios e checklist de preparação.
 
 ### Validação da Etapa 3
-- [ ] Atualizar `ExamQuestionTag` (e/ou criar campo de área/categoria e subtópico estruturado) e rotas `/api/exam-questions` sem quebrar os filtros de Matemática.
-- [ ] Rodar `npm run seed`, `npm run typecheck`, `npm run build` e testes E2E (`npm run test:e2e`).
+- [x] Atualizar `ExamQuestionTag` (e/ou criar campo de área/categoria e subtópico estruturado) e rotas `/api/exam-questions` sem quebrar os filtros de Matemática.
+- [x] Rodar `npm run seed`, `npm run typecheck`, `npm run build` e testes E2E (`npm run test:e2e`).
 
 ---
 

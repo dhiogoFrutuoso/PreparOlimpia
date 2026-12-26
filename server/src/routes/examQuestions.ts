@@ -8,8 +8,11 @@ import {
 } from "../middleware/auth.js";
 import { apiWriteLimiter } from "../middleware/rateLimit.js";
 import {
+  ALL_EXAM_TOPICS,
+  EXAM_AREAS,
   ExamQuestionTag,
   MATH_TOPICS,
+  OBA_TOPICS,
   QUESTION_DIFFICULTIES,
 } from "../models/ExamQuestionTag.js";
 import { PAST_EXAM_OLYMPIADS } from "../models/PastExam.js";
@@ -23,6 +26,7 @@ const urlSchema = z.string().trim().url().refine(
 
 const createExamQuestionSchema = z.object({
   pastExamId: z.string().trim().optional().nullable(),
+  area: z.enum(EXAM_AREAS).default("matematica"),
   olympiad: z.enum(PAST_EXAM_OLYMPIADS),
   year: z.number().int().min(1979).max(2100),
   phase: z.string().trim().min(1).max(60).default("1ª Fase"),
@@ -30,8 +34,8 @@ const createExamQuestionSchema = z.object({
   questionNumber: z.number().int().min(1).max(100),
   title: z.string().trim().min(3).max(160),
   summary: z.string().trim().max(400).default(""),
-  topic: z.enum(MATH_TOPICS),
-  subtopics: z.array(z.string().trim().min(1).max(60)).max(12).default([]),
+  topic: z.enum(ALL_EXAM_TOPICS),
+  subtopics: z.array(z.string().trim().min(1).max(80)).max(16).default([]),
   difficulty: z.enum(QUESTION_DIFFICULTIES).default("medio"),
   examPdfUrl: urlSchema,
   answerKeyUrl: urlSchema.or(z.literal("")).default(""),
@@ -43,19 +47,23 @@ const createExamQuestionSchema = z.object({
 const updateExamQuestionSchema = createExamQuestionSchema.partial();
 
 type FacetField =
+  | "area"
   | "olympiad"
   | "year"
   | "level"
   | "phase"
   | "topic"
+  | "subtopic"
   | "difficulty";
 
 interface ParsedExamQuestionFilters {
+  area: string[];
   olympiad: string[];
   year: number[];
   level: string[];
   phase: string[];
   topic: string[];
+  subtopic: string[];
   difficulty: string[];
 }
 
@@ -65,11 +73,13 @@ interface FacetCountRow<T extends string | number = string> {
 }
 
 interface RawFacetResult {
+  areas: FacetCountRow<string>[];
   olympiads: FacetCountRow<string>[];
   years: FacetCountRow<number>[];
   levels: FacetCountRow<string>[];
   phases: FacetCountRow<string>[];
   topics: FacetCountRow<string>[];
+  subtopics: FacetCountRow<string>[];
   difficulties: FacetCountRow<string>[];
   total: { count: number }[];
 }
@@ -94,17 +104,43 @@ function parseQueryList(raw: unknown): string[] {
   return values;
 }
 
+function parseAreaList(raw: unknown): { ok: true; areas: string[] } | { ok: false; error: string } {
+  const rawValues = parseQueryList(raw).map((item) => item.toLowerCase());
+  const areas: string[] = [];
+  for (const item of rawValues) {
+    if (item === "oba") {
+      if (!areas.includes("astronomia")) areas.push("astronomia");
+      if (!areas.includes("astronautica")) areas.push("astronautica");
+      continue;
+    }
+    if (!(EXAM_AREAS as readonly string[]).includes(item)) {
+      return { ok: false, error: "Área inválida." };
+    }
+    if (!areas.includes(item)) {
+      areas.push(item);
+    }
+  }
+  return { ok: true, areas };
+}
+
 function parseExamQuestionFilters(
   query: Record<string, unknown>
 ):
   | { ok: true; data: ParsedExamQuestionFilters }
   | { ok: false; error: string } {
+  const parsedAreas = parseAreaList(query.area);
+  if (!parsedAreas.ok) {
+    return parsedAreas;
+  }
+
   const rawTopics = parseQueryList(query.topic);
   for (const topic of rawTopics) {
-    if (!(MATH_TOPICS as readonly string[]).includes(topic)) {
+    if (!(ALL_EXAM_TOPICS as readonly string[]).includes(topic)) {
       return { ok: false, error: "Conteúdo inválido." };
     }
   }
+
+  const subtopics = parseQueryList(query.subtopic);
 
   const rawOlympiads = parseQueryList(query.olympiad).map((item) =>
     item.toLowerCase()
@@ -144,25 +180,53 @@ function parseExamQuestionFilters(
   return {
     ok: true,
     data: {
+      area: parsedAreas.areas,
       olympiad: olympiads,
       year: years,
       level: levels,
       phase: phases,
       topic: rawTopics,
+      subtopic: subtopics,
       difficulty: difficulties,
     },
   };
+}
+
+function buildAreaMatchClause(areas: string[]): Record<string, unknown> | null {
+  if (areas.length === 0) return null;
+  const includesMath = areas.includes("matematica");
+  if (includesMath && areas.length === 1) {
+    return {
+      $or: [{ area: "matematica" }, { area: { $exists: false } }],
+    };
+  }
+  if (includesMath) {
+    return {
+      $or: [{ area: { $in: areas } }, { area: { $exists: false } }],
+    };
+  }
+  return { area: areas.length === 1 ? areas[0] : { $in: areas } };
 }
 
 function buildMatchFilter(
   parsed: ParsedExamQuestionFilters,
   excludeField?: FacetField
 ): Record<string, unknown> {
-  const match: Record<string, unknown> = { published: true };
+  const clauses: Record<string, unknown>[] = [{ published: true }];
 
-  const assign = <T extends string | number>(field: FacetField, values: T[]) => {
+  if (excludeField !== "area") {
+    const areaClause = buildAreaMatchClause(parsed.area);
+    if (areaClause) clauses.push(areaClause);
+  }
+
+  const assign = <T extends string | number>(
+    field: Exclude<FacetField, "area" | "subtopic">,
+    values: T[]
+  ) => {
     if (field === excludeField || values.length === 0) return;
-    match[field] = values.length === 1 ? values[0] : { $in: values };
+    clauses.push({
+      [field]: values.length === 1 ? values[0] : { $in: values },
+    });
   };
 
   assign("olympiad", parsed.olympiad);
@@ -172,7 +236,16 @@ function buildMatchFilter(
   assign("topic", parsed.topic);
   assign("difficulty", parsed.difficulty);
 
-  return match;
+  if (excludeField !== "subtopic" && parsed.subtopic.length > 0) {
+    clauses.push({
+      subtopics:
+        parsed.subtopic.length === 1
+          ? parsed.subtopic[0]
+          : { $in: parsed.subtopic },
+    });
+  }
+
+  return clauses.length === 1 ? clauses[0] : { $and: clauses };
 }
 
 function mapFacetRows<T extends string | number>(
@@ -186,8 +259,11 @@ function mapFacetRows<T extends string | number>(
 }
 
 async function computeExamQuestionFacets(parsed: ParsedExamQuestionFilters) {
+  const areaOrder = new Map<string, number>(
+    EXAM_AREAS.map((area, index) => [area, index])
+  );
   const topicOrder = new Map<string, number>(
-    MATH_TOPICS.map((topic, index) => [topic, index])
+    ALL_EXAM_TOPICS.map((topic, index) => [topic, index])
   );
   const difficultyOrder = new Map<string, number>(
     QUESTION_DIFFICULTIES.map((diff, index) => [diff, index])
@@ -197,6 +273,15 @@ async function computeExamQuestionFacets(parsed: ParsedExamQuestionFilters) {
     { $match: { published: true } },
     {
       $facet: {
+        areas: [
+          { $match: buildMatchFilter(parsed, "area") },
+          {
+            $group: {
+              _id: { $ifNull: ["$area", "matematica"] },
+              count: { $sum: 1 },
+            },
+          },
+        ],
         olympiads: [
           { $match: buildMatchFilter(parsed, "olympiad") },
           { $group: { _id: "$olympiad", count: { $sum: 1 } } },
@@ -217,6 +302,11 @@ async function computeExamQuestionFacets(parsed: ParsedExamQuestionFilters) {
           { $match: buildMatchFilter(parsed, "topic") },
           { $group: { _id: "$topic", count: { $sum: 1 } } },
         ],
+        subtopics: [
+          { $match: buildMatchFilter(parsed, "subtopic") },
+          { $unwind: "$subtopics" },
+          { $group: { _id: "$subtopics", count: { $sum: 1 } } },
+        ],
         difficulties: [
           { $match: buildMatchFilter(parsed, "difficulty") },
           { $group: { _id: "$difficulty", count: { $sum: 1 } } },
@@ -230,6 +320,10 @@ async function computeExamQuestionFacets(parsed: ParsedExamQuestionFilters) {
   ]);
 
   const facets = {
+    areas: mapFacetRows(
+      raw?.areas,
+      (a, b) => (areaOrder.get(a.value) ?? 99) - (areaOrder.get(b.value) ?? 99)
+    ),
     olympiads: mapFacetRows(raw?.olympiads, (a, b) =>
       a.value.localeCompare(b.value, "pt-BR")
     ),
@@ -244,6 +338,11 @@ async function computeExamQuestionFacets(parsed: ParsedExamQuestionFilters) {
       raw?.topics,
       (a, b) => (topicOrder.get(a.value) ?? 99) - (topicOrder.get(b.value) ?? 99)
     ),
+    subtopics: mapFacetRows(raw?.subtopics, (a, b) =>
+      b.count !== a.count
+        ? b.count - a.count
+        : a.value.localeCompare(b.value, "pt-BR")
+    ),
     difficulties: mapFacetRows(
       raw?.difficulties,
       (a, b) =>
@@ -256,25 +355,47 @@ async function computeExamQuestionFacets(parsed: ParsedExamQuestionFilters) {
     total: raw?.total?.[0]?.count ?? 0,
     facets,
     filters: {
+      areas: facets.areas.map((opt) => opt.value),
       olympiads: facets.olympiads.map((opt) => opt.value),
       years: facets.years.map((opt) => opt.value),
       levels: facets.levels.map((opt) => opt.value),
       phases: facets.phases.map((opt) => opt.value),
       topics: facets.topics.map((opt) => opt.value),
+      subtopics: facets.subtopics.map((opt) => opt.value),
       difficulties: facets.difficulties.map((opt) => opt.value),
     },
   };
 }
 
-examQuestionsRouter.get("/summary", requireDatabase, async (_req, res) => {
+examQuestionsRouter.get("/summary", requireDatabase, async (req, res) => {
+  const parsedAreas = parseAreaList(req.query.area);
+  if (!parsedAreas.ok) {
+    res.status(400).json({ error: parsedAreas.error });
+    return;
+  }
+
+  const requestedAreas =
+    parsedAreas.areas.length > 0 ? parsedAreas.areas : ["matematica"];
+  const areaClause = buildAreaMatchClause(requestedAreas);
+  const matchFilter: Record<string, unknown> = areaClause
+    ? { $and: [{ published: true }, areaClause] }
+    : { published: true };
+
   const rows = await ExamQuestionTag.aggregate<{ _id: string; count: number }>([
-    { $match: { published: true } },
+    { $match: matchFilter },
     { $group: { _id: "$topic", count: { $sum: 1 } } },
   ]);
 
+  const seedTopics: readonly string[] =
+    requestedAreas.length === 1 && requestedAreas[0] === "matematica"
+      ? MATH_TOPICS
+      : requestedAreas.every((a) => a === "astronomia" || a === "astronautica")
+        ? OBA_TOPICS
+        : ALL_EXAM_TOPICS;
+
   const counts: Record<string, number> = {};
   let total = 0;
-  for (const topic of MATH_TOPICS) {
+  for (const topic of seedTopics) {
     counts[topic] = 0;
   }
   for (const row of rows) {

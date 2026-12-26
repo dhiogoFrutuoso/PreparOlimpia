@@ -182,7 +182,7 @@ export function ConteudoTopicPage() {
     setStatus("loading");
     setErrorMessage("");
 
-    const params: Record<string, string> = {};
+    const params: Record<string, string> = { area: "matematica" };
     if (topicParam) params.topic = topicParam;
     if (olympiadParam) params.olympiad = olympiadParam;
     if (yearParam) params.year = yearParam;

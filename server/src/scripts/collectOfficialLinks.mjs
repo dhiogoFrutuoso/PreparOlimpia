@@ -10,6 +10,7 @@ const OBMEP_PORTAL = "https://www.obmep.org.br/provas.htm";
 const OBM_PORTAL = "https://www.obm.org.br/como-se-preparar/provas-e-gabaritos/";
 const MANDACARU_PORTAL = "https://olimpiadamandacaru.com.br/provas-anteriores/";
 const OBA_PORTAL = "https://site.oba.org.br/provas-e-gabaritos";
+const OBAFOG_REG_PORTAL = "https://site.oba.org.br/regulamento-oba-e-obafog";
 
 function stripTags(html) {
   return html
@@ -311,32 +312,77 @@ async function collectOba(map) {
     ),
   ];
 
+  const ROMAN_TO_YEAR = {
+    VII: 2004,
+    VIII: 2005,
+    IX: 2006,
+    X: 2007,
+    XI: 2008,
+    XII: 2009,
+    XIII: 2010,
+    XIV: 2011,
+    XV: 2012,
+    XVI: 2013,
+    XVII: 2014,
+    XVIII: 2015,
+    XIX: 2016,
+    XX: 2017,
+    XXI: 2018,
+    XXII: 2019,
+    XXIII: 2020,
+    XXIV: 2021,
+    XXV: 2022,
+    XXVI: 2023,
+    XXVII: 2024,
+    XXVIII: 2025,
+    XXIX: 2026,
+  };
+
   let count = 0;
   for (const url of pdfUrls) {
     let decoded;
     try {
-      decoded = decodeURIComponent(url.split("/").pop() || "");
+      decoded = decodeURIComponent(url);
     } catch {
-      decoded = url.split("/").pop() || "";
+      decoded = url;
     }
+    const fileName = decoded.split("/").pop() || "";
 
-    const isObafog = /obafog|mobfog|foguete/i.test(decoded);
-    const yearMatch = decoded.match(/(199\d|20[0-2]\d)/);
-    if (!yearMatch) continue;
-    const year = Number(yearMatch[1]);
+    const isObafog = /obafog|mobfog|foguete/i.test(fileName);
+    let year = 0;
+    const yearMatch =
+      fileName.match(/(199\d|20[0-2]\d)/) || decoded.match(/\/(199\d|20[0-2]\d)\//);
+    if (yearMatch) {
+      year = Number(yearMatch[1]);
+    } else {
+      const romanMatch = fileName.match(/\b(XXIX|XXVIII|XXVII|XXVI|XXV|XXIV|XXIII|XXII|XXI|XX|XIX|XVIII|XVII|XVI|XV|XIV|XIII|XII|XI|X|IX|VIII|VII)\s*OBA\b/i);
+      if (romanMatch) {
+        year = ROMAN_TO_YEAR[romanMatch[1].toUpperCase()] || 0;
+      } else if (/_7oba\b/i.test(fileName)) {
+        year = 2004;
+      } else if (/_8_oba\b/i.test(fileName)) {
+        year = 2005;
+      }
+    }
+    if (!year) continue;
 
-    const levelMatch = decoded.match(/n[ií]vel\s*[-_]?\s*([1-4])/i);
+    const levelMatch =
+      fileName.match(/n[ií]vel\s*[-_]?\s*([1-4])/i) ||
+      fileName.match(/\bgab_n([1-4])_/i) ||
+      fileName.match(/^([1-4])\s+PROVA\s+NIVEL/i);
     const level = levelMatch ? `Nível ${levelMatch[1]}` : "Geral";
 
-    const isGabarito = /gabarito/i.test(decoded);
-    const isComentado = /comentad/i.test(decoded);
-    const phase = /seletiva/i.test(decoded) ? "Seletiva" : "Fase Única";
-    const edMatch = decoded.match(/(\d+)\s*[ªa°]?\s*OBA/i);
+    const isGabarito = /gabarito|\bgab_n/i.test(fileName);
+    const isComentado = /comentad/i.test(fileName);
+    const phase = /seletiva/i.test(fileName) ? "Seletiva" : "Fase Única";
+    const edMatch = fileName.match(/(\d+)\s*[ªa°-]?\s*OBA/i);
     const edition = isObafog
       ? `OBAFOG ${year}`
       : edMatch
         ? `${edMatch[1]}ª OBA`
-        : `OBA ${year}`;
+        : year >= 1998
+          ? `${year - 1997}ª OBA`
+          : `OBA ${year}`;
 
     upsertMap(map, {
       olympiad: isObafog ? "obafog" : "oba",
@@ -353,6 +399,89 @@ async function collectOba(map) {
     count += 1;
   }
   console.log(`[OBA/OBAFOG] PDFs processados: ${count}`);
+}
+
+async function collectObafogRegulations(map) {
+  const html = await fetchText(OBAFOG_REG_PORTAL);
+  const pdfUrls = [
+    ...new Set(
+      [...html.matchAll(/https?:\/\/[^"'\s<>]+\.pdf/gi)].map((m) => m[0].trim())
+    ),
+  ];
+
+  const MODEL_META = {
+    1: { level: "Nível 1", variant: "Modelo 1 (Canudo / Ar)" },
+    2: { level: "Nível 2", variant: "Modelo 2 (Papel / Ar)" },
+    3: { level: "Nível 3", variant: "Modelo 3 (PET / Água e Ar)" },
+    4: { level: "Nível 4", variant: "Modelo 4 (PET / Vinagre e Bicarbonato)" },
+    5: { level: "Nível 4", variant: "Modelo 5 (Propulsão Sólida)" },
+    6: { level: "Níveis 3, 4 e Superior", variant: "Modelo 6 (Multiestágio)" },
+    7: { level: "Níveis 3, 4 e Superior", variant: "Modelo 7 (Paraquedas e Eletrônica)" },
+  };
+
+  let count = 0;
+  for (const url of pdfUrls) {
+    let decoded;
+    try {
+      decoded = decodeURIComponent(url.split("/").pop() || "");
+    } catch {
+      decoded = url.split("/").pop() || "";
+    }
+    const yearMatch = decoded.match(/(20[1-3]\d)/);
+    const year = yearMatch ? Number(yearMatch[1]) : 2026;
+
+    const modelMatch = decoded.match(/OBAFOG.*MODELO\s*(\d)/i);
+    if (modelMatch) {
+      const mNum = Number(modelMatch[1]);
+      const meta = MODEL_META[mNum];
+      if (!meta) continue;
+      upsertMap(map, {
+        olympiad: "obafog",
+        year,
+        edition: `${year - 2006}ª OBAFOG`,
+        phase: "Regulamento",
+        level: meta.level,
+        variant: meta.variant,
+        examPdfUrl: url,
+        answerKeyUrl: "",
+        solutionUrl: "",
+        officialPortalUrl: OBAFOG_REG_PORTAL,
+      });
+      count += 1;
+      continue;
+    }
+
+    if (/REGULAMENTO.*OBA/i.test(decoded) && !/OBAFOG/i.test(decoded)) {
+      upsertMap(map, {
+        olympiad: "oba",
+        year,
+        edition: `${year - 1997}ª OBA`,
+        phase: "Regulamento",
+        level: "Geral",
+        variant: `Regulamento ${year}`,
+        examPdfUrl: url,
+        answerKeyUrl: "",
+        solutionUrl: "",
+        officialPortalUrl: OBAFOG_REG_PORTAL,
+      });
+      count += 1;
+    } else if (/TUTORIAL/i.test(decoded)) {
+      upsertMap(map, {
+        olympiad: "obafog",
+        year,
+        edition: `${year - 2006}ª OBAFOG`,
+        phase: "Guia / Tutorial",
+        level: "Geral",
+        variant: "Tutorial Resumido",
+        examPdfUrl: url,
+        answerKeyUrl: "",
+        solutionUrl: "",
+        officialPortalUrl: OBAFOG_REG_PORTAL,
+      });
+      count += 1;
+    }
+  }
+  console.log(`[OBA/OBAFOG Regulamentos] PDFs processados: ${count}`);
 }
 
 async function collectCanguruFromFile(map) {
@@ -373,6 +502,7 @@ async function main() {
   await collectMandacaru(map);
   await collectObm(map);
   await collectOba(map);
+  await collectObafogRegulations(map);
   await collectCanguruFromFile(map);
 
   // Mantém apenas itens que têm pelo menos a URL da prova ou gabarito (se só tiver gabarito, usa como referência principal)

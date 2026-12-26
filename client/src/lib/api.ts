@@ -66,8 +66,11 @@ export const api = {
       `/exam-questions/facets${query ? `?${query}` : ""}`
     );
   },
-  getExamQuestionsSummary() {
-    return request<ExamQuestionsSummaryResponse>("/exam-questions/summary");
+  getExamQuestionsSummary(params: Record<string, string> = {}) {
+    const query = new URLSearchParams(params).toString();
+    return request<ExamQuestionsSummaryResponse>(
+      `/exam-questions/summary${query ? `?${query}` : ""}`
+    );
   },
   getQuestions(params: Record<string, string> = {}) {
     const query = new URLSearchParams(params).toString();

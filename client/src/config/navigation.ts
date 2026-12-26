@@ -116,14 +116,12 @@ export const OLIMPIADAS_ASTRONOMIA_ITEMS: NavItem[] = [
     to: "/olimpiadas/oba",
     description: "Olimpíada Brasileira de Astronomia e Astronáutica: guia e provas oficiais.",
     icon: "star",
-    comingSoon: true,
   },
   {
     label: "OBAFOG",
     to: "/olimpiadas/obafog",
-    description: "Olimpíada Brasileira de Foguetes: etapas, regulamento e preparação.",
+    description: "Olimpíada Brasileira de Foguetes: níveis, regulamentos e preparação.",
     icon: "rocket",
-    comingSoon: true,
   },
 ];
 
@@ -175,16 +173,16 @@ export const ATIVIDADES_ASTRONOMIA_ITEMS: NavItem[] = [
   {
     label: "OBA",
     to: "/atividades/astronomia/oba",
-    description: "Questões e revisões guiadas de Astronomia e Astronáutica.",
+    description:
+      "Astronomia e Astronáutica em 6 categorias com filtro por subtópico do edital.",
     icon: "star",
-    comingSoon: true,
   },
   {
     label: "OBAFOG",
     to: "/atividades/astronomia/obafog",
-    description: "Desafios e conteúdos preparatórios para a Olimpíada de Foguetes.",
+    description:
+      "Roteiros por modelo de foguete, desafios práticos e checklist de preparação.",
     icon: "rocket",
-    comingSoon: true,
   },
 ];
 
@@ -242,6 +240,202 @@ export const MATEMATICA_TOPICOS: Array<{
   },
 ];
 
+export interface ObaSubtopicMeta {
+  slug: string;
+  label: string;
+}
+
+export interface ObaTopicMeta {
+  slug: string;
+  area: "astronomia" | "astronautica";
+  areaLabel: string;
+  label: string;
+  shortLabel: string;
+  levelsHint: string;
+  description: string;
+  subtopics: ObaSubtopicMeta[];
+}
+
+export const OBA_TOPICOS: ObaTopicMeta[] = [
+  {
+    slug: "astronomia-base",
+    area: "astronomia",
+    areaLabel: "Astronomia",
+    label: "Astronomia — Base (Níveis 1 e 2)",
+    shortLabel: "Astronomia · Base",
+    levelsHint: "Níveis 1 e 2",
+    description:
+      "Forma e atmosfera da Terra, rotação, translação, fases da Lua, eclipses, Sistema Solar, estrelas e constelações.",
+    subtopics: [
+      { slug: "forma-e-atmosfera-da-terra", label: "Forma e atmosfera da Terra" },
+      {
+        slug: "rotacao-polos-equador-dia-noite",
+        label: "Rotação, polos, equador, pontos cardeais, dia e noite",
+      },
+      { slug: "translacao-ano-estacoes", label: "Translação, ano e estações do ano" },
+      { slug: "fases-da-lua-meses-eclipses", label: "Fases da Lua, meses e eclipses" },
+      {
+        slug: "sistema-solar-estrelas-galaxias-constelacoes",
+        label: "Sistema Solar, estrelas, galáxias e constelações",
+      },
+    ],
+  },
+  {
+    slug: "astronomia-aprofundamento",
+    area: "astronomia",
+    areaLabel: "Astronomia",
+    label: "Astronomia — Aprofundamento (Nível 3)",
+    shortLabel: "Astronomia · Nível 3",
+    levelsHint: "Nível 3",
+    description:
+      "Coordenadas geográficas, solstícios, marés, Leis de Kepler, gravitação, brilho e luminosidade, e unidades astronômicas de distância.",
+    subtopics: [
+      {
+        slug: "coordenadas-solsticios-equinocios-mares",
+        label: "Coordenadas geográficas, solstícios, equinócios, zonas térmicas, marés e horário de verão",
+      },
+      {
+        slug: "origem-astronomia-e-universo",
+        label: "Origem e desenvolvimento da Astronomia e do Universo",
+      },
+      {
+        slug: "elementos-quimicos-fenomenos",
+        label: "Elementos químicos e fenômenos físicos/químicos",
+      },
+      { slug: "leis-de-kepler", label: "Leis de Kepler" },
+      { slug: "gravitacao-forca-peso", label: "Gravitação (força gravitacional e peso)" },
+      {
+        slug: "brilho-fluxo-magnitude-luminosidade",
+        label: "Brilho, fluxo, magnitude e luminosidade",
+      },
+      {
+        slug: "unidades-de-distancia",
+        label: "Unidades de distância (UA, ano-luz, mês-luz, dia-luz, segundo-luz)",
+      },
+    ],
+  },
+  {
+    slug: "astronomia-ensino-medio",
+    area: "astronomia",
+    areaLabel: "Astronomia",
+    label: "Astronomia — Ensino Médio (Nível 4)",
+    shortLabel: "Astronomia · Nível 4",
+    levelsHint: "Nível 4",
+    description:
+      "Todo o conteúdo do Nível 3 somado à Lei de Hubble, espectro eletromagnético e efeito Doppler, magnetismo solar e evolução estelar.",
+    subtopics: [
+      {
+        slug: "coordenadas-solsticios-equinocios-mares",
+        label: "Coordenadas, solstícios, equinócios e marés (Nível 3+)",
+      },
+      { slug: "leis-de-kepler", label: "Leis de Kepler (Nível 3+)" },
+      { slug: "gravitacao-forca-peso", label: "Gravitação universal e peso (Nível 3+)" },
+      {
+        slug: "brilho-fluxo-magnitude-luminosidade",
+        label: "Brilho, fluxo, magnitude e luminosidade (Nível 3+)",
+      },
+      { slug: "unidades-de-distancia", label: "Unidades de distância (Nível 3+)" },
+      { slug: "lei-de-hubble", label: "Lei de Hubble" },
+      {
+        slug: "ondas-espectro-eletromagnetico-doppler",
+        label: "Ondas e espectro eletromagnético (comprimento, frequência, velocidade e efeito Doppler)",
+      },
+      {
+        slug: "calor-magnetismo-manchas-solares",
+        label: "Calor, magnetismo, campo magnético da Terra e manchas solares",
+      },
+      {
+        slug: "evolucao-estelar-estagios-finais",
+        label: "Evolução estelar e estágios finais (anãs brancas, pulsares, buracos negros)",
+      },
+      {
+        slug: "origem-sistema-solar-universo",
+        label: "Origem do Sistema Solar e do Universo",
+      },
+    ],
+  },
+  {
+    slug: "astronautica-base",
+    area: "astronautica",
+    areaLabel: "Astronáutica",
+    label: "Astronáutica — Base (Níveis 1 e 2)",
+    shortLabel: "Astronáutica · Base",
+    levelsHint: "Níveis 1 e 2",
+    description:
+      "Introdução aos foguetes, sondas e satélites: o que são, como se diferenciam e para que servem na exploração espacial.",
+    subtopics: [
+      {
+        slug: "foguetes-sondas-satelites",
+        label: "O que são e para que servem foguetes, sondas e satélites",
+      },
+    ],
+  },
+  {
+    slug: "astronautica-aprofundamento",
+    area: "astronautica",
+    areaLabel: "Astronáutica",
+    label: "Astronáutica — Aprofundamento (Nível 3)",
+    shortLabel: "Astronáutica · Nível 3",
+    levelsHint: "Nível 3",
+    description:
+      "Conquista do espaço, Marte, Programa Espacial Brasileiro, efeito estufa, corpo humano no espaço e foguetes históricos e atuais.",
+    subtopics: [
+      {
+        slug: "conquista-espaco-exploracao-marte",
+        label: "Conquista do espaço e exploração de Marte",
+      },
+      {
+        slug: "programa-espacial-brasileiro",
+        label: "Papel do programa espacial brasileiro",
+      },
+      {
+        slug: "efeito-estufa-camada-ozonio",
+        label: "Efeito estufa e camada de ozônio",
+      },
+      { slug: "corpo-humano-no-espaco", label: "Corpo humano no espaço" },
+      {
+        slug: "foguetes-historicos-e-atuais",
+        label: "Foguetes históricos e atuais (Saturno, Ariane, Soyuz, Próton e SpaceX)",
+      },
+    ],
+  },
+  {
+    slug: "astronautica-ensino-medio",
+    area: "astronautica",
+    areaLabel: "Astronáutica",
+    label: "Astronáutica — Ensino Médio (Nível 4)",
+    shortLabel: "Astronáutica · Nível 4",
+    levelsHint: "Nível 4",
+    description:
+      "Corrida Espacial, comunicações, velocidades circular e de escape, órbitas, reentrada, propelente, satélites, ISS e telescópios espaciais.",
+    subtopics: [
+      { slug: "corrida-espacial-guerra-fria", label: "Corrida Espacial e Guerra Fria" },
+      { slug: "comunicacao-de-astronautas", label: "Comunicação de astronautas" },
+      {
+        slug: "velocidades-espaciais-escape",
+        label: "Velocidades de veículos espaciais, circular e de escape",
+      },
+      {
+        slug: "tipos-de-orbita-controle-orbital",
+        label: "Tipos de órbita, campo gravitacional terrestre e controle orbital",
+      },
+      { slug: "reentrada-atmosferica", label: "Reentrada atmosférica" },
+      {
+        slug: "proporcao-combustivel-propelente",
+        label: "Proporção de combustível/propelente na massa do foguete",
+      },
+      {
+        slug: "satelites-iss-telescopios-espaciais",
+        label: "Satélites meteorológicos, sensoriamento remoto, ISS, Hubble e James Webb",
+      },
+    ],
+  },
+];
+
+export const OBA_SUBTOPIC_LABELS: Record<string, string> = Object.fromEntries(
+  OBA_TOPICOS.flatMap((topic) => topic.subtopics.map((sub) => [sub.slug, sub.label]))
+);
+
 export const NAV_GROUPS: NavGroup[] = [
   {
     id: "trilhas",
@@ -278,7 +472,6 @@ export const NAV_GROUPS: NavGroup[] = [
         to: "/atividades/astronomia",
         description: "OBA e OBAFOG em uma seção dedicada.",
         icon: "rocket",
-        comingSoon: true,
       },
       ...ATIVIDADES_EXTRAS_ITEMS,
     ],

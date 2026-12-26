@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 interface SeedQuestion {
+  area?: string;
   olympiad: string;
   year: number;
   phase: string;
@@ -37,6 +38,9 @@ function parseList(value: string | null): string[] {
 
 function buildApiResponse(urlString: string) {
   const url = new URL(urlString);
+  const areas = parseList(url.searchParams.get("area")).map((v) =>
+    v.toLowerCase()
+  );
   const olympiads = parseList(url.searchParams.get("olympiad")).map((v) =>
     v.toLowerCase()
   );
@@ -44,18 +48,34 @@ function buildApiResponse(urlString: string) {
   const levels = parseList(url.searchParams.get("level"));
   const phases = parseList(url.searchParams.get("phase"));
   const topics = parseList(url.searchParams.get("topic"));
+  const subtopics = parseList(url.searchParams.get("subtopic"));
   const difficulties = parseList(url.searchParams.get("difficulty"));
 
-  const matches = (
-    item: SeedQuestion,
-    exclude?: "olympiad" | "year" | "level" | "phase" | "topic" | "difficulty"
-  ) => {
+  type Field =
+    | "area"
+    | "olympiad"
+    | "year"
+    | "level"
+    | "phase"
+    | "topic"
+    | "subtopic"
+    | "difficulty";
+
+  const matches = (item: SeedQuestion, exclude?: Field) => {
+    const itemArea = item.area || "matematica";
+    if (exclude !== "area" && areas.length && !areas.includes(itemArea)) return false;
     if (exclude !== "olympiad" && olympiads.length && !olympiads.includes(item.olympiad))
       return false;
     if (exclude !== "year" && years.length && !years.includes(item.year)) return false;
     if (exclude !== "level" && levels.length && !levels.includes(item.level)) return false;
     if (exclude !== "phase" && phases.length && !phases.includes(item.phase)) return false;
     if (exclude !== "topic" && topics.length && !topics.includes(item.topic)) return false;
+    if (
+      exclude !== "subtopic" &&
+      subtopics.length &&
+      !item.subtopics.some((sub) => subtopics.includes(sub))
+    )
+      return false;
     if (
       exclude !== "difficulty" &&
       difficulties.length &&
@@ -66,7 +86,7 @@ function buildApiResponse(urlString: string) {
   };
 
   const facet = <T extends string | number>(
-    field: "olympiad" | "year" | "level" | "phase" | "topic" | "difficulty",
+    field: Field,
     getter: (item: SeedQuestion) => T,
     sorter: (a: { value: T; count: number }, b: { value: T; count: number }) => number
   ) => {
@@ -81,6 +101,14 @@ function buildApiResponse(urlString: string) {
       .sort(sorter);
   };
 
+  const subtopicCounts = new Map<string, number>();
+  for (const item of seedData) {
+    if (!matches(item, "subtopic")) continue;
+    for (const sub of item.subtopics) {
+      subtopicCounts.set(sub, (subtopicCounts.get(sub) || 0) + 1);
+    }
+  }
+
   const allMatching = seedData.filter((item) => matches(item));
   const items = allMatching
     .slice()
@@ -94,6 +122,9 @@ function buildApiResponse(urlString: string) {
     .slice(0, 200);
 
   const facets = {
+    areas: facet("area", (i) => i.area || "matematica", (a, b) =>
+      a.value.localeCompare(b.value, "pt-BR")
+    ),
     olympiads: facet("olympiad", (i) => i.olympiad, (a, b) =>
       a.value.localeCompare(b.value, "pt-BR")
     ),
@@ -107,6 +138,9 @@ function buildApiResponse(urlString: string) {
     topics: facet("topic", (i) => i.topic, (a, b) =>
       a.value.localeCompare(b.value, "pt-BR")
     ),
+    subtopics: Array.from(subtopicCounts.entries())
+      .map(([value, count]) => ({ value, count }))
+      .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value, "pt-BR")),
     difficulties: facet("difficulty", (i) => i.difficulty, (a, b) =>
       a.value.localeCompare(b.value, "pt-BR")
     ),
@@ -118,11 +152,13 @@ function buildApiResponse(urlString: string) {
     returned: items.length,
     facets,
     filters: {
+      areas: facets.areas.map((o) => o.value),
       olympiads: facets.olympiads.map((o) => o.value),
       years: facets.years.map((o) => o.value),
       levels: facets.levels.map((o) => o.value),
       phases: facets.phases.map((o) => o.value),
       topics: facets.topics.map((o) => o.value),
+      subtopics: facets.subtopics.map((o) => o.value),
       difficulties: facets.difficulties.map((o) => o.value),
     },
   };
@@ -248,5 +284,46 @@ test.describe("Filtros multifacetados dependentes (examquestiontags)", () => {
         olympiadSelect.locator("option", { hasText: /^Canguru/ })
       ).toHaveCount(0);
     }
+  });
+
+  test("OBA permite filtrar pelas 6 categorias e por subtópico do edital", async ({
+    page,
+  }) => {
+    await page.route("**/api/exam-questions/summary**", async (route) => {
+      const counts: Record<string, number> = {};
+      let total = 0;
+      for (const item of seedData) {
+        if (item.area === "astronomia" || item.area === "astronautica") {
+          counts[item.topic] = (counts[item.topic] || 0) + 1;
+          total += 1;
+        }
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ counts, total }),
+      });
+    });
+
+    await page.goto("/atividades/astronomia/oba", { waitUntil: "networkidle" });
+
+    // As 6 categorias devem aparecer visíveis
+    await expect(page.locator(".oba-category-card")).toHaveCount(6);
+
+    // Selecionar Astronomia — Ensino Médio (Nível 4) e filtrar por Lei de Hubble
+    await page.getByRole("button", { name: /Astronomia · Nível 4/i }).click();
+    await expect(page).toHaveURL(/topic=astronomia-ensino-medio/);
+
+    await page.getByRole("button", { name: "Lei de Hubble", exact: true }).click();
+    await expect(page).toHaveURL(/subtopic=lei-de-hubble/);
+
+    await expect(page.locator(".mapped-question-row").first()).toBeVisible();
+    const href = await page.locator("a.btn-exam-primary").first().getAttribute("href");
+    expect(href).toMatch(/^https?:\/\//);
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1
+    );
+    expect(overflow).toBe(false);
   });
 });

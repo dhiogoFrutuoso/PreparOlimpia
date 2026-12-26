@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   LuArrowLeft,
+  LuArrowRight,
   LuArrowUpRight,
   LuBrain,
   LuCircleCheck,
@@ -11,6 +12,8 @@ import { Link } from "react-router-dom";
 import {
   CanguruEmblem,
   MandacaruEmblem,
+  ObaEmblem,
+  ObafogEmblem,
   ObmepLogo,
   ObmLogo,
 } from "../components/Emblems";
@@ -50,8 +53,13 @@ export function OlympiadPage({ slug }: { slug: OlympiadSlug }) {
       {slug === "canguru" && <CanguruEmblem />}
       {slug === "obmep" && <ObmepLogo />}
       {slug === "obm" && <ObmLogo />}
+      {slug === "oba" && <ObaEmblem />}
+      {slug === "obafog" && <ObafogEmblem />}
     </div>
   );
+
+  const subjectLabel = data.subjectLabel || "Olimpíada de Matemática";
+  const showPrepSteps = slug === "mandacaru" || slug === "canguru";
 
   return (
     <section className="view active" aria-labelledby={`title-${slug}`}>
@@ -67,7 +75,7 @@ export function OlympiadPage({ slug }: { slug: OlympiadSlug }) {
         {slug !== "obm" && <div className="vertical-divider" aria-hidden="true" />}
 
         <div>
-          <span className="eyebrow">— Olimpíada de Matemática —</span>
+          <span className="eyebrow">— {subjectLabel} —</span>
           <h1 id={`title-${slug}`}>{data.title}</h1>
           <p className="hero-subline">{data.subtitle}</p>
         </div>
@@ -100,7 +108,7 @@ export function OlympiadPage({ slug }: { slug: OlympiadSlug }) {
         </div>
       </div>
 
-      {slug !== "obmep" && slug !== "obm" && (
+      {showPrepSteps && (
         <div className="glass-panel">
           <h2 className="section-heading">Prepare-se para a prova</h2>
           <div className="prep-grid">
@@ -136,8 +144,15 @@ export function OlympiadPage({ slug }: { slug: OlympiadSlug }) {
         <div className="cta-stack">
           <Link to={`/olimpiadas/${slug}/provas`} className="btn-cta-lg">
             <LuFileText aria-hidden="true" />
-            <span>Ver provas antigas organizadas</span>
+            <span>{data.pastExamsCtaLabel || "Ver provas antigas organizadas"}</span>
           </Link>
+
+          {data.activitiesLink && (
+            <Link to={data.activitiesLink.to} className="btn-outline-light">
+              <span>{data.activitiesLink.label}</span>
+              <LuArrowRight className="inline-icon" aria-hidden="true" />
+            </Link>
+          )}
 
           <div className="secondary-links">
             <a

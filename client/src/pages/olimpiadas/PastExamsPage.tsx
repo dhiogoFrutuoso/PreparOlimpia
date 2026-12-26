@@ -54,15 +54,15 @@ const OLYMPIAD_META: Record<PastExamOlympiadSlug, OlympiadMeta> = {
     title: "OBA — Astronomia e Astronáutica",
     shortTitle: "OBA",
     guideTo: "/olimpiadas/oba",
-    officialPortalUrl: "https://www.oba.org.br/",
+    officialPortalUrl: "https://site.oba.org.br/provas-e-gabaritos",
     officialPortalLabel: "Portal oficial da OBA",
   },
   obafog: {
     title: "OBAFOG — Olimpíada Brasileira de Foguetes",
     shortTitle: "OBAFOG",
     guideTo: "/olimpiadas/obafog",
-    officialPortalUrl: "https://www.oba.org.br/",
-    officialPortalLabel: "Portal oficial da OBA / OBAFOG",
+    officialPortalUrl: "https://site.oba.org.br/regulamento-oba-e-obafog",
+    officialPortalLabel: "Regulamentos oficiais da OBAFOG",
   },
 };
 
@@ -187,10 +187,15 @@ export function PastExamsPage() {
 
       <header className="page-intro page-intro-split">
         <div>
-          <h1 id="provas-title">Provas antigas — {meta.shortTitle}</h1>
+          <h1 id="provas-title">
+            {validSlug === "obafog"
+              ? `Regulamentos e materiais — ${meta.shortTitle}`
+              : `Provas antigas — ${meta.shortTitle}`}
+          </h1>
           <p>
-            Edições organizadas em ordem decrescente com links diretos para os
-            arquivos oficiais (prova, gabarito e resolução quando disponível).
+            {validSlug === "obafog"
+              ? "A OBAFOG é uma competição prática de lançamento de foguetes. Confira os regulamentos oficiais de cada modelo e o tutorial resumido em ordem decrescente."
+              : "Edições organizadas em ordem decrescente com links diretos para os arquivos oficiais (prova, gabarito e resolução quando disponível)."}
           </p>
         </div>
         <a
@@ -368,7 +373,13 @@ export function PastExamsPage() {
                           className="btn-exam-primary"
                         >
                           <LuFileText className="inline-icon" aria-hidden="true" />
-                          <span>Prova (PDF)</span>
+                          <span>
+                            {exam.phase === "Regulamento"
+                              ? "Regulamento (PDF)"
+                              : exam.phase === "Guia / Tutorial"
+                                ? "Tutorial (PDF)"
+                                : "Prova (PDF)"}
+                          </span>
                         </a>
 
                         {exam.answerKeyUrl && (

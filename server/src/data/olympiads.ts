@@ -11,13 +11,19 @@ export interface OlympiadLink {
 }
 
 export interface OlympiadInfo {
-  slug: "mandacaru" | "canguru" | "obmep" | "obm";
-  group: "nivel-1" | "nivel-2" | "nivel-3";
+  slug: "mandacaru" | "canguru" | "obmep" | "obm" | "oba" | "obafog";
+  group: "nivel-1" | "nivel-2" | "nivel-3" | "astronomia";
+  subjectLabel?: string;
   eyebrow: string;
   title: string;
   subtitle: string;
   description: string;
   copyrightNote: string;
+  pastExamsCtaLabel?: string;
+  activitiesLink?: {
+    label: string;
+    to: string;
+  };
   levels: OlympiadLevel[];
   tips: string[];
   links: OlympiadLink[];
@@ -146,6 +152,91 @@ export const OLYMPIADS: OlympiadInfo[] = [
         label: "Acessar provas anteriores e gabaritos",
         url: "https://www.obm.org.br/como-se-preparar/provas-e-gabaritos/",
         primary: true,
+      },
+    ],
+  },
+  {
+    slug: "oba",
+    group: "astronomia",
+    subjectLabel: "Olimpíada de Astronomia e Astronáutica",
+    eyebrow: "— Astronomia e Astronáutica —",
+    title: "OBA",
+    subtitle: "Olimpíada Brasileira de Astronomia e Astronáutica",
+    description:
+      "A OBA é uma olimpíada nacional em fase única que reúne questões de Astronomia e Astronáutica para todos os anos do Ensino Fundamental e do Ensino Médio. A prova conta com 10 questões (7 de Astronomia e 3 de Astronáutica) voltadas à compreensão científica e ao raciocínio contextualizado.",
+    copyrightNote:
+      "Acesso direto ao portal oficial da OBA (site.oba.org.br), sem hospedar PDFs de terceiros.",
+    pastExamsCtaLabel: "Ver provas antigas organizadas",
+    activitiesLink: {
+      label: "Estudar conteúdos por edital (6 categorias)",
+      to: "/atividades/astronomia/oba",
+    },
+    levels: [
+      { badge: "Nível 1", label: "Nível 1", grades: "1º ao 3º ano (EF)" },
+      { badge: "Nível 2", label: "Nível 2", grades: "4º e 5º anos (EF)" },
+      { badge: "Nível 3", label: "Nível 3", grades: "6º ao 9º ano (EF)" },
+      { badge: "Nível 4", label: "Nível 4", grades: "Ensino Médio" },
+    ],
+    tips: [
+      "Resolva provas antigas do seu nível e revise os gabaritos oficiais.",
+      "Separe o estudo entre Astronomia (7 questões) e Astronáutica (3 questões).",
+      "Revise fases da Lua, eclipses, estações do ano e Sistema Solar.",
+      "Acompanhe missões espaciais atuais e o programa espacial brasileiro.",
+      "Pratique leitura atenta de textos e figuras antes de marcar a resposta.",
+    ],
+    links: [
+      {
+        label: "Provas e gabaritos oficiais",
+        url: "https://site.oba.org.br/provas-e-gabaritos",
+        primary: true,
+      },
+      {
+        label: "Regulamento oficial (OBA e OBAFOG)",
+        url: "https://site.oba.org.br/regulamento-oba-e-obafog",
+      },
+    ],
+  },
+  {
+    slug: "obafog",
+    group: "astronomia",
+    subjectLabel: "Olimpíada Brasileira de Foguetes",
+    eyebrow: "— Foguetes Experimentais —",
+    title: "OBAFOG",
+    subtitle: "Olimpíada Brasileira de Foguetes (antiga MOBFOG)",
+    description:
+      "A OBAFOG é uma olimpíada prática de fase única realizada na própria escola, em que estudantes projetam, constroem e lançam foguetes experimentais. Os modelos variam de canudo e papel até garrafa PET, reação química, propulsão sólida, multiestágio e eletrônica embarcada.",
+    copyrightNote:
+      "Acesso direto aos regulamentos e páginas oficiais da OBAFOG em site.oba.org.br.",
+    pastExamsCtaLabel: "Ver regulamentos e materiais oficiais",
+    activitiesLink: {
+      label: "Roteiros, desafios e checklist da OBAFOG",
+      to: "/atividades/astronomia/obafog",
+    },
+    levels: [
+      { badge: "Nível 1", label: "Nível 1 · Modelo 1", grades: "1º ao 3º ano (EF) · canudo" },
+      { badge: "Nível 2", label: "Nível 2 · Modelo 2", grades: "4º e 5º anos (EF) · papel" },
+      { badge: "Nível 3", label: "Nível 3 · Modelo 3", grades: "6º ao 9º ano (EF) · PET água/ar" },
+      { badge: "Nível 4", label: "Nível 4 · Modelos 4–7", grades: "Ensino Médio · químico/sólido/eletrônica" },
+    ],
+    tips: [
+      "Leia atentamente o regulamento oficial do modelo do seu nível.",
+      "Teste a aerodinâmica (aletas, centro de massa e centro de pressão) antes do lançamento oficial.",
+      "Siga todas as orientações de segurança e distância mínima da base de lançamento.",
+      "Registre alcance, ângulo, pressão ou proporção de reagentes em um caderno de testes.",
+    ],
+    links: [
+      {
+        label: "Regulamentos oficiais (Modelos 1 a 7)",
+        url: "https://site.oba.org.br/regulamento-oba-e-obafog",
+        primary: true,
+      },
+      {
+        label: "Conheça a OBAFOG (portal oficial)",
+        url: "https://site.oba.org.br/o-que-e-a-obafog",
+      },
+      {
+        label: "Jornada de Foguetes",
+        url: "https://site.oba.org.br/o-que-e-jornada-de-foguetes",
       },
     ],
   },

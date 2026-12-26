@@ -1,12 +1,14 @@
-export type OlympiadSlug = "mandacaru" | "canguru" | "obmep" | "obm";
-
-export type PastExamOlympiadSlug =
+export type OlympiadSlug =
   | "mandacaru"
   | "canguru"
   | "obmep"
   | "obm"
   | "oba"
   | "obafog";
+
+export type PastExamOlympiadSlug = OlympiadSlug;
+
+export type ExamArea = "matematica" | "astronomia" | "astronautica";
 
 export type MathTopicSlug =
   | "algebra"
@@ -15,6 +17,16 @@ export type MathTopicSlug =
   | "teoria-dos-numeros"
   | "logica"
   | "probabilidade-estatistica";
+
+export type ObaTopicSlug =
+  | "astronomia-base"
+  | "astronomia-aprofundamento"
+  | "astronomia-ensino-medio"
+  | "astronautica-base"
+  | "astronautica-aprofundamento"
+  | "astronautica-ensino-medio";
+
+export type ExamTopicSlug = MathTopicSlug | ObaTopicSlug;
 
 export type QuestionDifficulty = "facil" | "medio" | "dificil";
 
@@ -32,12 +44,18 @@ export interface OlympiadLink {
 
 export interface OlympiadInfo {
   slug: OlympiadSlug;
-  group: "nivel-1" | "nivel-2" | "nivel-3";
+  group: "nivel-1" | "nivel-2" | "nivel-3" | "astronomia";
+  subjectLabel?: string;
   eyebrow: string;
   title: string;
   subtitle: string;
   description: string;
   copyrightNote: string;
+  pastExamsCtaLabel?: string;
+  activitiesLink?: {
+    label: string;
+    to: string;
+  };
   levels: OlympiadLevel[];
   tips: string[];
   links: OlympiadLink[];
@@ -100,6 +118,7 @@ export interface PastExamsResponse {
 export interface ExamQuestionTagItem {
   _id: string;
   pastExamId?: string | null;
+  area?: ExamArea;
   olympiad: PastExamOlympiadSlug;
   year: number;
   phase: string;
@@ -107,7 +126,7 @@ export interface ExamQuestionTagItem {
   questionNumber: number;
   title: string;
   summary?: string;
-  topic: MathTopicSlug;
+  topic: ExamTopicSlug;
   subtopics: string[];
   difficulty: QuestionDifficulty;
   examPdfUrl: string;
@@ -122,11 +141,13 @@ export interface ExamFacetOption<T extends string | number = string> {
 }
 
 export interface ExamQuestionFacets {
+  areas?: ExamFacetOption<string>[];
   olympiads: ExamFacetOption<string>[];
   years: ExamFacetOption<number>[];
   levels: ExamFacetOption<string>[];
   phases: ExamFacetOption<string>[];
   topics: ExamFacetOption<string>[];
+  subtopics?: ExamFacetOption<string>[];
   difficulties: ExamFacetOption<string>[];
 }
 
@@ -134,11 +155,13 @@ export interface ExamQuestionFacetsResponse {
   total: number;
   facets: ExamQuestionFacets;
   filters: {
+    areas?: string[];
     olympiads: string[];
     years: number[];
     levels: string[];
     phases: string[];
     topics: string[];
+    subtopics?: string[];
     difficulties: string[];
   };
 }
@@ -149,11 +172,13 @@ export interface ExamQuestionsResponse {
   returned?: number;
   facets?: ExamQuestionFacets;
   filters: {
+    areas?: string[];
     years: number[];
     levels: string[];
     olympiads: string[];
     phases?: string[];
     topics?: string[];
+    subtopics?: string[];
     difficulties?: string[];
   };
 }

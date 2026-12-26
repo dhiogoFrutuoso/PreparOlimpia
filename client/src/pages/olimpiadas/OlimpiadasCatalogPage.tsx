@@ -1,6 +1,5 @@
 import { LuArrowRight } from "react-icons/lu";
 import { Link } from "react-router-dom";
-import { ComingSoonBadge } from "../../components/common/ComingSoonBadge";
 import {
   CanguruEmblem,
   MandacaruEmblem,
@@ -80,7 +79,6 @@ export function OlimpiadasCatalogPage() {
       <div className="section-block">
         <div className="section-title-row">
           <h2 className="section-heading">Astronomia e Foguetes</h2>
-          <ComingSoonBadge compact />
         </div>
 
         <div className="upcoming-rows">
@@ -95,8 +93,10 @@ export function OlimpiadasCatalogPage() {
                 <p>{item.description}</p>
               </div>
               <div className="upcoming-row-end">
-                <ComingSoonBadge compact />
-                <LuArrowRight className="inline-icon" aria-hidden="true" />
+                <span className="olympiad-item-cta">
+                  <span>Acessar guia</span>
+                  <LuArrowRight className="inline-icon" aria-hidden="true" />
+                </span>
               </div>
             </Link>
           ))}

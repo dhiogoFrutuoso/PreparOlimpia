@@ -94,10 +94,12 @@ Site/
 │           │   └── PastExamsPage.tsx # Provas antigas oficiais com filtros por ano/nível/fase
 │           └── atividades/
 │               ├── AtividadesHubPage.tsx
-│               ├── AstronomiaHubPage.tsx
+│               ├── AstronomiaHubPage.tsx # Hub de Astronomia e Foguetes (OBA e OBAFOG)
 │               ├── ConteudosListPage.tsx
 │               ├── ConteudoTopicPage.tsx # Listagem de questões mapeadas com filtros facetados
 │               ├── MatematicaHubPage.tsx
+│               ├── ObaAtividadesPage.tsx # 6 categorias (Astronomia/Astronáutica) + filtros por subtópico
+│               ├── ObafogAtividadesPage.tsx # Roteiros por modelo (1–7), desafios e checklist OBAFOG
 │               └── OlimpiadasAtividadesPage.tsx
 ├── server/
 │   ├── .env.example
@@ -161,14 +163,18 @@ Todas as rotas são renderizadas dentro de `AppShell`.
 | `/olimpiadas/canguru` | `OlympiadPage slug="canguru"` | Guia da Olimpíada Canguru |
 | `/olimpiadas/obmep` | `OlympiadPage slug="obmep"` | Guia da OBMEP |
 | `/olimpiadas/obm` | `OlympiadPage slug="obm"` | Guia da OBM |
-| `/olimpiadas/:slug/provas` | `PastExamsPage` | Listagem de provas antigas oficiais com filtros |
+| `/olimpiadas/oba` | `OlympiadPage slug="oba"` | Guia da OBA (Níveis 1–4, dicas, checklist e links oficiais) |
+| `/olimpiadas/obafog` | `OlympiadPage slug="obafog"` | Guia da OBAFOG (níveis/modelos 1–7, dicas e links oficiais) |
+| `/olimpiadas/:slug/provas` | `PastExamsPage` | Listagem de provas antigas / regulamentos oficiais com filtros |
 | `/atividades` | `AtividadesHubPage` | Hub geral de atividades |
 | `/atividades/matematica` | `MatematicaHubPage` | Hub de atividades de Matemática |
 | `/atividades/matematica/conteudos` | `ConteudosListPage` | Lista de conteúdos específicos de Matemática |
 | `/atividades/matematica/conteudos/:slug` | `ConteudoTopicPage` | Questões mapeadas por conteúdo com filtros facetados |
 | `/atividades/matematica/mistos` | `QuestionsPage` | Banco de questões autorais |
 | `/atividades/matematica/olimpiadas` | `OlimpiadasAtividadesPage` | Atividades por olimpíada *(ainda marcada com `comingSoon: true` em `navigation.ts`)* |
-| `/atividades/astronomia` | `AstronomiaHubPage` | Hub de Astronomia e Foguetes |
+| `/atividades/astronomia` | `AstronomiaHubPage` | Hub de Astronomia e Foguetes (OBA, OBAFOG e 6 categorias do edital) |
+| `/atividades/astronomia/oba` | `ObaAtividadesPage` | 6 categorias da OBA (3 Astronomia + 3 Astronáutica) com filtros facetados por subtópico |
+| `/atividades/astronomia/obafog` | `ObafogAtividadesPage` | Roteiros práticos dos Modelos 1–7, desafios e checklist da OBAFOG |
 | `/entrar` | `AuthPage` | Login e criação de conta (cookie `HttpOnly` + Turnstile opcional) |
 | `/sobre` | `SobrePage` | Propósito, curadoria e direitos autorais |
 | `/contato` | `ContatoPage` | Formulário conectado a `POST /api/contact` (anti-spam honeypot, LGPD e Turnstile opcional) |
@@ -180,9 +186,7 @@ Todas as rotas são renderizadas dentro de `AppShell`.
 | Grupo | Rotas |
 | --- | --- |
 | **Trilhas** | `/trilhas/todas`, `/trilhas/minhas`, `/trilhas/metas` |
-| **Olimpíadas (Astronomia)** | `/olimpiadas/oba`, `/olimpiadas/obafog` |
 | **Atividades — Matemática** | `/atividades/matematica/enem`, `/atividades/matematica/vestibulares`, `/atividades/matematica/concursos` |
-| **Atividades — Astronomia** | `/atividades/astronomia/oba`, `/atividades/astronomia/obafog` |
 | **Recursos extras** | `/atividades/simulados`, `/atividades/videoaulas` |
 | **Comunidade** | `/comunidade/ranking`, `/comunidade/salas` |
 | **Conta & Legal** | `/perfil` |
@@ -214,9 +218,9 @@ Base local via proxy do Vite: `/api`. Middlewares globais: `trust proxy`, `helme
 - `GET /api/olympiads/:slug` — retorna os detalhes e links oficiais de uma olimpíada do catálogo estático.
 
 ### Questões Mapeadas com Filtros Facetados (`/api/exam-questions`)
-- `GET /api/exam-questions/summary` — contagem de questões publicadas agrupada por `topic` (`MATH_TOPICS`) e `total`.
-- `GET /api/exam-questions/facets` — calcula contagens facetadas (excluindo o próprio campo em cada faceta) e listas de filtros disponíveis para os query params aplicados.
-- `GET /api/exam-questions` — lista questões mapeadas publicadas com `facets` e `filters`. Aceita **filtros multi-seleção** (parâmetros repetidos ou separados por vírgula): `olympiad`, `year`, `level`, `phase`, `topic`, `difficulty`, além de `limit` (default `200`, máximo `500`).
+- `GET /api/exam-questions/summary` — contagem de questões/tópicos publicados agrupada por `topic` e `total`. Aceita `?area=` (`matematica` por padrão, `astronomia`, `astronautica`, `oba` ou lista separada por vírgula).
+- `GET /api/exam-questions/facets` — calcula contagens facetadas (excluindo o próprio campo em cada faceta, incluindo `areas` e `subtopics`) e listas de filtros disponíveis para os query params aplicados.
+- `GET /api/exam-questions` — lista itens mapeados publicados com `facets` e `filters`. Aceita **filtros multi-seleção** (parâmetros repetidos ou separados por vírgula): `area`, `olympiad`, `year`, `level`, `phase`, `topic`, `subtopic`, `difficulty`, além de `limit` (default `200`, máximo `500`).
 - `GET /api/exam-questions/:id` — retorna uma questão mapeada publicada por `ObjectId`.
 - `POST /api/exam-questions` *(JWT + `admin`)* — cria novo mapeamento (valida com Zod; retorna `409` em duplicidade de chave composta).
 - `PATCH /api/exam-questions/:id` *(JWT + `admin`)* — atualiza parcialmente.
@@ -286,6 +290,7 @@ Rate limiting geral (`60 req / 15 min`) em `/api/auth` e estrito (`10 req / 15 m
 
 ### `ExamQuestionTag` (`server/src/models/ExamQuestionTag.ts`)
 - `pastExamId`: `ObjectId | null` ref `PastExam` (default `null`)
+- `area`: `"matematica" | "astronomia" | "astronautica"` (default `"matematica"`, indexado)
 - `olympiad`: `"mandacaru" | "canguru" | "obmep" | "obm" | "oba" | "obafog"` (obrigatório, indexado)
 - `year`: number (`1979–2100`, obrigatório, indexado)
 - `phase`: string (obrigatório, default `"1ª Fase"`)
@@ -293,15 +298,15 @@ Rate limiting geral (`60 req / 15 min`) em `/api/auth` e estrito (`10 req / 15 m
 - `questionNumber`: number (`1–100`, obrigatório)
 - `title`: string (máx. `160`, obrigatório)
 - `summary`: string (máx. `400`, default `""`)
-- `topic`: `"algebra" | "geometria" | "combinatoria" | "teoria-dos-numeros" | "logica" | "probabilidade-estatistica"` (obrigatório, indexado)
-- `subtopics`: `string[]` (default `[]`)
+- `topic`: `MATH_TOPICS` (`"algebra"`, `"geometria"`, `"combinatoria"`, `"teoria-dos-numeros"`, `"logica"`, `"probabilidade-estatistica"`) ou `OBA_TOPICS` (`"astronomia-base"`, `"astronomia-aprofundamento"`, `"astronomia-ensino-medio"`, `"astronautica-base"`, `"astronautica-aprofundamento"`, `"astronautica-ensino-medio"`) (obrigatório, indexado)
+- `subtopics`: `string[]` (default `[]`, indexado)
 - `difficulty`: `"facil" | "medio" | "dificil"` (obrigatório, default `"medio"`, indexado)
 - `examPdfUrl`: string (obrigatório)
 - `answerKeyUrl`: string (default `""`)
 - `solutionUrl`: string (default `""`)
 - `officialPortalUrl`: string (default `""`)
 - `published`: boolean (default `true`, indexado)
-- **Índices:** único em `{ olympiad, year, phase, level, questionNumber }`; consulta em `{ topic, olympiad, year: -1, difficulty }`.
+- **Índices:** único em `{ olympiad, year, phase, level, questionNumber }`; consultas em `{ topic, olympiad, year: -1, difficulty }` e `{ area, topic, olympiad, year: -1, difficulty }`.
 - `timestamps`: `createdAt`, `updatedAt`
 
 ---
@@ -370,11 +375,11 @@ Configurado via [vercel.json](vercel.json) e [api/index.js](api/index.js):
 
 ## 10. Estado Atual e Pendências
 
-- **Implementado:** navegação mobile-first (`AppShell`, `TopBar`, `BottomNav`, `CategoryDrawer`, `Breadcrumb`), páginas de olimpíadas de Matemática (`Mandacaru`, `Canguru`, `OBMEP`, `OBM`), catálogo de provas antigas oficiais (`PastExam` + `/api/olympiads/:slug/exams`), mapeamento facetado multi-seleção por conteúdo (`ExamQuestionTag` + `/api/exam-questions`), autenticação JWT com checklist sincronizado e suíte Playwright.
-- **Em aberto / próximos passos:** acompanhe a ordem priorizada em [README_PLANO_TEMPORARIO.md](README_PLANO_TEMPORARIO.md) (cibersegurança/LGPD, população de OBA/OBAFOG e resolução interativa de questões) e a visão de longo prazo em [ROADMAP_IDEIAS.md](ROADMAP_IDEIAS.md).
+- **Implementado:** navegação mobile-first (`AppShell`, `TopBar`, `BottomNav`, `CategoryDrawer`, `Breadcrumb`), páginas de olimpíadas de Matemática (`Mandacaru`, `Canguru`, `OBMEP`, `OBM`) e de Astronomia/Foguetes (`OBA`, `OBAFOG`), catálogo de provas e regulamentos oficiais (`PastExam` + `/api/olympiads/:slug/exams`), mapeamento facetado multi-seleção por conteúdo/área/subtópico (`ExamQuestionTag` + `/api/exam-questions`), roteiros e checklist da OBAFOG, autenticação JWT com cookie `HttpOnly`, páginas legais LGPD e suíte Playwright.
+- **Em aberto / próximos passos:** acompanhe a ordem priorizada em [README_PLANO_TEMPORARIO.md](README_PLANO_TEMPORARIO.md) (resolução interativa de questões) e a visão de longo prazo em [ROADMAP_IDEIAS.md](ROADMAP_IDEIAS.md).
 - **Pontos específicos pendentes no código atual:**
   - `QuestionsPage.tsx` ainda não possui resolução interativa, paginação ou painel `admin`.
-  - `/olimpiadas/oba`, `/olimpiadas/obafog`, `/atividades/astronomia/oba`, `/atividades/astronomia/obafog` e demais rotas listadas em `ComingSoonPage` ainda aguardam implementação.
+  - Demais rotas listadas em `ComingSoonPage` (trilhas, ENEM/vestibulares/concursos, simulados, videoaulas, comunidade e perfil) ainda aguardam implementação.
   - `/atividades/matematica/olimpiadas` já renderiza `OlimpiadasAtividadesPage`, mas ainda aparece com `comingSoon: true` em `client/src/config/navigation.ts`.
   - Persistência atual no navegador: sessão via cookie `HttpOnly` (`preparolimpia_session`) e checklist local em `preparolimpia_checklist_v1`.
   - Arquivos legados ainda presentes em `client/src/`: `components/Layout.tsx`, `pages/HomePage.tsx` e `pages/Nivel3Page.tsx`.

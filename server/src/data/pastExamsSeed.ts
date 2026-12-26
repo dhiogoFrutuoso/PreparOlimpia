@@ -1,4 +1,8 @@
-import type { MathTopicSlug, QuestionDifficulty } from "../models/ExamQuestionTag.js";
+import type {
+  ExamArea,
+  ExamTopicSlug,
+  QuestionDifficulty,
+} from "../models/ExamQuestionTag.js";
 import type { PastExamOlympiad } from "../models/PastExam.js";
 import pastExamsRaw from "./seeds/pastExams.json" with { type: "json" };
 import questionTagsRaw from "./seeds/questionTags.json" with { type: "json" };
@@ -17,6 +21,7 @@ export interface PastExamSeedItem {
 }
 
 export interface ExamQuestionTagSeedItem {
+  area?: ExamArea;
   olympiad: PastExamOlympiad;
   year: number;
   phase: string;
@@ -25,7 +30,7 @@ export interface ExamQuestionTagSeedItem {
   questionNumber: number;
   title: string;
   summary: string;
-  topic: MathTopicSlug;
+  topic: ExamTopicSlug;
   subtopics: string[];
   difficulty: QuestionDifficulty;
   examPdfUrl: string;
@@ -35,7 +40,7 @@ export interface ExamQuestionTagSeedItem {
 }
 
 // Provas oficiais coletadas via `npm --prefix server run collect:exams`
-// diretamente dos portais oficiais: OBMEP, OBM, Canguru, Mandacaru e OBA.
+// diretamente dos portais oficiais: OBMEP, OBM, Canguru, Mandacaru, OBA e OBAFOG.
 export const PAST_EXAMS_SEED: PastExamSeedItem[] = pastExamsRaw as PastExamSeedItem[];
 
 // Questões mapeadas em conformidade com direitos autorais (seeds/questionTags.json):

@@ -41,7 +41,7 @@ async function runSeed() {
   }
 
   const tagOps = EXAM_QUESTION_TAGS_SEED.map((item) => {
-    const { variant = "", ...rest } = item;
+    const { variant = "", area = "matematica", ...rest } = item;
     const examKey = `${item.olympiad}|${item.year}|${item.phase}|${item.level}|${variant}`;
     const fallbackKey = `${item.olympiad}|${item.year}|${item.phase}|${item.level}|`;
     const pastExamId = examIdMap.get(examKey) || examIdMap.get(fallbackKey) || null;
@@ -55,7 +55,7 @@ async function runSeed() {
           level: item.level,
           questionNumber: item.questionNumber,
         },
-        update: { $set: { ...rest, pastExamId, published: true } },
+        update: { $set: { ...rest, area, pastExamId, published: true } },
         upsert: true,
       },
     };

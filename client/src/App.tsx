@@ -7,6 +7,8 @@ import { AtividadesHubPage } from "./pages/atividades/AtividadesHubPage";
 import { ConteudosListPage } from "./pages/atividades/ConteudosListPage";
 import { ConteudoTopicPage } from "./pages/atividades/ConteudoTopicPage";
 import { MatematicaHubPage } from "./pages/atividades/MatematicaHubPage";
+import { ObaAtividadesPage } from "./pages/atividades/ObaAtividadesPage";
+import { ObafogAtividadesPage } from "./pages/atividades/ObafogAtividadesPage";
 import { OlimpiadasAtividadesPage } from "./pages/atividades/OlimpiadasAtividadesPage";
 import { AuthPage } from "./pages/AuthPage";
 import { ContatoPage } from "./pages/ContatoPage";
@@ -105,53 +107,9 @@ export function App() {
             <Route path="/olimpiadas/canguru" element={<OlympiadPage slug="canguru" />} />
             <Route path="/olimpiadas/obmep" element={<OlympiadPage slug="obmep" />} />
             <Route path="/olimpiadas/obm" element={<OlympiadPage slug="obm" />} />
+            <Route path="/olimpiadas/oba" element={<OlympiadPage slug="oba" />} />
+            <Route path="/olimpiadas/obafog" element={<OlympiadPage slug="obafog" />} />
             <Route path="/olimpiadas/:slug/provas" element={<PastExamsPage />} />
-            <Route
-              path="/olimpiadas/oba"
-              element={
-                <ComingSoonPage
-                  title="OBA — Astronomia e Astronáutica"
-                  description="Guia completo da Olimpíada Brasileira de Astronomia e Astronáutica com níveis oficiais e links de provas anteriores."
-                  icon="star"
-                  plannedFeatures={[
-                    "Explicação dos níveis oficiais da OBA.",
-                    "Acesso direto às provas anteriores e gabaritos oficiais.",
-                    "Dicas de preparação e checklist salvo na sua conta.",
-                    "Integração com as atividades de Astronomia.",
-                  ]}
-                  breadcrumbs={[
-                    { label: "Início", to: "/" },
-                    { label: "Olimpíadas", to: "/olimpiadas" },
-                    { label: "OBA" },
-                  ]}
-                  backTo="/olimpiadas"
-                  backLabel="Voltar para Olimpíadas"
-                />
-              }
-            />
-            <Route
-              path="/olimpiadas/obafog"
-              element={
-                <ComingSoonPage
-                  title="OBAFOG — Olimpíada Brasileira de Foguetes"
-                  description="Espaço dedicado à OBAFOG com informações das etapas, regulamento oficial e orientações de preparo."
-                  icon="rocket"
-                  plannedFeatures={[
-                    "Resumo das categorias e níveis da OBAFOG.",
-                    "Links diretos para regulamentos e materiais oficiais.",
-                    "Dicas de preparação e checklist de acompanhamento.",
-                    "Atividades e revisões relacionadas.",
-                  ]}
-                  breadcrumbs={[
-                    { label: "Início", to: "/" },
-                    { label: "Olimpíadas", to: "/olimpiadas" },
-                    { label: "OBAFOG" },
-                  ]}
-                  backTo="/olimpiadas"
-                  backLabel="Voltar para Olimpíadas"
-                />
-              }
-            />
 
             {/* Atividades */}
             <Route path="/atividades" element={<AtividadesHubPage />} />
@@ -239,52 +197,8 @@ export function App() {
 
             {/* Atividades — Astronomia e Foguetes */}
             <Route path="/atividades/astronomia" element={<AstronomiaHubPage />} />
-            <Route
-              path="/atividades/astronomia/oba"
-              element={
-                <ComingSoonPage
-                  title="Atividades da OBA"
-                  description="Seção dedicada a questões, revisões e temas frequentes da Olimpíada Brasileira de Astronomia e Astronáutica."
-                  icon="star"
-                  plannedFeatures={[
-                    "Listas separadas por nível de ensino.",
-                    "Revisões de conceitos de astronomia e astronáutica.",
-                    "Acesso rápido aos links oficiais de provas antigas.",
-                  ]}
-                  breadcrumbs={[
-                    { label: "Início", to: "/" },
-                    { label: "Atividades", to: "/atividades" },
-                    { label: "Astronomia e Foguetes", to: "/atividades/astronomia" },
-                    { label: "OBA" },
-                  ]}
-                  backTo="/atividades/astronomia"
-                  backLabel="Voltar para Astronomia"
-                />
-              }
-            />
-            <Route
-              path="/atividades/astronomia/obafog"
-              element={
-                <ComingSoonPage
-                  title="Atividades da OBAFOG"
-                  description="Desafios, guias de preparo e materiais voltados para a Olimpíada Brasileira de Foguetes."
-                  icon="rocket"
-                  plannedFeatures={[
-                    "Roteiros de estudo e revisão dos conceitos físicos aplicados.",
-                    "Checklist de preparação para as etapas.",
-                    "Links oficiais de referência.",
-                  ]}
-                  breadcrumbs={[
-                    { label: "Início", to: "/" },
-                    { label: "Atividades", to: "/atividades" },
-                    { label: "Astronomia e Foguetes", to: "/atividades/astronomia" },
-                    { label: "OBAFOG" },
-                  ]}
-                  backTo="/atividades/astronomia"
-                  backLabel="Voltar para Astronomia"
-                />
-              }
-            />
+            <Route path="/atividades/astronomia/oba" element={<ObaAtividadesPage />} />
+            <Route path="/atividades/astronomia/obafog" element={<ObafogAtividadesPage />} />
 
             {/* Recursos extras */}
             <Route
