@@ -11,7 +11,7 @@ import {
   setAuthCookie,
   type AuthenticatedRequest,
 } from "../middleware/auth.js";
-import { authGeneralLimiter, authStrictLimiter } from "../middleware/rateLimit.js";
+import { apiWriteLimiter, authGeneralLimiter, authStrictLimiter } from "../middleware/rateLimit.js";
 import { User } from "../models/User.js";
 
 export const authRouter = Router();
@@ -58,12 +58,36 @@ function signToken(payload: {
   return jwt.sign(payload, env.jwtSecret, options);
 }
 
+interface SerializableProgressEntry {
+  questionId: string;
+  selectedOption?: string | null;
+  correct: boolean;
+  selfAssessed?: boolean | null;
+  answeredAt?: Date | string | null;
+}
+
+function serializeProgressEntry(entry: SerializableProgressEntry) {
+  return {
+    questionId: entry.questionId,
+    ...(entry.selectedOption ? { selectedOption: entry.selectedOption } : {}),
+    correct: Boolean(entry.correct),
+    selfAssessed: Boolean(entry.selfAssessed),
+    answeredAt:
+      entry.answeredAt instanceof Date
+        ? entry.answeredAt.toISOString()
+        : typeof entry.answeredAt === "string" && !Number.isNaN(Date.parse(entry.answeredAt))
+          ? new Date(entry.answeredAt).toISOString()
+          : new Date().toISOString(),
+  };
+}
+
 function serializeUser(user: {
   _id: { toString(): string };
   name: string;
   email: string;
   role: "student" | "admin";
   completedChecklistKeys: string[];
+  questionProgress?: SerializableProgressEntry[];
 }) {
   return {
     id: user._id.toString(),
@@ -71,6 +95,7 @@ function serializeUser(user: {
     email: user.email,
     role: user.role,
     completedChecklistKeys: user.completedChecklistKeys,
+    questionProgress: (user.questionProgress || []).map(serializeProgressEntry),
   };
 }
 
@@ -245,5 +270,95 @@ authRouter.put(
     }
 
     res.json({ completedChecklistKeys: updated.completedChecklistKeys });
+  }
+);
+
+const MAX_PROGRESS_ENTRIES = 500;
+
+const questionProgressEntrySchema = z.object({
+  questionId: z
+    .string()
+    .trim()
+    .min(1, "ID de questão obrigatório.")
+    .max(64, "ID de questão muito longo.")
+    .regex(/^[a-zA-Z0-9_-]+$/, "ID de questão inválido."),
+  selectedOption: z
+    .string()
+    .trim()
+    .min(1)
+    .max(4)
+    .regex(/^[a-zA-Z0-9]+$/, "Alternativa inválida.")
+    .optional(),
+  correct: z.boolean(),
+  selfAssessed: z.boolean().optional().default(false),
+  answeredAt: z
+    .string()
+    .max(40)
+    .refine((value) => !Number.isNaN(Date.parse(value)), {
+      message: "Data de resposta inválida.",
+    })
+    .optional(),
+});
+
+const questionProgressSchema = z.object({
+  entries: z.array(questionProgressEntrySchema).max(MAX_PROGRESS_ENTRIES),
+});
+
+authRouter.put(
+  "/me/progress",
+  apiWriteLimiter,
+  requireDatabase,
+  requireAuth,
+  async (req: AuthenticatedRequest, res) => {
+    const parsed = questionProgressSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        error:
+          parsed.error.issues[0]?.message ||
+          "Histórico de progresso inválido.",
+      });
+      return;
+    }
+
+    const now = Date.now();
+    const byQuestionId = new Map<
+      string,
+      {
+        questionId: string;
+        selectedOption?: string;
+        correct: boolean;
+        selfAssessed: boolean;
+        answeredAt: Date;
+      }
+    >();
+
+    for (const entry of parsed.data.entries) {
+      const parsedTime = entry.answeredAt ? Date.parse(entry.answeredAt) : now;
+      const clampedTime = Math.min(parsedTime, now);
+      byQuestionId.set(entry.questionId, {
+        questionId: entry.questionId,
+        ...(entry.selectedOption ? { selectedOption: entry.selectedOption } : {}),
+        correct: entry.correct,
+        selfAssessed: Boolean(entry.selfAssessed),
+        answeredAt: new Date(clampedTime),
+      });
+    }
+
+    const normalized = Array.from(byQuestionId.values()).slice(-MAX_PROGRESS_ENTRIES);
+
+    const updated = await User.findByIdAndUpdate(
+      req.user!.sub,
+      { questionProgress: normalized },
+      { new: true }
+    ).lean();
+
+    if (!updated) {
+      res.status(404).json({ error: "Usuário não encontrado." });
+      return;
+    }
+
+    res.json({
+      questionProgress: (updated.questionProgress || []).map(serializeProgressEntry),
+    });
   }
 );

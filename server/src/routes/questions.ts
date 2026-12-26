@@ -34,6 +34,7 @@ const createQuestionSchema = z.object({
     .max(10)
     .default([]),
   correctOption: z.string().trim().max(4).optional(),
+  hint: z.string().trim().max(2000).default(""),
   authorSolution: z.string().trim().max(15000).default(""),
   isOriginal: z.boolean().default(true),
   sourceNote: z.string().trim().max(240).optional(),
@@ -42,7 +43,21 @@ const createQuestionSchema = z.object({
 
 const updateQuestionSchema = createQuestionSchema.partial();
 
-// Public listing of published original questions (ready for future expansion)
+function parsePositiveInt(
+  raw: unknown,
+  fallback: number,
+  min: number,
+  max: number
+): number | null {
+  if (raw === undefined || raw === null || raw === "") return fallback;
+  if (typeof raw !== "string") return null;
+  if (!/^\d+$/.test(raw.trim())) return null;
+  const value = Number.parseInt(raw.trim(), 10);
+  if (!Number.isFinite(value) || value < min || value > max) return null;
+  return value;
+}
+
+// Public listing of published original questions with filters and pagination
 questionsRouter.get("/", requireDatabase, async (req, res) => {
   const filter: Record<string, unknown> = { published: true };
 
@@ -69,12 +84,55 @@ questionsRouter.get("/", requireDatabase, async (req, res) => {
     filter.difficulty = difficulty;
   }
 
-  const items = await Question.find(filter)
-    .sort({ createdAt: -1 })
-    .limit(50)
-    .lean();
+  const page = parsePositiveInt(req.query.page, 1, 1, 10000);
+  if (page === null) {
+    res.status(400).json({ error: "Parâmetro de página inválido." });
+    return;
+  }
 
-  res.json({ items, total: items.length });
+  const limit = parsePositiveInt(req.query.limit, 10, 1, 50);
+  if (limit === null) {
+    res.status(400).json({ error: "Parâmetro de limite inválido." });
+    return;
+  }
+
+  const skip = (page - 1) * limit;
+  const publishedFilter = { published: true };
+
+  const [items, total, olympiads, topics, levels, difficulties] = await Promise.all([
+    Question.find(filter)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+    Question.countDocuments(filter),
+    Question.distinct("olympiad", publishedFilter),
+    Question.distinct("topic", publishedFilter),
+    Question.distinct("level", publishedFilter),
+    Question.distinct("difficulty", publishedFilter),
+  ]);
+
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+  const sortPt = (list: unknown[]) =>
+    list
+      .filter((v): v is string => typeof v === "string" && v.trim().length > 0)
+      .sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true }));
+
+  res.json({
+    items,
+    total,
+    page,
+    limit,
+    totalPages,
+    filters: {
+      olympiads: sortPt(olympiads),
+      topics: sortPt(topics),
+      levels: sortPt(levels),
+      difficulties: DIFFICULTY_FILTER_VALUES.filter((d) =>
+        (difficulties as unknown[]).includes(d)
+      ),
+    },
+  });
 });
 
 questionsRouter.get("/:id", requireDatabase, async (req, res) => {

@@ -8,7 +8,8 @@ import type {
   OlympiadSlug,
   PastExamOlympiadSlug,
   PastExamsResponse,
-  QuestionItem,
+  QuestionProgressEntry,
+  QuestionsResponse,
   UserProfile,
 } from "../types";
 
@@ -74,7 +75,7 @@ export const api = {
   },
   getQuestions(params: Record<string, string> = {}) {
     const query = new URLSearchParams(params).toString();
-    return request<{ items: QuestionItem[]; total: number }>(
+    return request<QuestionsResponse>(
       `/questions${query ? `?${query}` : ""}`
     );
   },
@@ -108,6 +109,15 @@ export const api = {
       method: "PUT",
       body: JSON.stringify({ keys }),
     });
+  },
+  saveQuestionProgress(entries: QuestionProgressEntry[]) {
+    return request<{ questionProgress: QuestionProgressEntry[] }>(
+      "/auth/me/progress",
+      {
+        method: "PUT",
+        body: JSON.stringify({ entries }),
+      }
+    );
   },
   submitContact(payload: ContactPayload) {
     return request<ContactResponse>("/contact", {

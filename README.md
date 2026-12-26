@@ -3,7 +3,6 @@
 > **Documento de referência para humanos e novos chats.** Reúne visão geral, arquitetura atual, modelos de dados, rotas, scripts, testes e deploy do repositório.
 >
 > - Ideias e funcionalidades futuras: [ROADMAP_IDEIAS.md](ROADMAP_IDEIAS.md)
-> - Sequência atual de execução (temporário): [README_PLANO_TEMPORARIO.md](README_PLANO_TEMPORARIO.md)
 > - Guia rápido para agentes de IA: [AGENTS.md](AGENTS.md)
 
 ---
@@ -27,7 +26,7 @@ Princípios do projeto:
 | Camada | Tecnologias |
 | --- | --- |
 | **Raiz (Monorepo simples)** | `npm` scripts, `concurrently` `^9.1.2`, ESM (`"type": "module"`) |
-| **Frontend (`client/`)** | React `^19.0.0`, React DOM `^19.0.0`, React Router DOM `^7.4.0`, `react-icons` `^5.7.0`, TypeScript `^5.8.2`, Vite `^6.2.1`, CSS puro (`src/styles.css`) |
+| **Frontend (`client/`)** | React `^19.0.0`, React DOM `^19.0.0`, React Router DOM `^7.4.0`, `react-icons` `^5.7.0`, `katex`, TypeScript `^5.8.2`, Vite `^6.2.1`, CSS puro (`src/styles.css`) |
 | **Backend (`server/`)** | Node.js, Express `^5.1.0`, TypeScript `^5.8.2`, `tsx` `^4.19.3`, Mongoose `^9.13.6` (MongoDB), Zod `^4.6.7`, `jsonwebtoken` `^9.0.2`, `bcryptjs` `^3.0.2`, `cookie-parser`, `express-rate-limit`, `helmet` `^8.1.0`, `cors` `^2.8.5`, `dotenv` `^16.4.7`, `cloudinary` `^2.12.1` |
 | **Testes E2E (`e2e/`)** | `@playwright/test` `^1.66.1` (desktop `1440×900` e mobile `390×844`) |
 | **Deploy** | Vercel (projeto único: `client/dist` estático + serverless function `api/index.js` servindo `/api/*`) |
@@ -61,6 +60,7 @@ Site/
 │       │   │   ├── CategoryCard.tsx
 │       │   │   ├── ComingSoonBadge.tsx
 │       │   │   ├── ComingSoonPage.tsx
+│       │   │   ├── MathText.tsx        # Renderização segura de fórmulas KaTeX ($...$ e $$...$$)
 │       │   │   ├── NavIcon.tsx
 │       │   │   └── TurnstileWidget.tsx # Integração opcional Cloudflare Turnstile
 │       │   └── layout/               # Shell mobile-first atual
@@ -82,7 +82,7 @@ Site/
 │           ├── Nivel3Page.tsx        # Hub legado (substituído por olimpiadas/OlimpiadasCatalogPage.tsx)
 │           ├── OlympiadPage.tsx      # Template para Mandacaru, Canguru, OBMEP e OBM
 │           ├── PrivacidadePage.tsx   # Política de Privacidade (LGPD, menores e cookies)
-│           ├── QuestionsPage.tsx     # Banco de questões autorais (rota /atividades/matematica/mistos)
+│           ├── QuestionsPage.tsx     # Banco interativo de questões autorais (/atividades/matematica/mistos)
 │           ├── SobrePage.tsx         # Missão e diretrizes de direitos autorais
 │           ├── TermosPage.tsx        # Termos de Uso da plataforma
 │           ├── home/
@@ -137,13 +137,13 @@ Site/
 │           └── seed.ts                  # Popula PastExam e ExamQuestionTag no MongoDB
 ├── e2e/
 │   ├── faceted-filters.spec.ts       # Testes dos filtros facetados multi-seleção (com mock da API)
+│   ├── questions-interactive.spec.ts # Testes da resolução interativa, KaTeX, paginação e progresso
 │   └── smoke.spec.ts                 # Smoke, responsividade sem overflow e redirecionamentos
 ├── playwright.config.ts              # Config Playwright (desktop 1440×900 e mobile 390×844)
 ├── package.json                      # Scripts raiz
 ├── vercel.json                       # Config de build/rewrites na Vercel
 ├── AGENTS.md                         # Guia local para agentes de IA
 ├── README.md                         # Este documento
-├── README_PLANO_TEMPORARIO.md        # Plano temporário de etapas
 └── ROADMAP_IDEIAS.md                 # Ideias futuras (não implementadas)
 ```
 
@@ -171,7 +171,7 @@ Todas as rotas são renderizadas dentro de `AppShell`.
 | `/atividades/matematica` | `MatematicaHubPage` | Hub de atividades de Matemática |
 | `/atividades/matematica/conteudos` | `ConteudosListPage` | Lista de conteúdos específicos de Matemática |
 | `/atividades/matematica/conteudos/:slug` | `ConteudoTopicPage` | Questões mapeadas por conteúdo com filtros facetados |
-| `/atividades/matematica/mistos` | `QuestionsPage` | Banco de questões autorais |
+| `/atividades/matematica/mistos` | `QuestionsPage` | Banco interativo de questões autorais (correção imediata, dicas, solução comentada, filtros, paginação, progresso e KaTeX) |
 | `/atividades/matematica/olimpiadas` | `OlimpiadasAtividadesPage` | Atividades por olimpíada *(ainda marcada com `comingSoon: true` em `navigation.ts`)* |
 | `/atividades/astronomia` | `AstronomiaHubPage` | Hub de Astronomia e Foguetes (OBA, OBAFOG e 6 categorias do edital) |
 | `/atividades/astronomia/oba` | `ObaAtividadesPage` | Índice numerado das 6 categorias da OBA (3 Astronomia + 3 Astronáutica) |
@@ -233,16 +233,17 @@ Rate limiting geral (`60 req / 15 min`) em `/api/auth` e estrito (`10 req / 15 m
 - `POST /api/auth/register` — cria usuário com `role: "student"`, política de senha forte (mín. 8 chars, maiúscula, minúscula e número), Turnstile opcional, hash `bcryptjs` (custo 12), define cookie `HttpOnly` e retorna `{ user }`.
 - `POST /api/auth/login` — valida credenciais (com mitigação de timing attack), Turnstile opcional, define cookie `HttpOnly` e retorna `{ user }`.
 - `POST /api/auth/logout` — limpa o cookie `HttpOnly` de sessão.
-- `GET /api/auth/me` *(auth)* — retorna perfil autenticado.
+- `GET /api/auth/me` *(auth)* — retorna perfil autenticado (incluindo `completedChecklistKeys` e `questionProgress`).
 - `PUT /api/auth/me/checklist` *(auth)* — salva `completedChecklistKeys` deduplicadas (máx. 200 itens, cada chave até 60 chars, formato alfanumérico/`_`/`-`/`:`).
+- `PUT /api/auth/me/progress` *(auth + rate limit)* — sincroniza o histórico de questões resolvidas (`questionProgress`, máx. 500 registros deduplicados por `questionId`, validados com Zod).
 
 ### Contato (`/api/contact`)
 - `POST /api/contact` — rate limit (`5 req / 15 min`), validação `zod`, aceite LGPD obrigatório, campo honeypot anti-spam (`website`), Turnstile opcional e persistência em `ContactMessage` (sem armazenar IP bruto).
 
 ### Banco de Questões Autorais (`/api/questions`)
-- `GET /api/questions` — lista até 50 questões com `published: true`. Aceita query params: `olympiad`, `level`, `topic`, `difficulty`.
+- `GET /api/questions` — lista questões com `published: true` e paginação (`page` default `1`, `limit` default `10`, máx. `50`). Aceita filtros `olympiad`, `topic`, `level` e `difficulty`. Retorna `{ items, total, page, limit, totalPages, filters }`.
 - `GET /api/questions/:id` — retorna uma questão publicada específica.
-- `POST /api/questions` *(JWT + `admin`)* — cria questão autoral vinculada a `createdBy`.
+- `POST /api/questions` *(JWT + `admin`)* — cria questão autoral vinculada a `createdBy` (incluindo `hint` opcional).
 - `PATCH /api/questions/:id` *(JWT + `admin`)* — atualiza parcialmente.
 - `DELETE /api/questions/:id` *(JWT + `admin`)* — remove questão (`204`).
 
@@ -256,6 +257,7 @@ Rate limiting geral (`60 req / 15 min`) em `/api/auth` e estrito (`10 req / 15 m
 - `passwordHash`: string (`select: false`, obrigatório)
 - `role`: `"student" | "admin"` (default `"student"`, obrigatório)
 - `completedChecklistKeys`: `string[]` (default `[]`)
+- `questionProgress`: `[{ questionId, selectedOption?, correct, selfAssessed, answeredAt }]` (sem `_id`, default `[]`)
 - `timestamps`: `createdAt`, `updatedAt`
 
 ### `Question` (`server/src/models/Question.ts`)
@@ -268,11 +270,13 @@ Rate limiting geral (`60 req / 15 min`) em `/api/auth` e estrito (`10 req / 15 m
 - `type`: `"multipla_escolha" | "dissertativa"` (default `"multipla_escolha"`)
 - `options`: `[{ label, text }]` (sem `_id`, default `[]`)
 - `correctOption`: string (opcional)
-- `authorSolution`: string (default `""`)
+- `hint`: string (dica opcional exibida sob demanda, default `""`)
+- `authorSolution`: string (solução comentada passo a passo, default `""`)
 - `isOriginal`: boolean (default `true`)
-- `sourceNote`: string (default de autoria própria do PreparOlímpia)
+- `sourceNote`: string (default `"Questão autoral PreparOlímpia."`)
 - `published`: boolean (default `false`, indexado)
 - `createdBy`: `ObjectId` ref `User` (obrigatório)
+- **Índice composto:** `{ published: 1, olympiad: 1, topic: 1, level: 1, difficulty: 1, createdAt: -1 }`.
 - `timestamps`: `createdAt`, `updatedAt`
 
 ### `PastExam` (`server/src/models/PastExam.ts`)
@@ -361,6 +365,7 @@ Configurados em [playwright.config.ts](playwright.config.ts):
 Suítes atuais em `e2e/`:
 - `e2e/smoke.spec.ts` — verifica carregamento das rotas principais sem overflow horizontal e sem erros de console (ignorando chamadas `/api/` no preview estático), além dos redirecionamentos de compatibilidade.
 - `e2e/faceted-filters.spec.ts` — valida o comportamento dos filtros facetados multi-seleção usando os dados de `server/src/data/seeds/questionTags.json`.
+- `e2e/questions-interactive.spec.ts` — valida resolução interativa em `/atividades/matematica/mistos` (múltipla escolha, feedback imediato, dica, solução comentada, dissertativa com rascunho/autoavaliação, filtros, paginação, progresso em `localStorage`, renderização KaTeX e responsividade em `360px`).
 
 ---
 
@@ -377,13 +382,13 @@ Configurado via [vercel.json](vercel.json) e [api/index.js](api/index.js):
 
 ## 10. Estado Atual e Pendências
 
-- **Implementado:** navegação mobile-first (`AppShell`, `TopBar`, `BottomNav`, `CategoryDrawer`, `Breadcrumb`), páginas de olimpíadas de Matemática (`Mandacaru`, `Canguru`, `OBMEP`, `OBM`) e de Astronomia/Foguetes (`OBA`, `OBAFOG`), catálogo de provas e regulamentos oficiais (`PastExam` + `/api/olympiads/:slug/exams`), mapeamento facetado multi-seleção por conteúdo/área/subtópico (`ExamQuestionTag` + `/api/exam-questions`), roteiros e checklist da OBAFOG, autenticação JWT com cookie `HttpOnly`, páginas legais LGPD e suíte Playwright.
-- **Em aberto / próximos passos:** acompanhe a ordem priorizada em [README_PLANO_TEMPORARIO.md](README_PLANO_TEMPORARIO.md) (resolução interativa de questões) e a visão de longo prazo em [ROADMAP_IDEIAS.md](ROADMAP_IDEIAS.md).
+- **Implementado:** navegação mobile-first (`AppShell`, `TopBar`, `BottomNav`, `CategoryDrawer`, `Breadcrumb`), páginas de olimpíadas de Matemática (`Mandacaru`, `Canguru`, `OBMEP`, `OBM`) e de Astronomia/Foguetes (`OBA`, `OBAFOG`), catálogo de provas e regulamentos oficiais (`PastExam` + `/api/olympiads/:slug/exams`), mapeamento facetado multi-seleção por conteúdo/área/subtópico (`ExamQuestionTag` + `/api/exam-questions`), banco interativo de questões autorais (`QuestionsPage` com múltipla escolha, feedback imediato, dicas, soluções comentadas passo a passo, dissertativas com rascunho/autoavaliação, filtros completos, paginação, sincronização de progresso em `localStorage`/MongoDB via `PUT /api/auth/me/progress` e fórmulas matemáticas com **KaTeX** via `MathText`), roteiros e checklist da OBAFOG, autenticação JWT com cookie `HttpOnly`, páginas legais LGPD e suíte Playwright.
+- **Em aberto / próximos passos:** acompanhe a visão de longo prazo em [ROADMAP_IDEIAS.md](ROADMAP_IDEIAS.md).
 - **Pontos específicos pendentes no código atual:**
-  - `QuestionsPage.tsx` ainda não possui resolução interativa, paginação ou painel `admin`.
+  - Painel administrativo `admin` para cadastro/edição visual de questões autorais ainda não foi criado (o cadastro hoje é via API `POST/PATCH/DELETE /api/questions`).
   - Demais rotas listadas em `ComingSoonPage` (trilhas, ENEM/vestibulares/concursos, simulados, videoaulas, comunidade e perfil) ainda aguardam implementação.
   - `/atividades/matematica/olimpiadas` já renderiza `OlimpiadasAtividadesPage`, mas ainda aparece com `comingSoon: true` em `client/src/config/navigation.ts`.
-  - Persistência atual no navegador: sessão via cookie `HttpOnly` (`preparolimpia_session`) e checklist local em `preparolimpia_checklist_v1`.
+  - Persistência atual no navegador: sessão via cookie `HttpOnly` (`preparolimpia_session`), checklist local em `preparolimpia_checklist_v1`, progresso de questões em `preparolimpia_question_progress_v1` (fallback para visitantes; sincronizado no MongoDB quando autenticado) e rascunhos dissertativos em `preparolimpia_question_drafts_v1` (somente local).
   - Arquivos legados ainda presentes em `client/src/`: `components/Layout.tsx`, `pages/HomePage.tsx` e `pages/Nivel3Page.tsx`.
 
 ---
@@ -394,5 +399,5 @@ Configurado via [vercel.json](vercel.json) e [api/index.js](api/index.js):
 2. **Respeitar direitos autorais:** não adicionar PDFs de provas de terceiros nem copiar enunciados oficiais protegidos.
 3. **Sem segredos no código:** nunca commitar `server/.env`, tokens ou chaves de API.
 4. **Atualizar documentação:** sempre que adicionar novas rotas, modelos ou páginas, atualizar este `README.md`.
-5. **Seguir o plano e o roadmap:** consultar [README_PLANO_TEMPORARIO.md](README_PLANO_TEMPORARIO.md) e [ROADMAP_IDEIAS.md](ROADMAP_IDEIAS.md) antes de propor arquitetura.
+5. **Seguir o roadmap:** consultar [ROADMAP_IDEIAS.md](ROADMAP_IDEIAS.md) antes de propor arquitetura.
 6. **Commit automático sem coautoria:** ao concluir alterações e validar, fazer commit automaticamente no Git **sem** incluir trailers `Co-authored-by:` na mensagem.

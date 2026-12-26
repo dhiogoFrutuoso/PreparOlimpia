@@ -33,12 +33,13 @@ const questionSchema = new mongoose.Schema(
     },
     options: { type: [optionSchema], default: [] },
     correctOption: { type: String, trim: true },
+    hint: { type: String, trim: true, default: "" },
     authorSolution: { type: String, trim: true, default: "" },
     isOriginal: { type: Boolean, default: true },
     sourceNote: {
       type: String,
       trim: true,
-      default: "Questão autoral da equipe PreparOlímpia.",
+      default: "Questão autoral PreparOlímpia.",
     },
     published: { type: Boolean, default: false, index: true },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
@@ -47,6 +48,15 @@ const questionSchema = new mongoose.Schema(
     timestamps: true,
   }
 );
+
+questionSchema.index({
+  published: 1,
+  olympiad: 1,
+  topic: 1,
+  level: 1,
+  difficulty: 1,
+  createdAt: -1,
+});
 
 export type QuestionDocument = InferSchemaType<typeof questionSchema>;
 export const Question = mongoose.model("Question", questionSchema);

@@ -1,5 +1,34 @@
 import mongoose, { type InferSchemaType } from "mongoose";
 
+const questionProgressEntrySchema = new mongoose.Schema(
+  {
+    questionId: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 64,
+    },
+    selectedOption: {
+      type: String,
+      trim: true,
+      maxlength: 4,
+    },
+    correct: {
+      type: Boolean,
+      required: true,
+    },
+    selfAssessed: {
+      type: Boolean,
+      default: false,
+    },
+    answeredAt: {
+      type: Date,
+      default: Date.now,
+    },
+  },
+  { _id: false }
+);
+
 const userSchema = new mongoose.Schema(
   {
     name: {
@@ -29,6 +58,10 @@ const userSchema = new mongoose.Schema(
     },
     completedChecklistKeys: {
       type: [String],
+      default: [],
+    },
+    questionProgress: {
+      type: [questionProgressEntrySchema],
       default: [],
     },
   },

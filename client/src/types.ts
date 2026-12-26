@@ -61,12 +61,21 @@ export interface OlympiadInfo {
   links: OlympiadLink[];
 }
 
+export interface QuestionProgressEntry {
+  questionId: string;
+  selectedOption?: string;
+  correct: boolean;
+  selfAssessed?: boolean;
+  answeredAt: string;
+}
+
 export interface UserProfile {
   id: string;
   name: string;
   email: string;
   role: "student" | "admin";
   completedChecklistKeys: string[];
+  questionProgress?: QuestionProgressEntry[];
 }
 
 export interface QuestionOption {
@@ -85,9 +94,24 @@ export interface QuestionItem {
   type: "multipla_escolha" | "dissertativa";
   options: QuestionOption[];
   correctOption?: string;
+  hint?: string;
   authorSolution?: string;
   isOriginal: boolean;
   sourceNote: string;
+}
+
+export interface QuestionsResponse {
+  items: QuestionItem[];
+  total: number;
+  page?: number;
+  limit?: number;
+  totalPages?: number;
+  filters?: {
+    olympiads: string[];
+    topics: string[];
+    levels: string[];
+    difficulties: string[];
+  };
 }
 
 export interface PastExamItem {

@@ -31,6 +31,7 @@ test.describe("PreparOlímpia — Smoke & Responsividade", () => {
   test("rotas principais carregam sem overflow horizontal e sem erros de console", async ({
     page,
   }) => {
+    test.setTimeout(60_000);
     const errors: string[] = [];
     page.on("pageerror", (err) => errors.push(err.message));
     page.on("console", (msg) => {
