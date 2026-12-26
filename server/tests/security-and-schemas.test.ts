@@ -186,6 +186,36 @@ describe("question Zod schemas and sanitization", () => {
     });
     assert.equal(parsed.success, true);
   });
+
+  it("accepts Etapa 7 categories (enem, vestibulares, concursos, cactus, omif) with subtopic and competency", () => {
+    for (const olympiad of ["enem", "vestibulares", "concursos", "cactus", "omif"] as const) {
+      const result = createQuestionSchema.safeParse({
+        title: `Questão modelo ${olympiad}`,
+        statement: "Enunciado autoral válido com mais de dez caracteres.",
+        olympiad,
+        level: "Ensino Médio",
+        topic: "algebra",
+        subtopic: "  FUNCOES  ",
+        competency: "  c5 ",
+        difficulty: "medio",
+        type: "multipla_escolha",
+        options: [
+          { label: "A", text: "10" },
+          { label: "B", text: "20" },
+        ],
+        correctOption: "A",
+      });
+      assert.equal(result.success, true, `Falhou para ${olympiad}`);
+      if (result.success) {
+        const sanitized = sanitizeQuestionPayload(result.data) as {
+          subtopic: string;
+          competency: string;
+        };
+        assert.equal(sanitized.subtopic, "funcoes");
+        assert.equal(sanitized.competency, "C5");
+      }
+    }
+  });
 });
 
 describe("structured request logger helpers", () => {

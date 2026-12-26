@@ -20,6 +20,8 @@ const ALL_OLYMPIADS: PastExamOlympiadSlug[] = [
   "canguru",
   "obmep",
   "obm",
+  "cactus",
+  "omif",
   "oba",
   "obafog",
 ];

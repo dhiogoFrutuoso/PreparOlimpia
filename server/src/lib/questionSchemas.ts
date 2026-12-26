@@ -6,6 +6,11 @@ export const QUESTION_OLYMPIAD_VALUES = [
   "canguru",
   "obmep",
   "obm",
+  "cactus",
+  "omif",
+  "enem",
+  "vestibulares",
+  "concursos",
   "geral",
 ] as const;
 
@@ -38,6 +43,8 @@ export const createQuestionSchema = z
     olympiad: z.enum(QUESTION_OLYMPIAD_VALUES),
     level: z.string().trim().min(1, "Informe o nível.").max(60),
     topic: z.string().trim().min(2, "Informe o tema.").max(80),
+    subtopic: z.string().trim().max(80).optional().default(""),
+    competency: z.string().trim().max(20).optional().default(""),
     difficulty: z.enum(QUESTION_DIFFICULTY_VALUES).default("medio"),
     type: z.enum(["multipla_escolha", "dissertativa"]).default("multipla_escolha"),
     options: z
@@ -86,6 +93,8 @@ export const updateQuestionSchema = z.object({
   olympiad: z.enum(QUESTION_OLYMPIAD_VALUES).optional(),
   level: z.string().trim().min(1, "Informe o nível.").max(60).optional(),
   topic: z.string().trim().min(2, "Informe o tema.").max(80).optional(),
+  subtopic: z.string().trim().max(80).optional(),
+  competency: z.string().trim().max(20).optional(),
   difficulty: z.enum(QUESTION_DIFFICULTY_VALUES).optional(),
   type: z.enum(["multipla_escolha", "dissertativa"]).optional(),
   options: z
@@ -123,6 +132,12 @@ export function sanitizeQuestionPayload(
   }
   if (typeof out.topic === "string") {
     out.topic = sanitizeText(out.topic);
+  }
+  if (typeof out.subtopic === "string") {
+    out.subtopic = sanitizeText(out.subtopic).toLowerCase();
+  }
+  if (typeof out.competency === "string") {
+    out.competency = sanitizeText(out.competency).toUpperCase();
   }
   if (typeof out.hint === "string") {
     out.hint = sanitizeMathContent(out.hint);

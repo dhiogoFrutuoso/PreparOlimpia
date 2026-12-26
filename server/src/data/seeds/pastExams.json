@@ -5266,5 +5266,77 @@
     "answerKeyUrl": "",
     "solutionUrl": "https://drive.google.com/file/d/1JiSmtXAE9shM9vp5fY_qRzjp1IY1uWpB/view",
     "officialPortalUrl": "https://www.obmep.org.br/provas.htm"
+  },
+  {
+    "olympiad": "cactus",
+    "year": 2025,
+    "edition": "Olimpíada Cactus 2025",
+    "phase": "Guia / Portal Oficial",
+    "level": "Nível A",
+    "variant": "",
+    "examPdfUrl": "https://associacaocactus.org.br/",
+    "answerKeyUrl": "",
+    "solutionUrl": "",
+    "officialPortalUrl": "https://associacaocactus.org.br/"
+  },
+  {
+    "olympiad": "cactus",
+    "year": 2025,
+    "edition": "Olimpíada Cactus 2025",
+    "phase": "Guia / Portal Oficial",
+    "level": "Nível 1",
+    "variant": "",
+    "examPdfUrl": "https://www.portalolimpico.com.br/",
+    "answerKeyUrl": "",
+    "solutionUrl": "",
+    "officialPortalUrl": "https://associacaocactus.org.br/"
+  },
+  {
+    "olympiad": "cactus",
+    "year": 2025,
+    "edition": "Olimpíada Cactus 2025",
+    "phase": "Guia / Portal Oficial",
+    "level": "Nível 2",
+    "variant": "",
+    "examPdfUrl": "https://www.portalolimpico.com.br/",
+    "answerKeyUrl": "",
+    "solutionUrl": "",
+    "officialPortalUrl": "https://associacaocactus.org.br/"
+  },
+  {
+    "olympiad": "omif",
+    "year": 2025,
+    "edition": "OMIF 2025",
+    "phase": "1ª Fase",
+    "level": "Ensino Médio Técnico",
+    "variant": "Materiais oficiais",
+    "examPdfUrl": "https://omif.com.br/materiais-estudo",
+    "answerKeyUrl": "https://omif.com.br/materiais-estudo",
+    "solutionUrl": "https://omif.com.br/materiais-estudo",
+    "officialPortalUrl": "https://omif.com.br/"
+  },
+  {
+    "olympiad": "omif",
+    "year": 2024,
+    "edition": "OMIF 2024",
+    "phase": "1ª Fase",
+    "level": "Ensino Médio Técnico",
+    "variant": "Materiais oficiais",
+    "examPdfUrl": "https://omif.com.br/materiais-estudo",
+    "answerKeyUrl": "https://omif.com.br/materiais-estudo",
+    "solutionUrl": "https://omif.com.br/materiais-estudo",
+    "officialPortalUrl": "https://omif.com.br/"
+  },
+  {
+    "olympiad": "omif",
+    "year": 2023,
+    "edition": "OMIF 2023",
+    "phase": "1ª Fase",
+    "level": "Ensino Médio Técnico",
+    "variant": "Materiais oficiais",
+    "examPdfUrl": "https://omif.com.br/materiais-estudo",
+    "answerKeyUrl": "https://omif.com.br/materiais-estudo",
+    "solutionUrl": "https://omif.com.br/materiais-estudo",
+    "officialPortalUrl": "https://omif.com.br/"
   }
 ]

@@ -51,6 +51,20 @@ const OLYMPIAD_META: Record<PastExamOlympiadSlug, OlympiadMeta> = {
     officialPortalUrl: "https://www.obm.org.br/como-se-preparar/provas-e-gabaritos/",
     officialPortalLabel: "Portal oficial da OBM",
   },
+  cactus: {
+    title: "Olimpíada Cactus de Matemática",
+    shortTitle: "Cactus",
+    guideTo: "/olimpiadas/cactus",
+    officialPortalUrl: "https://associacaocactus.org.br/",
+    officialPortalLabel: "Portal oficial da Associação Cactus",
+  },
+  omif: {
+    title: "OMIF — Olimpíada de Matemática das Instituições Federais",
+    shortTitle: "OMIF",
+    guideTo: "/olimpiadas/omif",
+    officialPortalUrl: "https://omif.com.br/materiais-estudo",
+    officialPortalLabel: "Acervo oficial da OMIF",
+  },
   oba: {
     title: "OBA — Astronomia e Astronáutica",
     shortTitle: "OBA",

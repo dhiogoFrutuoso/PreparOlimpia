@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   LuArrowLeft,
   LuCheck,
@@ -6,6 +6,7 @@ import {
   LuChevronLeft,
   LuChevronRight,
   LuChevronUp,
+  LuClock,
   LuFilterX,
   LuFlag,
   LuLightbulb,
@@ -30,11 +31,63 @@ const OLYMPIAD_LABELS: Record<string, string> = {
   canguru: "Canguru",
   obmep: "OBMEP",
   obm: "OBM",
+  cactus: "Cactus",
+  omif: "OMIF",
+  enem: "ENEM",
+  vestibulares: "Vestibulares",
+  concursos: "Concursos",
   geral: "Geral",
 };
 
-const DEFAULT_OLYMPIADS = ["mandacaru", "canguru", "obmep", "obm", "geral"];
-const DEFAULT_LEVELS = ["Nível 1", "Nível 2", "Nível 3", "Nível 4"];
+const DEFAULT_OLYMPIADS = [
+  "mandacaru",
+  "canguru",
+  "obmep",
+  "obm",
+  "cactus",
+  "omif",
+  "enem",
+  "vestibulares",
+  "concursos",
+  "geral",
+];
+const DEFAULT_LEVELS = ["Nível 1", "Nível 2", "Nível 3", "Nível 4", "Ensino Médio", "Concursos"];
+
+export interface QuestionsFilterOption {
+  value: string;
+  label: string;
+}
+
+export interface QuestionsPageProps {
+  lockedOlympiad?: "enem" | "vestibulares" | "concursos";
+  breadcrumbLabel?: string;
+  title?: string;
+  description?: string;
+  simuladoTo?: string;
+  simuladoLabel?: string;
+  competencyOptions?: QuestionsFilterOption[];
+  subtopicOptions?: QuestionsFilterOption[];
+  subtopicLabel?: string;
+  hideLevelFilter?: boolean;
+  hideTopicFilter?: boolean;
+  headerBand?: ReactNode;
+  bottomBand?: ReactNode;
+  errorFallbackLinks?: ReactNode;
+}
+
+const SUBTOPIC_DISPLAY_LABELS: Record<string, string> = {
+  interpretacao: "Interpretação e proporção",
+  funcoes: "Funções",
+  estatistica: "Estatística",
+  geometria: "Geometria",
+  probabilidade: "Probabilidade",
+  progressoes: "Progressões (PA/PG)",
+  combinatoria: "Combinatória",
+  porcentagem: "Porcentagem",
+  "regra-de-tres": "Regra de três",
+  juros: "Juros",
+  logica: "Raciocínio lógico",
+};
 
 const DIFFICULTY_LABELS: Record<QuestionDifficulty, string> = {
   facil: "Fácil",
@@ -90,7 +143,22 @@ function normalizeOptionLabel(value: string | undefined): string {
   return (value || "").trim().toUpperCase();
 }
 
-export function QuestionsPage() {
+export function QuestionsPage({
+  lockedOlympiad,
+  breadcrumbLabel = "Mistos",
+  title = "Banco de Questões Mistos",
+  description = "Questões autorais de Matemática com correção imediata, dicas, solução comentada passo a passo e suporte a fórmulas matemáticas.",
+  simuladoTo,
+  simuladoLabel = "Fazer simulado cronometrado",
+  competencyOptions,
+  subtopicOptions,
+  subtopicLabel = "Assunto",
+  hideLevelFilter = false,
+  hideTopicFilter = false,
+  headerBand,
+  bottomBand,
+  errorFallbackLinks,
+}: QuestionsPageProps = {}) {
   const [searchParams, setSearchParams] = useSearchParams();
   const {
     user,
@@ -101,8 +169,11 @@ export function QuestionsPage() {
     clearQuestionProgress,
   } = useAuth();
 
-  const olympiad = (searchParams.get("olympiad") || "").trim().toLowerCase();
+  const olympiad =
+    lockedOlympiad || (searchParams.get("olympiad") || "").trim().toLowerCase();
   const topic = (searchParams.get("topic") || "").trim();
+  const subtopic = (searchParams.get("subtopic") || "").trim().toLowerCase();
+  const competency = (searchParams.get("competency") || "").trim().toUpperCase();
   const level = (searchParams.get("level") || "").trim();
   const difficulty = (searchParams.get("difficulty") || "").trim().toLowerCase();
   const page = parsePageParam(searchParams.get("page"));
@@ -113,11 +184,15 @@ export function QuestionsPage() {
   const [availableFilters, setAvailableFilters] = useState<{
     olympiads: string[];
     topics: string[];
+    subtopics?: string[];
+    competencies?: string[];
     levels: string[];
     difficulties: string[];
   }>({
     olympiads: [],
     topics: [],
+    subtopics: [],
+    competencies: [],
     levels: [],
     difficulties: [],
   });
@@ -143,6 +218,8 @@ export function QuestionsPage() {
     };
     if (olympiad) params.olympiad = olympiad;
     if (topic) params.topic = topic;
+    if (subtopic) params.subtopic = subtopic;
+    if (competency) params.competency = competency;
     if (level) params.level = level;
     if (difficulty) params.difficulty = difficulty;
 
@@ -175,7 +252,7 @@ export function QuestionsPage() {
     return () => {
       cancelled = true;
     };
-  }, [olympiad, topic, level, difficulty, page]);
+  }, [olympiad, topic, subtopic, competency, level, difficulty, page]);
 
   const olympiadOptions = useMemo(() => {
     const set = new Set([...DEFAULT_OLYMPIADS, ...availableFilters.olympiads]);
@@ -207,10 +284,17 @@ export function QuestionsPage() {
     return { resolved, correct, accuracy };
   }, [questionProgress]);
 
-  const hasFilters = Boolean(olympiad || topic || level || difficulty);
+  const hasFilters = Boolean(
+    (!lockedOlympiad && olympiad) ||
+      topic ||
+      subtopic ||
+      competency ||
+      level ||
+      difficulty
+  );
 
   function updateFilter(
-    key: "olympiad" | "topic" | "level" | "difficulty",
+    key: "olympiad" | "topic" | "subtopic" | "competency" | "level" | "difficulty",
     value: string
   ) {
     const next = new URLSearchParams(searchParams);
@@ -326,19 +410,24 @@ export function QuestionsPage() {
           { label: "Início", to: "/" },
           { label: "Atividades", to: "/atividades" },
           { label: "Matemática", to: "/atividades/matematica" },
-          { label: "Mistos" },
+          { label: breadcrumbLabel },
         ]}
       />
 
       <header className="page-intro page-intro-split">
         <div>
-          <h1 id="questoes-title">Banco de Questões Mistos</h1>
-          <p>
-            Questões autorais de Matemática com correção imediata, dicas,
-            solução comentada passo a passo e suporte a fórmulas matemáticas.
-          </p>
+          <h1 id="questoes-title">{title}</h1>
+          <p>{description}</p>
         </div>
+        {simuladoTo && (
+          <Link to={simuladoTo} className="btn-outline-light portal-direct-link">
+            <LuClock className="inline-icon" aria-hidden="true" />
+            <span>{simuladoLabel}</span>
+          </Link>
+        )}
       </header>
+
+      {headerBand}
 
       <div
         className="question-progress-strip"
@@ -420,57 +509,101 @@ export function QuestionsPage() {
       </div>
 
       <div
-        className="editorial-filter-bar cols-4"
+        className={`editorial-filter-bar ${
+          !lockedOlympiad && !hideTopicFilter && !hideLevelFilter ? "cols-4" : "cols-3"
+        }`}
         role="region"
         aria-label="Filtros do banco de questões"
       >
-        <div className="form-field">
-          <label htmlFor="filter-olympiad">Olimpíada</label>
-          <select
-            id="filter-olympiad"
-            value={olympiad}
-            onChange={(e) => updateFilter("olympiad", e.target.value)}
-          >
-            <option value="">Todas</option>
-            {olympiadOptions.map((opt) => (
-              <option key={opt} value={opt}>
-                {OLYMPIAD_LABELS[opt] || opt.toUpperCase()}
-              </option>
-            ))}
-          </select>
-        </div>
+        {!lockedOlympiad && (
+          <div className="form-field">
+            <label htmlFor="filter-olympiad">Olimpíada / Prova</label>
+            <select
+              id="filter-olympiad"
+              value={olympiad}
+              onChange={(e) => updateFilter("olympiad", e.target.value)}
+            >
+              <option value="">Todas</option>
+              {olympiadOptions.map((opt) => (
+                <option key={opt} value={opt}>
+                  {OLYMPIAD_LABELS[opt] || opt.toUpperCase()}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
-        <div className="form-field">
-          <label htmlFor="filter-topic">Tema</label>
-          <select
-            id="filter-topic"
-            value={topic}
-            onChange={(e) => updateFilter("topic", e.target.value)}
-          >
-            <option value="">Todos</option>
-            {topicOptions.map((opt) => (
-              <option key={opt} value={opt}>
-                {formatTopicLabel(opt)}
-              </option>
-            ))}
-          </select>
-        </div>
+        {competencyOptions && competencyOptions.length > 0 && (
+          <div className="form-field">
+            <label htmlFor="filter-competency">Competência</label>
+            <select
+              id="filter-competency"
+              value={competency}
+              onChange={(e) => updateFilter("competency", e.target.value)}
+            >
+              <option value="">Todas</option>
+              {competencyOptions.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
-        <div className="form-field">
-          <label htmlFor="filter-level">Nível</label>
-          <select
-            id="filter-level"
-            value={level}
-            onChange={(e) => updateFilter("level", e.target.value)}
-          >
-            <option value="">Todos</option>
-            {levelOptions.map((opt) => (
-              <option key={opt} value={opt}>
-                {opt}
-              </option>
-            ))}
-          </select>
-        </div>
+        {subtopicOptions && subtopicOptions.length > 0 && (
+          <div className="form-field">
+            <label htmlFor="filter-subtopic">{subtopicLabel}</label>
+            <select
+              id="filter-subtopic"
+              value={subtopic}
+              onChange={(e) => updateFilter("subtopic", e.target.value)}
+            >
+              <option value="">Todos</option>
+              {subtopicOptions.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {!hideTopicFilter && (
+          <div className="form-field">
+            <label htmlFor="filter-topic">Tema</label>
+            <select
+              id="filter-topic"
+              value={topic}
+              onChange={(e) => updateFilter("topic", e.target.value)}
+            >
+              <option value="">Todos</option>
+              {topicOptions.map((opt) => (
+                <option key={opt} value={opt}>
+                  {formatTopicLabel(opt)}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {!hideLevelFilter && (
+          <div className="form-field">
+            <label htmlFor="filter-level">Nível</label>
+            <select
+              id="filter-level"
+              value={level}
+              onChange={(e) => updateFilter("level", e.target.value)}
+            >
+              <option value="">Todos</option>
+              {levelOptions.map((opt) => (
+                <option key={opt} value={opt}>
+                  {opt}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         <div className="form-field">
           <label htmlFor="filter-difficulty">Dificuldade</label>
@@ -516,9 +649,11 @@ export function QuestionsPage() {
             aqui automaticamente.
           </p>
           <div className="state-actions">
-            <Link to="/atividades/matematica/conteudos" className="btn-gold">
-              <span>Explorar conteúdos mapeados</span>
-            </Link>
+            {errorFallbackLinks || (
+              <Link to="/atividades/matematica/conteudos" className="btn-gold">
+                <span>Explorar conteúdos mapeados</span>
+              </Link>
+            )}
           </div>
         </div>
       )}
@@ -590,6 +725,14 @@ export function QuestionsPage() {
                       </span>
                       <span className="meta-tag">{q.level}</span>
                       <span className="meta-tag">{formatTopicLabel(q.topic)}</span>
+                      {q.competency && (
+                        <span className="meta-tag">{q.competency}</span>
+                      )}
+                      {q.subtopic && (
+                        <span className="meta-tag">
+                          {SUBTOPIC_DISPLAY_LABELS[q.subtopic] || formatTopicLabel(q.subtopic)}
+                        </span>
+                      )}
                       <span className={`difficulty-tag diff-${q.difficulty}`}>
                         {DIFFICULTY_LABELS[q.difficulty] || q.difficulty}
                       </span>
@@ -950,6 +1093,8 @@ export function QuestionsPage() {
           )}
         </div>
       )}
+
+      {bottomBand}
 
       <div className="back-wrap">
         <Link to="/atividades/matematica" className="btn-back">

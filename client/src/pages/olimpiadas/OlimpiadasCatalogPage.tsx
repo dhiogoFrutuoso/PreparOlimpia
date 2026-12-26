@@ -1,12 +1,14 @@
 import { LuArrowRight } from "react-icons/lu";
 import { Link } from "react-router-dom";
 import {
+  CactusEmblem,
   CanguruEmblem,
   MandacaruEmblem,
   ObaEmblem,
   ObafogEmblem,
   ObmepLogo,
   ObmLogo,
+  OmifEmblem,
 } from "../../components/Emblems";
 import { Breadcrumb } from "../../components/layout/Breadcrumb";
 import { OLIMPIADAS_ASTRONOMIA_ITEMS } from "../../config/navigation";
@@ -36,6 +38,18 @@ const MATH_CARDS = [
     subtitle: "Competição nacional com foco em lógica e demonstrações.",
     to: "/olimpiadas/obm",
   },
+  {
+    slug: "cactus",
+    title: "Cactus",
+    subtitle: "Provas de múltipla escolha com foco em lógica e inclusão escolar.",
+    to: "/olimpiadas/cactus",
+  },
+  {
+    slug: "omif",
+    title: "OMIF",
+    subtitle: "Competição nacional para o Ensino Médio Técnico da Rede Federal.",
+    to: "/olimpiadas/omif",
+  },
 ] as const;
 
 export function OlimpiadasCatalogPage() {
@@ -64,6 +78,8 @@ export function OlimpiadasCatalogPage() {
                 {card.slug === "canguru" && <CanguruEmblem />}
                 {card.slug === "obmep" && <ObmepLogo />}
                 {card.slug === "obm" && <ObmLogo />}
+                {card.slug === "cactus" && <CactusEmblem />}
+                {card.slug === "omif" && <OmifEmblem />}
               </div>
               <h3>{card.title}</h3>
               <p>{card.subtitle}</p>

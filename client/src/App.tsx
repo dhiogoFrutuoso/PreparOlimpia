@@ -61,6 +61,21 @@ const OlimpiadasAtividadesPage = lazy(() =>
     default: m.OlimpiadasAtividadesPage,
   }))
 );
+const EnemPage = lazy(() =>
+  import("./pages/atividades/EnemPage").then((m) => ({
+    default: m.EnemPage,
+  }))
+);
+const VestibularesPage = lazy(() =>
+  import("./pages/atividades/VestibularesPage").then((m) => ({
+    default: m.VestibularesPage,
+  }))
+);
+const ConcursosPage = lazy(() =>
+  import("./pages/atividades/ConcursosPage").then((m) => ({
+    default: m.ConcursosPage,
+  }))
+);
 const AstronomiaHubPage = lazy(() =>
   import("./pages/atividades/AstronomiaHubPage").then((m) => ({
     default: m.AstronomiaHubPage,
@@ -162,6 +177,8 @@ export function App() {
                 <Route path="/olimpiadas/canguru" element={<OlympiadPage slug="canguru" />} />
                 <Route path="/olimpiadas/obmep" element={<OlympiadPage slug="obmep" />} />
                 <Route path="/olimpiadas/obm" element={<OlympiadPage slug="obm" />} />
+                <Route path="/olimpiadas/cactus" element={<OlympiadPage slug="cactus" />} />
+                <Route path="/olimpiadas/omif" element={<OlympiadPage slug="omif" />} />
                 <Route path="/olimpiadas/oba" element={<OlympiadPage slug="oba" />} />
                 <Route path="/olimpiadas/obafog" element={<OlympiadPage slug="obafog" />} />
                 <Route path="/olimpiadas/:slug/provas" element={<PastExamsPage />} />
@@ -179,75 +196,14 @@ export function App() {
                   path="/atividades/matematica/olimpiadas"
                   element={<OlimpiadasAtividadesPage />}
                 />
-                <Route
-                  path="/atividades/matematica/enem"
-                  element={
-                    <ComingSoonPage
-                      title="Matemática para o ENEM"
-                      description="Treino direcionado ao estilo, interpretação e competências mais cobradas em Matemática no ENEM."
-                      icon="graduation"
-                      plannedFeatures={[
-                        "Questões autorais no estilo do ENEM.",
-                        "Filtros por assunto (funções, estatística, geometria, probabilidade).",
-                        "Links oficiais para provas e gabaritos anteriores.",
-                        "Dicas de gestão de tempo para prova longa.",
-                      ]}
-                      breadcrumbs={[
-                        { label: "Início", to: "/" },
-                        { label: "Atividades", to: "/atividades" },
-                        { label: "Matemática", to: "/atividades/matematica" },
-                        { label: "ENEM" },
-                      ]}
-                      backTo="/atividades/matematica"
-                      backLabel="Voltar para Matemática"
-                    />
-                  }
-                />
+                <Route path="/atividades/matematica/enem" element={<EnemPage />} />
                 <Route
                   path="/atividades/matematica/vestibulares"
-                  element={
-                    <ComingSoonPage
-                      title="Matemática para Vestibulares"
-                      description="Listas e revisões focadas em Matemática para os principais vestibulares do país."
-                      icon="fileCheck"
-                      plannedFeatures={[
-                        "Exercícios separados por tema e dificuldade.",
-                        "Questões inéditas inspiradas no nível de vestibulares.",
-                        "Recomendações de revisão e resoluções comentadas.",
-                      ]}
-                      breadcrumbs={[
-                        { label: "Início", to: "/" },
-                        { label: "Atividades", to: "/atividades" },
-                        { label: "Matemática", to: "/atividades/matematica" },
-                        { label: "Vestibulares" },
-                      ]}
-                      backTo="/atividades/matematica"
-                      backLabel="Voltar para Matemática"
-                    />
-                  }
+                  element={<VestibularesPage />}
                 />
                 <Route
                   path="/atividades/matematica/concursos"
-                  element={
-                    <ComingSoonPage
-                      title="Matemática para Concursos"
-                      description="Atividades de Matemática e raciocínio lógico voltadas para provas de concursos."
-                      icon="briefcase"
-                      plannedFeatures={[
-                        "Treino de porcentagem, regra de três, juros, lógica e probabilidade.",
-                        "Questões de múltipla escolha com resolução passo a passo.",
-                        "Filtros por dificuldade e tempo de resolução.",
-                      ]}
-                      breadcrumbs={[
-                        { label: "Início", to: "/" },
-                        { label: "Atividades", to: "/atividades" },
-                        { label: "Matemática", to: "/atividades/matematica" },
-                        { label: "Concursos" },
-                      ]}
-                      backTo="/atividades/matematica"
-                      backLabel="Voltar para Matemática"
-                    />
-                  }
+                  element={<ConcursosPage />}
                 />
 
                 {/* Atividades — Astronomia e Foguetes */}

@@ -3,8 +3,17 @@ export type OlympiadSlug =
   | "canguru"
   | "obmep"
   | "obm"
+  | "cactus"
+  | "omif"
   | "oba"
   | "obafog";
+
+export type QuestionCategorySlug =
+  | OlympiadSlug
+  | "enem"
+  | "vestibulares"
+  | "concursos"
+  | "geral";
 
 export type PastExamOlympiadSlug = OlympiadSlug;
 
@@ -170,9 +179,11 @@ export interface QuestionItem {
   _id: string;
   title: string;
   statement: string;
-  olympiad: OlympiadSlug | "geral";
+  olympiad: QuestionCategorySlug;
   level: string;
   topic: string;
+  subtopic?: string;
+  competency?: string;
   difficulty: QuestionDifficulty;
   type: "multipla_escolha" | "dissertativa";
   options: QuestionOption[];
@@ -197,6 +208,8 @@ export interface QuestionsResponse {
   filters?: {
     olympiads: string[];
     topics: string[];
+    subtopics?: string[];
+    competencies?: string[];
     levels: string[];
     difficulties: string[];
   };
@@ -330,9 +343,21 @@ export interface AdminOverviewResponse {
 export interface AdminQuestionPayload {
   title: string;
   statement: string;
-  olympiad: "mandacaru" | "canguru" | "obmep" | "obm" | "geral";
+  olympiad:
+    | "mandacaru"
+    | "canguru"
+    | "obmep"
+    | "obm"
+    | "cactus"
+    | "omif"
+    | "enem"
+    | "vestibulares"
+    | "concursos"
+    | "geral";
   level: string;
   topic: string;
+  subtopic?: string;
+  competency?: string;
   difficulty: QuestionDifficulty;
   type: "multipla_escolha" | "dissertativa";
   options: QuestionOption[];
@@ -453,6 +478,11 @@ export type SimuladoOlympiadMode =
   | "canguru"
   | "obmep"
   | "obm"
+  | "cactus"
+  | "omif"
+  | "enem"
+  | "vestibulares"
+  | "concursos"
   | "geral"
   | "misto";
 

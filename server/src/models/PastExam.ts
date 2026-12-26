@@ -5,6 +5,8 @@ export const PAST_EXAM_OLYMPIADS = [
   "canguru",
   "obmep",
   "obm",
+  "cactus",
+  "omif",
   "oba",
   "obafog",
 ] as const;

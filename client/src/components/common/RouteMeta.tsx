@@ -22,6 +22,8 @@ const OLYMPIAD_META_NAMES: Record<string, string> = {
   canguru: "Canguru de Matemática",
   obmep: "OBMEP",
   obm: "OBM",
+  cactus: "Olimpíada Cactus",
+  omif: "OMIF",
   oba: "OBA",
   obafog: "OBAFOG",
 };
@@ -53,7 +55,7 @@ const EXACT_ROUTE_META: Record<string, DocumentMetaConfig> = {
   "/olimpiadas": {
     title: "Olimpíadas de Matemática, Astronomia e Foguetes — PreparOlímpia",
     description:
-      "Catálogo completo com guias, níveis oficiais, dicas práticas e links diretos de provas anteriores para Mandacaru, Canguru, OBMEP, OBM, OBA e OBAFOG.",
+      "Catálogo completo com guias, níveis oficiais, dicas práticas e links diretos de provas anteriores para Mandacaru, Canguru, OBMEP, OBM, Cactus, OMIF, OBA e OBAFOG.",
   },
   "/olimpiadas/mandacaru": {
     title: "Olimpíada Mandacaru de Matemática: guia e níveis — PreparOlímpia",
@@ -74,6 +76,16 @@ const EXACT_ROUTE_META: Record<string, DocumentMetaConfig> = {
     title: "OBM: guia de preparação, níveis e provas — PreparOlímpia",
     description:
       "Entenda os níveis e o estilo dissertativo da Olimpíada Brasileira de Matemática (OBM), organize seu checklist e acesse o acervo oficial de provas e gabaritos.",
+  },
+  "/olimpiadas/cactus": {
+    title: "Olimpíada Cactus de Matemática: guia e níveis — PreparOlímpia",
+    description:
+      "Guia da Olimpíada Cactus de Matemática com divisão dos níveis A, 1 e 2, dicas de resolução e links diretos para os canais oficiais da Associação Cactus.",
+  },
+  "/olimpiadas/omif": {
+    title: "OMIF: guia, fases e provas oficiais — PreparOlímpia",
+    description:
+      "Prepare-se para a Olimpíada de Matemática das Instituições Federais (OMIF) com resumo das fases, checklist de estudo e links para provas, gabaritos e resoluções oficiais.",
   },
   "/olimpiadas/oba": {
     title: "OBA: guia de Astronomia e Astronáutica — PreparOlímpia",
@@ -111,22 +123,19 @@ const EXACT_ROUTE_META: Record<string, DocumentMetaConfig> = {
       "Acesse diretamente o banco de questões filtrado para Mandacaru, Canguru, OBMEP ou OBM, junto aos guias e provas oficiais de cada competição.",
   },
   "/atividades/matematica/enem": {
-    title: "Matemática para o ENEM (Em breve) — PreparOlímpia",
+    title: "Matemática para o ENEM — PreparOlímpia",
     description:
-      "Seção em preparação com treino direcionado às competências e conteúdos de Matemática mais cobrados no ENEM.",
-    robots: "noindex, follow",
+      "Questões autorais no estilo do ENEM com filtros por competência, tema e dificuldade, resoluções comentadas em KaTeX e links oficiais de provas e gabaritos do INEP.",
   },
   "/atividades/matematica/vestibulares": {
-    title: "Matemática para Vestibulares (Em breve) — PreparOlímpia",
+    title: "Matemática para Vestibulares — PreparOlímpia",
     description:
-      "Seção em preparação com listas e resoluções comentadas de Matemática para vestibulares.",
-    robots: "noindex, follow",
+      "Listas autorais de Matemática organizadas por assunto e dificuldade para vestibulares, com correção imediata, dicas sob demanda e resoluções comentadas em KaTeX.",
   },
   "/atividades/matematica/concursos": {
-    title: "Matemática para Concursos (Em breve) — PreparOlímpia",
+    title: "Matemática para Concursos — PreparOlímpia",
     description:
-      "Seção em preparação com exercícios de Matemática básica e raciocínio lógico voltados para concursos públicos.",
-    robots: "noindex, follow",
+      "Treino de porcentagem, regra de três, juros, raciocínio lógico e probabilidade com filtros por assunto e dificuldade, correção imediata e solução passo a passo.",
   },
   "/atividades/astronomia": {
     title: "Astronomia e Foguetes (OBA e OBAFOG) — PreparOlímpia",

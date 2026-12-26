@@ -10,7 +10,7 @@
 ## 1. Visão Geral e Princípios
 
 O **PreparOlímpia** é uma plataforma educacional **gratuita** voltada para estudantes do Ensino Fundamental e Médio se prepararem para:
-- **Matemática:** Mandacaru, Canguru, OBMEP, OBM, conteúdos específicos, ENEM, vestibulares e concursos.
+- **Matemática:** Mandacaru, Canguru, OBMEP, OBM, Cactus, OMIF, conteúdos específicos, ENEM, vestibulares e concursos.
 - **Astronomia e Foguetes:** OBA e OBAFOG (seção dedicada em expansão).
 
 Princípios do projeto:
@@ -220,6 +220,8 @@ Todas as rotas são renderizadas dentro de `AppShell`.
 | `/olimpiadas/canguru` | `OlympiadPage slug="canguru"` | Guia da Olimpíada Canguru |
 | `/olimpiadas/obmep` | `OlympiadPage slug="obmep"` | Guia da OBMEP |
 | `/olimpiadas/obm` | `OlympiadPage slug="obm"` | Guia da OBM |
+| `/olimpiadas/cactus` | `OlympiadPage slug="cactus"` | Guia da Olimpíada Cactus de Matemática (Níveis A, 1 e 2) e links oficiais |
+| `/olimpiadas/omif` | `OlympiadPage slug="omif"` | Guia da OMIF (Ensino Médio Técnico) e links diretos para provas/resoluções oficiais |
 | `/olimpiadas/oba` | `OlympiadPage slug="oba"` | Guia da OBA (Níveis 1–4, dicas, checklist e links oficiais) |
 | `/olimpiadas/obafog` | `OlympiadPage slug="obafog"` | Guia da OBAFOG (níveis/modelos 1–7, dicas e links oficiais) |
 | `/olimpiadas/:slug/provas` | `PastExamsPage` | Listagem de provas antigas / regulamentos oficiais com filtros |
@@ -228,7 +230,10 @@ Todas as rotas são renderizadas dentro de `AppShell`.
 | `/atividades/matematica/conteudos` | `ConteudosListPage` | Lista de conteúdos específicos de Matemática |
 | `/atividades/matematica/conteudos/:slug` | `ConteudoTopicPage` | Guia rápido do tema, atalhos para questões autorais/simulado, questões mapeadas e videoaulas recomendadas |
 | `/atividades/matematica/mistos` | `QuestionsPage` | Banco interativo de questões autorais (correção imediata, dicas, solução comentada, filtros, paginação, progresso e KaTeX) |
-| `/atividades/matematica/olimpiadas` | `OlimpiadasAtividadesPage` | Atividades filtradas por olimpíada (Mandacaru, Canguru, OBMEP e OBM) com estratégia e links oficiais |
+| `/atividades/matematica/olimpiadas` | `OlimpiadasAtividadesPage` | Atividades filtradas por olimpíada (Mandacaru, Canguru, OBMEP, OBM, Cactus e OMIF) com estratégia e links oficiais |
+| `/atividades/matematica/enem` | `EnemPage` | Questões autorais no estilo do ENEM com filtros por competência (`C1–C7`), tema e dificuldade, KaTeX e links oficiais do INEP |
+| `/atividades/matematica/vestibulares` | `VestibularesPage` | Listas autorais por assunto e dificuldade com dicas e resoluções comentadas em KaTeX |
+| `/atividades/matematica/concursos` | `ConcursosPage` | Treino focado em porcentagem, regra de três, juros, raciocínio lógico e probabilidade com filtros e solução passo a passo |
 | `/atividades/simulados` | `SimuladosPage` | Simulados cronometrados por olimpíada ou mistos, resumo por tema/dificuldade, revisão KaTeX e histórico |
 | `/atividades/videoaulas` | `VideoaulasPage` | Curadoria de videoaulas e cursos gratuitos externos com crédito aos autores, filtros e marcação de assistidas/salvas |
 | `/atividades/astronomia` | `AstronomiaHubPage` | Hub de Astronomia e Foguetes (OBA, OBAFOG e 6 categorias do edital) |
@@ -250,7 +255,6 @@ Todas as rotas são renderizadas dentro de `AppShell`.
 
 | Grupo | Rotas |
 | --- | --- |
-| **Atividades — Matemática** | `/atividades/matematica/enem`, `/atividades/matematica/vestibulares`, `/atividades/matematica/concursos` |
 | **Comunidade** | `/comunidade/ranking`, `/comunidade/salas` |
 
 ### Redirecionamentos de compatibilidade e fallback
@@ -276,7 +280,7 @@ Base local via proxy do Vite: `/api`. Middlewares globais: `trust proxy`, `reque
 
 ### Olimpíadas e Provas Antigas (`/api/olympiads`)
 - `GET /api/olympiads` — lista o catálogo estático (`OLYMPIADS`).
-- `GET /api/olympiads/:slug/exams` — lista provas publicadas (`PastExam`) da olimpíada (`mandacaru`, `canguru`, `obmep`, `obm`, `oba`, `obafog`), ordenadas por `year desc`, `phase`, `level`, `variant`. Query params opcionais: `year` (inteiro `1979–2100`), `level`, `phase`. Retorna `{ olympiad, items, total, filters: { years, levels, phases } }`.
+- `GET /api/olympiads/:slug/exams` — lista provas publicadas (`PastExam`) da olimpíada (`mandacaru`, `canguru`, `obmep`, `obm`, `cactus`, `omif`, `oba`, `obafog`), ordenadas por `year desc`, `phase`, `level`, `variant`. Query params opcionais: `year` (inteiro `1979–2100`), `level`, `phase`. Retorna `{ olympiad, items, total, filters: { years, levels, phases } }`.
 - `GET /api/olympiads/:slug` — retorna os detalhes e links oficiais de uma olimpíada do catálogo estático.
 
 ### Questões Mapeadas com Filtros Facetados (`/api/exam-questions`)
@@ -330,7 +334,7 @@ Rate limiting geral (`60 req / 15 min`) em `/api/auth` e estrito (`10 req / 15 m
 - `DELETE /api/simulados/attempts/:id` *(auth + rate limit)* — remove uma tentativa própria do usuário (com escopo `userId` contra IDOR).
 
 ### Banco de Questões Autorais (`/api/questions`)
-- `GET /api/questions` — lista questões com `published: true` e `deletedAt: null` e paginação (`page` default `1`, `limit` default `10`, máx. `50`). Aceita filtros `olympiad`, `topic`, `level` e `difficulty`. Retorna `{ items, total, page, limit, totalPages, filters }`.
+- `GET /api/questions` — lista questões com `published: true` e `deletedAt: null` e paginação (`page` default `1`, `limit` default `10`, máx. `50`). Aceita filtros `olympiad`, `topic`, `subtopic`, `competency`, `level` e `difficulty`. Retorna `{ items, total, page, limit, totalPages, filters }`.
 - `GET /api/questions/:id` — retorna uma questão publicada específica (não arquivada).
 - `POST /api/questions` *(JWT + `admin`)* — cria questão autoral vinculada a `createdBy` (incluindo `hint` e `figure` opcionais).
 - `PATCH /api/questions/:id` *(JWT + `admin`)* — atualiza parcialmente (aceita `restore: true`).
@@ -380,9 +384,11 @@ Rate limiting geral (`60 req / 15 min`) em `/api/auth` e estrito (`10 req / 15 m
 ### `Question` (`server/src/models/Question.ts`)
 - `title`: string (máx. `140`, obrigatório)
 - `statement`: string (obrigatório)
-- `olympiad`: `"mandacaru" | "canguru" | "obmep" | "obm" | "geral"` (obrigatório, indexado)
+- `olympiad`: `"mandacaru" | "canguru" | "obmep" | "obm" | "cactus" | "omif" | "enem" | "vestibulares" | "concursos" | "geral"` (obrigatório, indexado)
 - `level`: string (obrigatório, indexado)
 - `topic`: string (obrigatório, indexado)
+- `subtopic`: string (opcional, default `""`, indexado)
+- `competency`: string (opcional, default `""`, ex.: `C1–C7` do ENEM, indexado)
 - `difficulty`: `"facil" | "medio" | "dificil"` (default `"medio"`, indexado)
 - `type`: `"multipla_escolha" | "dissertativa"` (default `"multipla_escolha"`)
 - `options`: `[{ label, text }]` (sem `_id`, default `[]`)
@@ -464,7 +470,7 @@ Rate limiting geral (`60 req / 15 min`) em `/api/auth` e estrito (`10 req / 15 m
 | `npm run build:client` | Build de produção do frontend (`client/dist`) |
 | `npm run build:server` | Build de produção da API (`server/dist`) |
 | `npm run typecheck` | Executa `tsc --noEmit` em `server` e `client` |
-| `npm run seed` | Executa `server/src/scripts/seed.ts` para popular `PastExam`, `ExamQuestionTag`, `Question` (10 questões autorais) e `VideoLesson` (19 videoaulas/cursos gratuitos) |
+| `npm run seed` | Executa `server/src/scripts/seed.ts` para popular `PastExam` (445 registros), `ExamQuestionTag` (3.957 tags), `Question` (24 questões autorais: olimpíadas, ENEM, vestibulares e concursos) e `VideoLesson` (19 videoaulas/cursos gratuitos) |
 | `npm run test:server` | Roda a suíte de testes de backend (`node --import tsx --test tests/*.test.ts`) |
 | `npm run test:e2e` | Roda a suíte Playwright (desktop e mobile) |
 | `npm run test:e2e:ui` | Abre o runner interativo do Playwright |
@@ -492,6 +498,7 @@ Suítes atuais em `e2e/`:
 - `e2e/admin.spec.ts` — valida `/admin` (bloqueio para visitantes e estudantes, renderização das abas de questões, provas/tags e mensagens para `admin` mockado sem overflow em `360px`/`390px`/`1440px`), figuras geométricas responsivas com `alt` e fluxo de reporte de erro nas questões e provas.
 - `e2e/videoaulas-and-simulados.spec.ts` — valida `/atividades/videoaulas` (filtros, marcação assistida/salva, crédito aos autores), integração de guia/atalhos/videoaulas em `/atividades/matematica/conteudos/algebra`, `/atividades/simulados` (montagem, cronômetro, pausar/retomar, envio, resumo por tema/dificuldade e revisão KaTeX) e ausência de overflow em `360px`/`390px`/`1440px`.
 - `e2e/trilhas.spec.ts` — valida `/trilhas`, `/trilhas/todas` (filtros, iniciar/pausar trilha e concluir etapas), `/trilhas/minhas` (percentual, retomada rápida e revisão de pontos fracos), `/trilhas/metas` (streak em `America/Sao_Paulo`, metas semanais configuráveis e desbloqueio real de selos) e ausência de overflow em `360px`/`390px`/`1440px`.
+- `e2e/expansao-etapa7.spec.ts` — valida `/atividades/matematica/enem`, `/atividades/matematica/vestibulares`, `/atividades/matematica/concursos` (filtros por competência/assunto, KaTeX, links oficiais do INEP e ausência de "Em breve"), guias e provas oficiais de `/olimpiadas/cactus` e `/olimpiadas/omif`, e zero overflow horizontal em `360px`/`390px`/`1440px`.
 
 ---
 

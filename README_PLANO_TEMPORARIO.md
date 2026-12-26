@@ -89,10 +89,10 @@
 ---
 
 ## Etapa 7 — Expansão para ENEM, Vestibulares, Concursos e Novas Olimpíadas
-- [ ] **ENEM (`/atividades/matematica/enem`):** questões autorais no estilo do ENEM, filtros por competência/tema e links oficiais de provas e gabaritos anteriores.
-- [ ] **Vestibulares (`/atividades/matematica/vestibulares`):** listas por tema/dificuldade e resoluções comentadas.
-- [ ] **Concursos (`/atividades/matematica/concursos`):** foco em porcentagem, regra de três, juros, lógica e probabilidade.
-- [ ] **Novas olimpíadas:** ampliar guias e acervo de links oficiais (`PastExam` / `ExamQuestionTag`) para **Cactus** e outras competições previstas no roadmap.
+- [x] **ENEM (`/atividades/matematica/enem`):** questões autorais no estilo do ENEM, filtros por competência/tema e links oficiais de provas e gabaritos anteriores.
+- [x] **Vestibulares (`/atividades/matematica/vestibulares`):** listas por tema/dificuldade e resoluções comentadas.
+- [x] **Concursos (`/atividades/matematica/concursos`):** foco em porcentagem, regra de três, juros, lógica e probabilidade.
+- [x] **Novas olimpíadas:** ampliar guias e acervo de links oficiais (`PastExam` / `ExamQuestionTag`) para **Cactus** e outras competições previstas no roadmap.
 
 ---
 

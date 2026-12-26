@@ -428,6 +428,25 @@ describe("/api/questions filters, pagination, and admin mutations", () => {
     assert.equal(lastQuestionFindFilter?.published, true);
     assert.equal(lastQuestionFindFilter?.olympiad, "obmep");
     assert.ok(Array.isArray(lastQuestionFindFilter?.$or));
+
+    const enemRes = await api(
+      "/api/questions?olympiad=enem&competency=c7&subtopic=ESTATISTICA&difficulty=facil"
+    );
+    assert.equal(enemRes.status, 200);
+    assert.equal(lastQuestionFindFilter?.olympiad, "enem");
+    assert.equal(lastQuestionFindFilter?.competency, "C7");
+    assert.equal(lastQuestionFindFilter?.subtopic, "estatistica");
+    assert.equal(lastQuestionFindFilter?.difficulty, "facil");
+
+    const cactusRes = await api("/api/olympiads/cactus");
+    assert.equal(cactusRes.status, 200);
+    const cactusBody = (await cactusRes.json()) as { slug: string; title: string };
+    assert.equal(cactusBody.slug, "cactus");
+
+    const omifRes = await api("/api/olympiads/omif");
+    assert.equal(omifRes.status, 200);
+    const omifBody = (await omifRes.json()) as { slug: string; title: string };
+    assert.equal(omifBody.slug, "omif");
   });
 
   it("allows admin to create sanitized question and validates Zod payload", async () => {

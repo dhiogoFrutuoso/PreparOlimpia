@@ -30,6 +30,11 @@ const OLYMPIAD_OPTIONS = [
   { value: "canguru", label: "Canguru" },
   { value: "obmep", label: "OBMEP" },
   { value: "obm", label: "OBM" },
+  { value: "cactus", label: "Cactus" },
+  { value: "omif", label: "OMIF" },
+  { value: "enem", label: "ENEM" },
+  { value: "vestibulares", label: "Vestibulares" },
+  { value: "concursos", label: "Concursos" },
   { value: "geral", label: "Geral" },
 ] as const;
 

@@ -5,6 +5,11 @@ export const SIMULADO_OLYMPIADS = [
   "canguru",
   "obmep",
   "obm",
+  "cactus",
+  "omif",
+  "enem",
+  "vestibulares",
+  "concursos",
   "geral",
   "misto",
 ] as const;

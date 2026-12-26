@@ -35,6 +35,22 @@ const OLYMPIAD_PRACTICE_ITEMS = [
     strategy:
       "Reserve mais tempo por questão e registre cada passo no rascunho. Compare sua justificativa com a solução comentada para fechar lacunas.",
   },
+  {
+    index: "05",
+    slug: "cactus",
+    name: "Cactus",
+    focus: "Múltipla escolha acessível com lógica, contagem e geometria intuitiva.",
+    strategy:
+      "Combine o guia da Cactus com questões fáceis e médias de Mandacaru e Canguru para ganhar segurança na leitura dos enunciados.",
+  },
+  {
+    index: "06",
+    slug: "omif",
+    name: "OMIF",
+    focus: "Matemática aplicada, funções, probabilidade e raciocínio para o Ensino Médio Técnico.",
+    strategy:
+      "Explore o acervo oficial de provas e resoluções da OMIF e complemente o treino com listas de Vestibulares e OBMEP Nível 3.",
+  },
 ];
 
 export function OlimpiadasAtividadesPage() {

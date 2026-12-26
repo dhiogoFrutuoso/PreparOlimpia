@@ -10,12 +10,14 @@ import {
 } from "react-icons/lu";
 import { Link } from "react-router-dom";
 import {
+  CactusEmblem,
   CanguruEmblem,
   MandacaruEmblem,
   ObaEmblem,
   ObafogEmblem,
   ObmepLogo,
   ObmLogo,
+  OmifEmblem,
 } from "../components/Emblems";
 import { Breadcrumb } from "../components/layout/Breadcrumb";
 import { useAuth } from "../context/AuthContext";
@@ -53,6 +55,8 @@ export function OlympiadPage({ slug }: { slug: OlympiadSlug }) {
       {slug === "canguru" && <CanguruEmblem />}
       {slug === "obmep" && <ObmepLogo />}
       {slug === "obm" && <ObmLogo />}
+      {slug === "cactus" && <CactusEmblem />}
+      {slug === "omif" && <OmifEmblem />}
       {slug === "oba" && <ObaEmblem />}
       {slug === "obafog" && <ObafogEmblem />}
     </div>

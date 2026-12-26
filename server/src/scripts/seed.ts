@@ -93,6 +93,8 @@ async function runSeed() {
       update: {
         $set: {
           statement: q.statement,
+          subtopic: q.subtopic ?? "",
+          competency: q.competency ?? "",
           difficulty: q.difficulty,
           type: q.type,
           options: q.options,

@@ -78366,5 +78366,125 @@
     "answerKeyUrl": "https://sistema.oba.org.br/sisglob/sisglob_arquivos/2018/GABARITO%20nivel%204%20COM%20CARTAS.pdf",
     "solutionUrl": "",
     "officialPortalUrl": "https://site.oba.org.br/provas-e-gabaritos"
+  },
+  {
+    "area": "matematica",
+    "olympiad": "cactus",
+    "year": 2025,
+    "phase": "Guia / Portal Oficial",
+    "level": "Nível A",
+    "questionNumber": 1,
+    "title": "Raciocínio lógico e padrões numéricos (Cactus Nível A)",
+    "summary": "Referência temática para a Olimpíada Cactus (anos iniciais) com foco em interpretação, lógica visual e operações básicas.",
+    "topic": "logica",
+    "subtopics": [
+      "padroes",
+      "interpretacao"
+    ],
+    "difficulty": "facil",
+    "examPdfUrl": "https://associacaocactus.org.br/",
+    "answerKeyUrl": "",
+    "solutionUrl": "",
+    "officialPortalUrl": "https://associacaocactus.org.br/"
+  },
+  {
+    "area": "matematica",
+    "olympiad": "cactus",
+    "year": 2025,
+    "phase": "Guia / Portal Oficial",
+    "level": "Nível 1",
+    "questionNumber": 1,
+    "title": "Contagem e problemas multiplicativos (Cactus Nível 1)",
+    "summary": "Referência temática de combinatória básica e princípio multiplicativo para estudantes de 6º e 7º anos.",
+    "topic": "combinatoria",
+    "subtopics": [
+      "contagem",
+      "principio-multiplicativo"
+    ],
+    "difficulty": "facil",
+    "examPdfUrl": "https://www.portalolimpico.com.br/",
+    "answerKeyUrl": "",
+    "solutionUrl": "",
+    "officialPortalUrl": "https://associacaocactus.org.br/"
+  },
+  {
+    "area": "matematica",
+    "olympiad": "cactus",
+    "year": 2025,
+    "phase": "Guia / Portal Oficial",
+    "level": "Nível 2",
+    "questionNumber": 1,
+    "title": "Áreas e perímetros no plano (Cactus Nível 2)",
+    "summary": "Referência temática de geometria plana voltada para estudantes de 8º e 9º anos.",
+    "topic": "geometria",
+    "subtopics": [
+      "areas",
+      "perimetros"
+    ],
+    "difficulty": "medio",
+    "examPdfUrl": "https://www.portalolimpico.com.br/",
+    "answerKeyUrl": "",
+    "solutionUrl": "",
+    "officialPortalUrl": "https://associacaocactus.org.br/"
+  },
+  {
+    "area": "matematica",
+    "olympiad": "omif",
+    "year": 2025,
+    "phase": "1ª Fase",
+    "level": "Ensino Médio Técnico",
+    "questionNumber": 1,
+    "title": "Funções e modelagem algébrica (OMIF)",
+    "summary": "Referência temática para revisão de funções afins, quadráticas e modelagem em problemas aplicados da 1ª Fase da OMIF.",
+    "topic": "algebra",
+    "subtopics": [
+      "funcoes",
+      "equacoes"
+    ],
+    "difficulty": "medio",
+    "examPdfUrl": "https://omif.com.br/materiais-estudo",
+    "answerKeyUrl": "https://omif.com.br/materiais-estudo",
+    "solutionUrl": "https://omif.com.br/materiais-estudo",
+    "officialPortalUrl": "https://omif.com.br/"
+  },
+  {
+    "area": "matematica",
+    "olympiad": "omif",
+    "year": 2025,
+    "phase": "1ª Fase",
+    "level": "Ensino Médio Técnico",
+    "questionNumber": 2,
+    "title": "Probabilidade e estatística aplicada (OMIF)",
+    "summary": "Referência temática para leitura de tabelas, médias, contagem e probabilidade condicional no acervo oficial da OMIF.",
+    "topic": "probabilidade-estatistica",
+    "subtopics": [
+      "probabilidade",
+      "estatistica"
+    ],
+    "difficulty": "medio",
+    "examPdfUrl": "https://omif.com.br/materiais-estudo",
+    "answerKeyUrl": "https://omif.com.br/materiais-estudo",
+    "solutionUrl": "https://omif.com.br/materiais-estudo",
+    "officialPortalUrl": "https://omif.com.br/"
+  },
+  {
+    "area": "matematica",
+    "olympiad": "omif",
+    "year": 2024,
+    "phase": "1ª Fase",
+    "level": "Ensino Médio Técnico",
+    "questionNumber": 1,
+    "title": "Divisibilidade e restos (OMIF)",
+    "summary": "Referência temática de teoria dos números cobrindo múltiplos, divisores e análise de restos no acervo oficial da OMIF.",
+    "topic": "teoria-dos-numeros",
+    "subtopics": [
+      "divisibilidade",
+      "restos"
+    ],
+    "difficulty": "dificil",
+    "examPdfUrl": "https://omif.com.br/materiais-estudo",
+    "answerKeyUrl": "https://omif.com.br/materiais-estudo",
+    "solutionUrl": "https://omif.com.br/materiais-estudo",
+    "officialPortalUrl": "https://omif.com.br/"
   }
 ]

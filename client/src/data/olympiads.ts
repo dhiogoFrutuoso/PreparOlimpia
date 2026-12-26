@@ -126,6 +126,72 @@ export const OLYMPIADS_FALLBACK: Record<OlympiadInfo["slug"], OlympiadInfo> = {
       },
     ],
   },
+  cactus: {
+    slug: "cactus",
+    group: "nivel-2",
+    eyebrow: "— Nível 2 —",
+    title: "Olimpíada Cactus de Matemática",
+    subtitle: "Inclusão, raciocínio lógico e resolução de problemas",
+    description:
+      "A Olimpíada Cactus de Matemática, organizada pela Associação Cactus, aproxima estudantes de escolas públicas do universo olímpico com provas de múltipla escolha que estimulam interpretação, lógica e confiança na matemática.",
+    copyrightNote:
+      "Curadoria direta para os canais oficiais da Associação Cactus e do Portal Olímpico, sem hospedar PDFs de terceiros.",
+    levels: [
+      { badge: "Nível A", label: "Nível A", grades: "3º ao 5º ano (EF) · conforme edital" },
+      { badge: "Nível 1", label: "Nível 1", grades: "6º e 7º anos (EF)" },
+      { badge: "Nível 2", label: "Nível 2", grades: "8º e 9º anos (EF)" },
+    ],
+    tips: [
+      "Leia cada enunciado com calma e identifique exatamente o que a pergunta pede.",
+      "Elimine alternativas absurdas usando estimativas rápidas antes de fazer contas longas.",
+      "Pratique problemas de contagem, lógica, frações e geometria intuitiva.",
+      "Use as provas de Mandacaru e Canguru como treino complementar de múltipla escolha.",
+    ],
+    links: [
+      {
+        label: "Site oficial da Associação Cactus",
+        url: "https://associacaocactus.org.br/",
+        primary: true,
+      },
+      {
+        label: "Portal Olímpico (gestão e materiais)",
+        url: "https://www.portalolimpico.com.br/",
+      },
+    ],
+  },
+  omif: {
+    slug: "omif",
+    group: "nivel-3",
+    eyebrow: "— Nível 3 —",
+    title: "OMIF",
+    subtitle: "Olimpíada de Matemática das Instituições Federais",
+    description:
+      "A OMIF é uma competição nacional voltada a estudantes de cursos técnicos integrados ao Ensino Médio da Rede Federal. Com provas objetivas e desafios colaborativos, incentiva a matemática aplicada, a lógica e o trabalho em equipe.",
+    copyrightNote:
+      "Acesso direto ao acervo oficial de provas, gabaritos e resoluções em omif.com.br, sem hospedar PDFs de terceiros.",
+    levels: [
+      { badge: "1ª Fase", label: "1ª Fase", grades: "Ensino Médio Técnico Integrado · objetiva" },
+      { badge: "2ª Fase", label: "2ª Fase", grades: "Final nacional · provas e oficinas" },
+      { badge: "Simulados", label: "Simulados", grades: "Listas e desafios preparatórios oficiais" },
+    ],
+    tips: [
+      "Resolva as provas oficiais da 1ª Fase cronometrando o ritmo por questão.",
+      "Revise funções, geometria plana e espacial, combinatória e probabilidade.",
+      "Confira as resoluções comentadas oficiais para aprender atalhos algébricos.",
+      "Treine também questões da OBMEP Nível 3 e vestibulares para ganhar repertório.",
+    ],
+    links: [
+      {
+        label: "Provas, gabaritos e materiais oficiais",
+        url: "https://omif.com.br/materiais-estudo",
+        primary: true,
+      },
+      {
+        label: "Portal oficial da OMIF",
+        url: "https://omif.com.br/",
+      },
+    ],
+  },
   oba: {
     slug: "oba",
     group: "astronomia",

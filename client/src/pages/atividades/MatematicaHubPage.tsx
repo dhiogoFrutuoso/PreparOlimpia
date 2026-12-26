@@ -22,8 +22,8 @@ export function MatematicaHubPage() {
       <header className="page-intro">
         <h1 id="matematica-title">Matemática</h1>
         <p>
-          Estude por conteúdos específicos, pratique no banco misto ou acompanhe
-          as próximas frentes (olimpíadas, ENEM, vestibulares e concursos).
+          Estude por conteúdos específicos, pratique no banco misto ou treine
+          diretamente para olimpíadas, ENEM, vestibulares e concursos.
         </p>
       </header>
 
@@ -43,30 +43,32 @@ export function MatematicaHubPage() {
         ))}
       </div>
 
-      <div className="section-block">
-        <div className="section-title-row">
-          <h2 className="section-heading">Outras subcategorias de Matemática</h2>
-          <ComingSoonBadge compact />
-        </div>
+      {upcomingItems.length > 0 && (
+        <div className="section-block">
+          <div className="section-title-row">
+            <h2 className="section-heading">Outras subcategorias de Matemática</h2>
+            <ComingSoonBadge compact />
+          </div>
 
-        <div className="upcoming-rows">
-          {upcomingItems.map((item) => (
-            <Link key={item.to} to={item.to} className="upcoming-row">
-              <span className="upcoming-row-icon" aria-hidden="true">
-                <NavIcon name={item.icon} className="category-icon" />
-              </span>
-              <div className="upcoming-row-body">
-                <strong>{item.label}</strong>
-                <p>{item.description}</p>
-              </div>
-              <div className="upcoming-row-end">
-                <ComingSoonBadge compact />
-                <LuArrowRight className="inline-icon" aria-hidden="true" />
-              </div>
-            </Link>
-          ))}
+          <div className="upcoming-rows">
+            {upcomingItems.map((item) => (
+              <Link key={item.to} to={item.to} className="upcoming-row">
+                <span className="upcoming-row-icon" aria-hidden="true">
+                  <NavIcon name={item.icon} className="category-icon" />
+                </span>
+                <div className="upcoming-row-body">
+                  <strong>{item.label}</strong>
+                  <p>{item.description}</p>
+                </div>
+                <div className="upcoming-row-end">
+                  <ComingSoonBadge compact />
+                  <LuArrowRight className="inline-icon" aria-hidden="true" />
+                </div>
+              </Link>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }

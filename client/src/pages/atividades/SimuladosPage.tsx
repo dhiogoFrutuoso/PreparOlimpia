@@ -38,6 +38,11 @@ const OLYMPIAD_MODE_LABELS: Record<SimuladoOlympiadMode, string> = {
   canguru: "Canguru",
   obmep: "OBMEP",
   obm: "OBM",
+  cactus: "Cactus",
+  omif: "OMIF",
+  enem: "ENEM",
+  vestibulares: "Vestibulares",
+  concursos: "Concursos",
   geral: "Geral",
 };
 

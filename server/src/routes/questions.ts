@@ -58,6 +58,12 @@ questionsRouter.get("/", requireDatabase, async (req, res) => {
   if (typeof req.query.topic === "string" && req.query.topic.trim()) {
     filter.topic = sanitizeText(req.query.topic).slice(0, 80);
   }
+  if (typeof req.query.subtopic === "string" && req.query.subtopic.trim()) {
+    filter.subtopic = sanitizeText(req.query.subtopic).toLowerCase().slice(0, 80);
+  }
+  if (typeof req.query.competency === "string" && req.query.competency.trim()) {
+    filter.competency = sanitizeText(req.query.competency).toUpperCase().slice(0, 20);
+  }
   if (typeof req.query.difficulty === "string" && req.query.difficulty.trim()) {
     const difficulty = req.query.difficulty.trim().toLowerCase();
     if (!(QUESTION_DIFFICULTY_VALUES as readonly string[]).includes(difficulty)) {
@@ -82,18 +88,21 @@ questionsRouter.get("/", requireDatabase, async (req, res) => {
   const skip = (page - 1) * limit;
   const publishedFilter = { published: true, ...NOT_DELETED_CLAUSE };
 
-  const [items, total, olympiads, topics, levels, difficulties] = await Promise.all([
-    Question.find(filter)
-      .sort({ createdAt: -1 })
-      .skip(skip)
-      .limit(limit)
-      .lean(),
-    Question.countDocuments(filter),
-    Question.distinct("olympiad", publishedFilter),
-    Question.distinct("topic", publishedFilter),
-    Question.distinct("level", publishedFilter),
-    Question.distinct("difficulty", publishedFilter),
-  ]);
+  const [items, total, olympiads, topics, subtopics, competencies, levels, difficulties] =
+    await Promise.all([
+      Question.find(filter)
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      Question.countDocuments(filter),
+      Question.distinct("olympiad", publishedFilter),
+      Question.distinct("topic", publishedFilter),
+      Question.distinct("subtopic", publishedFilter),
+      Question.distinct("competency", publishedFilter),
+      Question.distinct("level", publishedFilter),
+      Question.distinct("difficulty", publishedFilter),
+    ]);
 
   const totalPages = Math.max(1, Math.ceil(total / limit));
   const sortPt = (list: unknown[]) =>
@@ -110,6 +119,8 @@ questionsRouter.get("/", requireDatabase, async (req, res) => {
     filters: {
       olympiads: sortPt(olympiads),
       topics: sortPt(topics),
+      subtopics: sortPt(subtopics),
+      competencies: sortPt(competencies),
       levels: sortPt(levels),
       difficulties: QUESTION_DIFFICULTY_VALUES.filter((d) =>
         (difficulties as unknown[]).includes(d)

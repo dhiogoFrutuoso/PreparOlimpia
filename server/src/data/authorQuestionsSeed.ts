@@ -3,9 +3,21 @@ import authorQuestionsRaw from "./seeds/authorQuestions.json" with { type: "json
 export interface AuthorQuestionSeedItem {
   title: string;
   statement: string;
-  olympiad: "mandacaru" | "canguru" | "obmep" | "obm" | "geral";
+  olympiad:
+    | "mandacaru"
+    | "canguru"
+    | "obmep"
+    | "obm"
+    | "cactus"
+    | "omif"
+    | "enem"
+    | "vestibulares"
+    | "concursos"
+    | "geral";
   level: string;
   topic: string;
+  subtopic?: string;
+  competency?: string;
   difficulty: "facil" | "medio" | "dificil";
   type: "multipla_escolha" | "dissertativa";
   options: Array<{ label: string; text: string }>;

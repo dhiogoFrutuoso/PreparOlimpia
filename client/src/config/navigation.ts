@@ -105,6 +105,18 @@ export const OLIMPIADAS_MATEMATICA_ITEMS: NavItem[] = [
     description: "Desafios nacionais com foco em lógica e demonstrações matemáticas.",
     icon: "trophy",
   },
+  {
+    label: "Cactus",
+    to: "/olimpiadas/cactus",
+    description: "Provas de múltipla escolha com foco em raciocínio lógico e inclusão escolar.",
+    icon: "trophy",
+  },
+  {
+    label: "OMIF",
+    to: "/olimpiadas/omif",
+    description: "Competição nacional para estudantes do Ensino Médio Técnico da Rede Federal.",
+    icon: "trophy",
+  },
 ];
 
 export const OLIMPIADAS_ASTRONOMIA_ITEMS: NavItem[] = [
@@ -147,21 +159,18 @@ export const ATIVIDADES_MATEMATICA_ITEMS: NavItem[] = [
     to: "/atividades/matematica/enem",
     description: "Treino de Matemática direcionado ao formato e competências do ENEM.",
     icon: "graduation",
-    comingSoon: true,
   },
   {
     label: "Vestibulares",
     to: "/atividades/matematica/vestibulares",
     description: "Exercícios de Matemática no estilo dos principais vestibulares do país.",
     icon: "fileCheck",
-    comingSoon: true,
   },
   {
     label: "Concursos",
     to: "/atividades/matematica/concursos",
     description: "Questões de Matemática e raciocínio lógico voltadas para concursos.",
     icon: "briefcase",
-    comingSoon: true,
   },
 ];
 
