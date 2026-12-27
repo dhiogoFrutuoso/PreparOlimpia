@@ -1,9 +1,9 @@
 # PreparOlímpia — Novo Plano Temporário de Execução
 
-> [!CAUTION]
-> **ARQUIVO TEMPORÁRIO — APAGAR AO FINALIZAR!**
-> Este documento organiza em ordem de prioridade (da mais importante para a menos importante) tudo o que ainda falta implementar no PreparOlímpia com base no mapeamento atual do repositório.
-> Assim que uma etapa for concluída e validada (`typecheck`, `build` e `test:e2e`), marque os itens. Ao concluir o plano, delete este arquivo (`README_PLANO_TEMPORARIO.md`).
+> [!NOTE]
+> **MANTER ESTE ARQUIVO AO FINALIZAR!**
+> Este documento organiza em ordem de prioridade (da mais importante para a menos importante) tudo o que foi planejado e implementado no PreparOlímpia com base no mapeamento do repositório.
+> Assim que uma etapa for concluída e validada (`typecheck`, `build` e `test:e2e`), marque os itens. **NÃO apague este arquivo (`README_PLANO_TEMPORARIO.md`) ao concluir o plano** — ele deve ser preservado como histórico de execução.
 
 ---
 
