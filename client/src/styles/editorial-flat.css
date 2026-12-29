@@ -436,7 +436,6 @@ body {
 
 .koka-gold {
   color: #ffd15c;
-  text-shadow: 0 0 24px rgba(242, 179, 24, 0.38);
 }
 
 .koka-container {
@@ -447,7 +446,7 @@ body {
   box-sizing: border-box;
 }
 
-/* Hero Full-Viewport com Logo Centralizada + Universo Matemático Mágico */
+/* Hero centralizado com quadro matemático real (sem arte de IA, sem brilhos, sem botões pílula) */
 .koka-hero {
   position: relative;
   min-height: calc(100vh - 58px);
@@ -459,6 +458,7 @@ body {
   box-sizing: border-box;
   overflow: hidden;
   text-align: center;
+  background: #071124;
 }
 
 .koka-hero-bg {
@@ -467,59 +467,27 @@ body {
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  transform: scale(1.02);
+  opacity: 0.17;
+  mix-blend-mode: screen;
   z-index: 0;
 }
 
 .koka-hero-vignette {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(circle at 50% 48%, rgba(7, 15, 34, 0.52) 0%, rgba(7, 15, 34, 0.78) 65%, rgba(7, 15, 34, 0.94) 100%),
-    linear-gradient(to bottom, rgba(6, 15, 31, 0.35) 0%, transparent 25%, transparent 78%, #070f20 100%);
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(7, 17, 36, 0.72) 0%,
+    rgba(7, 17, 36, 0.42) 55%,
+    rgba(7, 17, 36, 0.82) 100%
+  );
   z-index: 1;
-}
-
-.koka-floating-formulas {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 2;
-}
-
-.koka-formula {
-  position: absolute;
-  font-family: "JetBrains Mono", monospace;
-  font-size: clamp(0.82rem, 1.35vw, 1.15rem);
-  font-weight: 600;
-  color: rgba(255, 215, 110, 0.56);
-  text-shadow: 0 0 18px rgba(242, 179, 24, 0.45);
-  animation: kokaFormulaFloat 7s ease-in-out infinite;
-  white-space: nowrap;
-}
-
-.koka-formula.f1 { top: 14%; left: 7%; animation-delay: 0s; }
-.koka-formula.f2 { top: 20%; right: 8%; animation-delay: 1.2s; }
-.koka-formula.f3 { top: 52%; left: 4%; animation-delay: 2.4s; }
-.koka-formula.f4 { top: 58%; right: 5%; animation-delay: 0.8s; }
-.koka-formula.f5 { bottom: 16%; left: 10%; animation-delay: 1.9s; }
-.koka-formula.f6 { bottom: 14%; right: 9%; animation-delay: 3.1s; }
-
-@keyframes kokaFormulaFloat {
-  0%, 100% {
-    transform: translateY(0px);
-    opacity: 0.48;
-  }
-  50% {
-    transform: translateY(-10px);
-    opacity: 0.85;
-  }
 }
 
 .koka-hero-content {
   position: relative;
-  z-index: 3;
-  max-width: 820px;
+  z-index: 2;
+  max-width: 740px;
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -528,8 +496,7 @@ body {
 }
 
 .koka-hero-logo {
-  width: clamp(230px, 34vw, 370px);
-  filter: drop-shadow(0 6px 28px rgba(242, 179, 24, 0.34));
+  width: clamp(210px, 30vw, 320px);
   margin-bottom: 0.25rem;
 }
 
@@ -542,21 +509,19 @@ body {
 .koka-hero-title {
   margin: 0;
   font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif;
-  font-size: clamp(2rem, 4.6vw, 3.65rem);
+  font-size: clamp(1.95rem, 4vw, 3.15rem);
   font-weight: 800;
-  line-height: 1.08;
+  line-height: 1.12;
   letter-spacing: -0.02em;
   color: #ffffff;
-  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.72);
 }
 
 .koka-hero-subtitle {
-  margin: 0.25rem 0 0;
-  font-size: clamp(1rem, 1.45vw, 1.18rem);
+  margin: 0;
+  font-size: clamp(1rem, 1.35vw, 1.12rem);
   line-height: 1.65;
-  color: #eaf1ff !important;
-  max-width: 64ch;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7);
+  color: #dce7fc !important;
+  max-width: 60ch;
 }
 
 .koka-hero-actions {
@@ -564,33 +529,30 @@ body {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.9rem;
-  margin-top: 0.85rem;
+  gap: 0.85rem;
+  margin-top: 0.5rem;
 }
 
 .koka-btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.55rem;
-  min-height: 48px;
-  padding: 0 1.65rem;
-  border-radius: 999px;
-  font-weight: 800;
-  font-size: 0.95rem;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  gap: 0.5rem;
+  min-height: 46px;
+  padding: 0 1.5rem;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 0.94rem;
   text-decoration: none;
-  background: linear-gradient(135deg, #ffd15c 0%, #e8a710 100%);
+  background: #f2b318;
   color: #071124 !important;
-  border: 1.5px solid #ffe08a;
-  box-shadow: 0 0 24px rgba(242, 179, 24, 0.34);
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  border: 1px solid #f2b318;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
 }
 
 .koka-btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 0 34px rgba(255, 209, 92, 0.55);
+  background: #ffd15c;
+  border-color: #ffd15c;
 }
 
 .koka-btn-ghost {
@@ -598,22 +560,21 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 48px;
-  padding: 0 1.5rem;
-  border-radius: 999px;
-  font-weight: 700;
-  font-size: 0.92rem;
-  letter-spacing: 0.02em;
+  min-height: 46px;
+  padding: 0 1.4rem;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 0.94rem;
   text-decoration: none;
   color: #f4f8ff !important;
-  background: rgba(7, 17, 36, 0.62);
-  border: 1.5px solid rgba(255, 209, 92, 0.5);
-  transition: background-color 0.16s ease, border-color 0.16s ease;
+  background: rgba(7, 17, 36, 0.72);
+  border: 1px solid rgba(216, 228, 251, 0.42);
+  transition: background-color 0.14s ease, border-color 0.14s ease;
 }
 
 .koka-btn-ghost:hover {
-  background: rgba(255, 209, 92, 0.14);
-  border-color: #ffd15c;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: #ffffff;
 }
 
 /* Seções limpas abaixo do Hero (zero cara de IA, sem brilhos artificiais) */
@@ -2019,10 +1980,6 @@ textarea {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .koka-floating-formulas {
-    display: none;
-  }
-
   /* Corrige Imagem 1: OBA e OBAFOG empilham limpo sem espremer texto */
   .upcoming-row {
     grid-template-columns: minmax(0, 1fr) !important;
@@ -2092,10 +2049,6 @@ textarea {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .koka-formula {
-    animation: none !important;
-  }
-
   .showcase-card,
   .showcase-card-media img,
   .koka-btn-primary {

@@ -2,15 +2,6 @@ import { LuArrowDown, LuArrowRight } from "react-icons/lu";
 import { Link } from "react-router-dom";
 import { BrandLogo } from "../../components/BrandLogo";
 
-const FLOATING_FORMULAS = [
-  { content: <>e<sup>iπ</sup> + 1 = 0</>, pos: "f1" },
-  { content: <>a<sup>2</sup> + b<sup>2</sup> = c<sup>2</sup></>, pos: "f2" },
-  { content: <>φ = (1 + √5) / 2</>, pos: "f3" },
-  { content: <>Σ 1/n<sup>2</sup> = π<sup>2</sup>/6</>, pos: "f4" },
-  { content: <>V − A + F = 2</>, pos: "f5" },
-  { content: <>F = G · m<sub>1</sub>m<sub>2</sub> / r<sup>2</sup></>, pos: "f6" },
-];
-
 const SHOWCASE_FEATURES = [
   {
     title: "Trilhas de Estudo",
@@ -87,22 +78,14 @@ const QUICK_OLYMPIADS = [
 export function LandingPage() {
   return (
     <div className="koka-landing" aria-labelledby="hero-title">
-      {/* 1. HERO MÁGICO (preservado conforme aprovado na Imagem 2) */}
+      {/* 1. HERO — Logo centralizada sobre quadro matemático real, sem efeitos de IA */}
       <section className="koka-hero">
         <div
           className="koka-hero-bg"
-          style={{ backgroundImage: 'url("/art/hero-mathmagic.jpg")' }}
+          style={{ backgroundImage: 'url("/photos/hero-math.jpg")' }}
           aria-hidden="true"
         />
         <div className="koka-hero-vignette" aria-hidden="true" />
-
-        <div className="koka-floating-formulas" aria-hidden="true">
-          {FLOATING_FORMULAS.map((item) => (
-            <span key={item.pos} className={`koka-formula ${item.pos}`}>
-              {item.content}
-            </span>
-          ))}
-        </div>
 
         <div className="koka-hero-content">
           <div className="koka-hero-logo">
@@ -110,19 +93,18 @@ export function LandingPage() {
           </div>
 
           <h1 id="hero-title" className="koka-hero-title">
-            O UNIVERSO DA <span className="koka-gold">MATEMÁTICA</span> E DAS{" "}
-            <span className="koka-gold">OLIMPÍADAS</span>
+            Estude para olimpíadas de Matemática, Astronomia e Foguetes.
           </h1>
 
           <p className="koka-hero-subtitle">
-            Uma iniciativa gratuita e sem fins lucrativos reunindo trilhas de
-            estudo, provas oficiais anteriores, banco interativo de questões,
-            simulados cronometrados e videoaulas selecionadas.
+            Plataforma gratuita e sem fins lucrativos com trilhas por módulos,
+            provas oficiais anteriores, banco de questões autorais, simulados
+            cronometrados e videoaulas selecionadas.
           </p>
 
           <div className="koka-hero-actions">
             <Link to="/trilhas/todas" className="koka-btn-primary">
-              <span>Explorar Trilhas</span>
+              <span>Explorar trilhas</span>
               <LuArrowRight className="inline-icon" aria-hidden="true" />
             </Link>
             <a href="#sobre" className="koka-btn-ghost">
