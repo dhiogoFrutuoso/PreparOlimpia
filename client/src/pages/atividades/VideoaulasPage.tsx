@@ -381,9 +381,7 @@ export function VideoaulasPage() {
           <h2 className="state-heading">Catálogo de videoaulas indisponível</h2>
           <p>{errorMessage}</p>
           <p className="state-hint">
-            Configure <code>MONGODB_URI</code> em <code>server/.env</code> e
-            execute <code>npm run seed</code> para carregar a curadoria inicial
-            de videoaulas e cursos gratuitos.
+            Tente atualizar a página em alguns instantes ou explore os conteúdos específicos enquanto o catálogo reconecta.
           </p>
           <div className="state-actions">
             <Link to="/atividades/matematica/conteudos" className="btn-gold">

@@ -296,9 +296,7 @@ export function PastExamsPage() {
           <h2 className="state-heading">Acervo do banco indisponível no momento</h2>
           <p>{errorMessage}</p>
           <p className="state-hint">
-            Configure <code>MONGODB_URI</code> em <code>server/.env</code> e
-            execute <code>npm run seed</code> para exibir as edições cadastradas
-            no MongoDB. Enquanto isso, você pode acessar o portal oficial abaixo.
+            Tente atualizar a página em alguns instantes. Enquanto isso, você pode acessar o portal oficial diretamente abaixo.
           </p>
           <div className="state-actions">
             <a

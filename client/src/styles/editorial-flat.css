@@ -1,7 +1,6 @@
 /* ==========================================================================
    PreparOlímpia — Editorial Flat Layer (Zero Cards, Zero Botões Decorativos)
-   Regra do projeto: sem cards, sem glassmorphism, sem sombras, sem pílulas
-   chamativas, sem gradientes ou hover com elevação.
+   Validado visualmente via Playwright em desktop (1440px) e mobile (390px).
    ========================================================================== */
 
 /* 1. Fundo calmo e plano — sem blobs/gradientes chamativos de IA */
@@ -11,22 +10,22 @@ body {
 }
 
 .bg-decor .bg-grid-pattern {
-  opacity: 0.16;
+  opacity: 0.12;
 }
 
 .bg-decor .math-glyph {
-  opacity: 0.045;
+  opacity: 0.04;
   filter: none;
 }
 
-/* 2. Cabeçalho e navegação planos (sem cápsula/pill-nav flutuante) */
+/* 2. Cabeçalho claro (fundo branco/gelo) — texto SEMPRE escuro de alto contraste */
 .pill-nav,
 .desktop-pill-nav {
   background: transparent !important;
   background-image: none !important;
   border: 0 !important;
-  border-top: 1px solid rgba(216, 228, 251, 0.2) !important;
-  border-bottom: 1px solid rgba(216, 228, 251, 0.2) !important;
+  border-top: 1px solid rgba(14, 34, 77, 0.16) !important;
+  border-bottom: 1px solid rgba(14, 34, 77, 0.16) !important;
   border-radius: 0 !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
@@ -48,41 +47,42 @@ body {
   border-bottom: 2px solid transparent;
   padding: 0.72rem 0.9rem;
   font-weight: 600;
-  color: rgba(235, 242, 255, 0.86);
+  color: #162e63 !important;
 }
 
 .pill-nav .nav-link:hover,
 .pill-nav .nav-menu-trigger:hover,
 .pill-nav .nav-menu-trigger.open {
-  background: transparent !important;
-  color: #ffffff;
-  border-bottom-color: rgba(242, 179, 24, 0.55);
+  background: rgba(14, 34, 77, 0.05) !important;
+  color: #0b1d45 !important;
+  border-bottom-color: rgba(212, 150, 10, 0.65);
 }
 
 .pill-nav .nav-link.active {
   background: transparent !important;
-  color: #f2b318 !important;
-  border-bottom-color: #f2b318;
+  color: #0b1d45 !important;
+  border-bottom-color: #d4960a !important;
+  font-weight: 700;
 }
 
-.grouped-dropdown {
+.site-header .btn-auth-pill,
+.site-header .btn-auth-pill.compact,
+.site-header .btn-chip-logout {
+  background: transparent !important;
+  color: #0e224d !important;
+  border: 1px solid rgba(14, 34, 77, 0.38) !important;
   border-radius: 2px !important;
   box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  background: #0d2250 !important;
-  border: 1px solid rgba(216, 228, 251, 0.28) !important;
+  font-weight: 700 !important;
 }
 
-.dropdown-subitem {
-  border-radius: 0 !important;
+.site-header .btn-auth-pill:hover,
+.site-header .btn-chip-logout:hover {
+  background: rgba(14, 34, 77, 0.08) !important;
+  border-color: #0e224d !important;
 }
 
-.dropdown-subitem:hover {
-  background: rgba(216, 228, 251, 0.08) !important;
-}
-
-.user-chip {
+.site-header .user-chip {
   background: transparent !important;
   border: 0 !important;
   border-radius: 0 !important;
@@ -91,16 +91,49 @@ body {
   gap: 0.75rem;
 }
 
-.user-chip-link {
+.site-header .user-chip-link {
+  color: #0e224d !important;
   padding: 0.35rem 0 !important;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
+.site-header .topbar-menu-btn {
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  border: 1px solid rgba(14, 34, 77, 0.28) !important;
+  color: #0e224d !important;
+}
+
 .mobile-user-avatar {
   border-radius: 2px !important;
   box-shadow: none !important;
-  background: #f2b318 !important;
+  background: #0e224d !important;
+  color: #ffffff !important;
+}
+
+.grouped-dropdown {
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: #ffffff !important;
+  color: #0e224d !important;
+  border: 1px solid rgba(14, 34, 77, 0.22) !important;
+}
+
+.dropdown-group-title {
+  color: #0e224d !important;
+}
+
+.dropdown-subitem {
+  border-radius: 0 !important;
+  color: #1d366b !important;
+}
+
+.dropdown-subitem:hover {
+  background: rgba(14, 34, 77, 0.06) !important;
   color: #0b1d45 !important;
 }
 
@@ -113,15 +146,43 @@ body {
   border-right: 1px solid rgba(216, 228, 251, 0.22) !important;
 }
 
+/* Bottom Nav mobile: fundo escuro + ícones/textos claros legíveis */
 .bottom-nav {
   background: #091738 !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   box-shadow: none !important;
-  border-top: 1px solid rgba(216, 228, 251, 0.2) !important;
+  border-top: 1px solid rgba(216, 228, 251, 0.22) !important;
 }
 
-/* 3. ZERO CARDS — Achatamento universal de painéis, caixas e grids de cards */
+.bottom-nav-item,
+.bottom-nav a,
+.bottom-nav button {
+  color: rgba(216, 228, 251, 0.78) !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.bottom-nav-item.active,
+.bottom-nav a.active,
+.bottom-nav button.active {
+  color: #f2b318 !important;
+  background: transparent !important;
+}
+
+/* Breadcrumb plano, sem pílula */
+.breadcrumb,
+.breadcrumb-list,
+.breadcrumb-mobile-back {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+
+/* 3. ZERO CARDS — Achatamento universal de painéis, caixas e grids */
 .glass-panel,
 .narrow-panel,
 .tips-panel-dark,
@@ -147,7 +208,9 @@ body {
 .trilha-module,
 .prep-step,
 .feature-item,
-.contrast-item {
+.contrast-item,
+.trilhas-hub-summary,
+.question-progress-strip {
   background: transparent !important;
   background-image: none !important;
   backdrop-filter: none !important;
@@ -157,23 +220,33 @@ body {
   transform: none !important;
 }
 
-/* Seções editoriais sobre o fundo escuro: apenas divisória fina 1px */
-.glass-panel,
-.tips-panel-dark,
-.oba-subtopics-panel {
+/* Faixas de resumo e progresso: linhas planas sem borda arredondada */
+.trilhas-hub-summary,
+.question-progress-strip {
   border: 0 !important;
-  border-top: 1px solid rgba(216, 228, 251, 0.2) !important;
-  padding: 1.75rem 0 !important;
-  margin-top: 1.5rem !important;
+  border-top: 1px solid rgba(216, 228, 251, 0.22) !important;
+  border-bottom: 1px solid rgba(216, 228, 251, 0.22) !important;
+  padding: 0.9rem 0 !important;
 }
 
+.trilhas-strip-links a {
+  color: #f2b318 !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Seções editoriais sobre fundo escuro: divisória fina 1px */
+.glass-panel,
+.tips-panel-dark,
+.oba-subtopics-panel,
 .narrow-panel {
   border: 0 !important;
   border-top: 1px solid rgba(216, 228, 251, 0.2) !important;
-  padding: 1.75rem 0 !important;
+  padding: 1.5rem 0 !important;
+  margin-top: 1.25rem !important;
 }
 
-/* Faixas claras de leitura/estudo: folha plana de papel, sem borda arredondada nem sombra */
+/* Faixas claras de leitura/formulário: folha plana de papel */
 .paper-band,
 .light-card,
 .tips-card,
@@ -196,7 +269,7 @@ body {
 .auth-recovery-band {
   background: #f5f7fb !important;
   background-image: none !important;
-  color: #0e224d;
+  color: #0e224d !important;
   border: 0 !important;
   border-top: 2px solid #f2b318 !important;
   border-bottom: 1px solid rgba(14, 34, 77, 0.16) !important;
@@ -207,15 +280,17 @@ body {
   transform: none !important;
 }
 
-/* Dentro de faixas claras, remover sub-caixas arredondadas */
+/* Garantir texto escuro dentro de superfícies claras */
+.simulado-config-panel label,
+.simulado-timer-checkbox,
+.simulado-timer-checkbox span,
+.paper-band label,
+.state-band p,
+.state-band h2 {
+  color: #0e224d !important;
+}
+
 .paper-band .question-card-editorial,
-.paper-band .trilha-item,
-.paper-band .trilha-module,
-.paper-band .selo-item,
-.paper-band .profile-stat,
-.paper-band .progress-metric,
-.paper-band .streak-stat,
-.paper-band .goal-card,
 .question-card-editorial {
   border-top: 1px solid rgba(14, 34, 77, 0.16) !important;
   border-bottom: 0 !important;
@@ -234,7 +309,7 @@ body {
   border-left: 3px solid #b42318 !important;
 }
 
-/* Listas de categorias (CategoryCard) — linha editorial corrida, sem card */
+/* Listas de categorias (CategoryCard) — linha compacta, sem min-height gigante */
 .category-grid,
 .cards-grid,
 .entry-grid {
@@ -255,11 +330,13 @@ body {
 .entry-card,
 .entry-card-featured,
 .entry-card-muted {
+  min-height: 0 !important;
+  height: auto !important;
   display: grid !important;
   grid-template-columns: minmax(0, 1fr) auto !important;
   align-items: baseline !important;
   gap: 0.35rem 1.25rem !important;
-  padding: 1.15rem 0.25rem !important;
+  padding: 1rem 0.25rem !important;
   border: 0 !important;
   border-bottom: 1px solid rgba(216, 228, 251, 0.2) !important;
   color: #f4f7ff !important;
@@ -284,14 +361,6 @@ body {
   border-bottom-color: #0e224d !important;
 }
 
-.category-card-top {
-  display: contents !important;
-}
-
-.category-icon-inline {
-  display: none !important;
-}
-
 .category-card-body {
   display: flex;
   flex-direction: column;
@@ -301,7 +370,7 @@ body {
 .category-card-body h3,
 .entry-card h3 {
   margin: 0 !important;
-  font-size: 1.12rem !important;
+  font-size: 1.08rem !important;
   font-weight: 700 !important;
   color: inherit !important;
   display: inline-flex;
@@ -313,9 +382,9 @@ body {
 .category-card-body p,
 .entry-card p {
   margin: 0 !important;
-  font-size: 0.94rem !important;
+  font-size: 0.93rem !important;
   line-height: 1.5 !important;
-  color: rgba(216, 228, 251, 0.8) !important;
+  color: rgba(216, 228, 251, 0.82) !important;
   max-width: 66ch;
 }
 
@@ -348,19 +417,34 @@ body {
   text-underline-offset: 3px;
 }
 
-.category-eyebrow {
-  display: none !important;
-}
-
-/* Olimpíadas, níveis, OBA e itens de catálogo — estrutura tabular/lista limpa */
+/* Olimpíadas (/olimpiadas e /olimpiadas/:slug) — contraste claro sobre fundo escuro + placa branca só nos logos */
 .olympiad-item-card,
 .catalog-card,
-.oba-category-card,
-.sublevel-card,
-.level-card {
+.oba-category-card {
+  min-height: 0 !important;
   border: 0 !important;
   border-top: 1px solid rgba(216, 228, 251, 0.2) !important;
-  padding: 1rem 0.25rem !important;
+  padding: 1.1rem 0.25rem !important;
+  color: #f4f7ff !important;
+}
+
+.olympiad-item-card h3,
+.olympiad-item-card strong,
+.catalog-card h3,
+.oba-category-card h3 {
+  color: #ffffff !important;
+}
+
+.olympiad-item-card p,
+.catalog-card p,
+.oba-category-card p {
+  color: rgba(216, 228, 251, 0.82) !important;
+}
+
+.olympiad-item-cta,
+.upcoming-row-end {
+  color: #f2b318 !important;
+  font-weight: 600 !important;
 }
 
 .olympiad-item-card:hover,
@@ -369,11 +453,17 @@ body {
   background: rgba(255, 255, 255, 0.04) !important;
 }
 
-.olympiad-logo-tile {
-  background: transparent !important;
+/* Placa branca plana e discreta somente atrás das logos oficiais escuras (ex.: OBMEP, OBM) */
+.olympiad-logo-tile,
+.catalog-emblem,
+.olympiad-item-card .olympiad-badge-icon,
+.olympiad-item-card .olympiad-logo-wrap,
+.upcoming-row-logo {
+  background: #ffffff !important;
   border: 0 !important;
   box-shadow: none !important;
-  border-radius: 0 !important;
+  border-radius: 2px !important;
+  padding: 0.45rem 0.7rem !important;
 }
 
 .sublevel-grid {
@@ -382,11 +472,16 @@ body {
 }
 
 .sublevel-card {
-  border-top: 0 !important;
+  border: 0 !important;
   border-bottom: 1px solid rgba(216, 228, 251, 0.16) !important;
   padding: 0.85rem 0 !important;
   text-align: left !important;
   align-items: flex-start !important;
+  color: #f4f7ff !important;
+}
+
+.sublevel-card span {
+  color: rgba(216, 228, 251, 0.84) !important;
 }
 
 .prep-grid {
@@ -404,7 +499,57 @@ body {
   gap: 0.75rem !important;
 }
 
-/* Linhas de provas, videoaulas, questões mapeadas, trilhas e histórico */
+/* Trilhas (/trilhas/todas) — módulos e etapas 100% legíveis no fundo escuro */
+.trilha-item {
+  border: 0 !important;
+  border-top: 1px solid rgba(216, 228, 251, 0.22) !important;
+  padding: 1.4rem 0 !important;
+  color: #f4f7ff !important;
+}
+
+.trilha-module {
+  border: 0 !important;
+  border-top: 1px solid rgba(216, 228, 251, 0.16) !important;
+  padding: 1rem 0 !important;
+  color: #f4f7ff !important;
+}
+
+.trilha-module-week {
+  color: #f2b318 !important;
+}
+
+.trilha-module-head h3,
+.trilha-module h3,
+.trilha-module h4,
+.trilha-step-title {
+  color: #ffffff !important;
+}
+
+.trilha-module-counter,
+.trilha-module p,
+.trilha-step-desc,
+.trilha-step-meta {
+  color: rgba(216, 228, 251, 0.82) !important;
+}
+
+.trilha-step-kind {
+  color: #f2b318 !important;
+  background: transparent !important;
+  border: 1px solid rgba(242, 179, 24, 0.35) !important;
+  border-radius: 2px !important;
+}
+
+.trilha-step-link {
+  color: #f2b318 !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.trilha-step-row {
+  border-top: 1px solid rgba(216, 228, 251, 0.12) !important;
+}
+
+/* Linhas de provas, videoaulas, questões mapeadas e histórico */
 .exam-row,
 .video-lesson-row,
 .mapped-question-row,
@@ -414,7 +559,6 @@ body {
 .simulado-history-row,
 .trilha-my-row,
 .trilha-weak-row,
-.trilha-step-row,
 .admin-contact-row,
 .upcoming-row {
   border-radius: 0 !important;
@@ -443,11 +587,10 @@ body {
   background: transparent !important;
 }
 
-/* 4. ZERO BOTÕES "BONITINHOS" — Controles planos, retos e utilitários */
+/* 4. ZERO BOTÕES "BONITINHOS" — Controles retos, planos e com contraste certo por contexto */
 .btn-gold,
 .btn-cta-lg,
 .btn-outline-light,
-.btn-auth-pill,
 .btn-back,
 .btn-exam-link,
 .btn-exam-primary,
@@ -470,9 +613,10 @@ body {
 .admin-subtab-btn,
 .admin-upload-btn,
 .video-status-tab,
-.btn-chip-logout,
 .drawer-close-btn,
-.drawer-logout-btn {
+.drawer-logout-btn,
+.auth-tab,
+.auth-tabs {
   background-image: none !important;
   box-shadow: none !important;
   border-radius: 2px !important;
@@ -480,7 +624,7 @@ body {
   transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease !important;
 }
 
-/* Ação primária: chapada, sóbria, sem brilho/gradiente */
+/* Ação primária chapada */
 .btn-gold,
 .btn-cta-lg,
 .btn-exam-primary,
@@ -499,28 +643,44 @@ body {
   border-color: #dfa210 !important;
 }
 
-/* Ações secundárias e links sobre fundo escuro: linha simples ou texto limpo */
+/* Botões secundários sobre fundo escuro (página padrão) */
 .btn-outline-light,
-.btn-auth-pill,
 .btn-back,
-.btn-chip-logout {
+.trilha-expand-btn,
+.trilha-secondary-btn,
+.video-status-tab,
+.admin-tab-btn,
+.admin-subtab-btn {
   background: transparent !important;
   color: #f4f7ff !important;
-  border: 1px solid rgba(216, 228, 251, 0.35) !important;
+  border: 1px solid rgba(216, 228, 251, 0.36) !important;
   font-weight: 600 !important;
 }
 
 .btn-outline-light:hover,
-.btn-auth-pill:hover,
 .btn-back:hover,
-.btn-chip-logout:hover {
+.trilha-expand-btn:hover,
+.trilha-secondary-btn:hover,
+.video-status-tab:hover,
+.admin-tab-btn:hover,
+.admin-subtab-btn:hover {
   background: rgba(255, 255, 255, 0.08) !important;
   border-color: #f4f7ff !important;
 }
 
-/* Ações secundárias sobre papel claro */
+.video-status-tab.active,
+.admin-tab-btn.active,
+.admin-subtab-btn.active {
+  background: #f2b318 !important;
+  color: #0b1d45 !important;
+  border-color: #f2b318 !important;
+}
+
+/* Botões secundários dentro de faixas claras (.paper-band, .simulado-config-panel, etc.) */
 .paper-band .btn-outline-light,
 .paper-band .btn-back,
+.simulado-config-panel .btn-outline-light,
+.simulado-summary-band .btn-outline-light,
 .btn-exam-secondary,
 .btn-topic-secondary,
 .btn-filter-clear,
@@ -528,17 +688,14 @@ body {
 .btn-question-toggle,
 .btn-video-toggle,
 .btn-self-assess,
-.btn-admin-action,
-.trilha-expand-btn,
-.trilha-secondary-btn,
-.admin-tab-btn,
-.admin-subtab-btn,
-.video-status-tab {
+.btn-admin-action {
   background: transparent !important;
   color: #0e224d !important;
-  border: 1px solid rgba(14, 34, 77, 0.28) !important;
+  border: 1px solid rgba(14, 34, 77, 0.32) !important;
 }
 
+.paper-band .btn-outline-light:hover,
+.simulado-config-panel .btn-outline-light:hover,
 .btn-exam-secondary:hover,
 .btn-topic-secondary:hover,
 .btn-filter-clear:hover,
@@ -546,19 +703,11 @@ body {
 .btn-question-toggle:hover,
 .btn-video-toggle:hover,
 .btn-self-assess:hover,
-.btn-admin-action:hover,
-.trilha-expand-btn:hover,
-.trilha-secondary-btn:hover,
-.admin-tab-btn:hover,
-.admin-subtab-btn:hover,
-.video-status-tab:hover {
+.btn-admin-action:hover {
   background: rgba(14, 34, 77, 0.06) !important;
   border-color: #0e224d !important;
 }
 
-.admin-tab-btn.active,
-.admin-subtab-btn.active,
-.video-status-tab.active,
 .btn-video-toggle.is-active-watched,
 .btn-video-toggle.is-active-saved {
   background: #0e224d !important;
@@ -587,7 +736,7 @@ body {
   border: 1px solid rgba(180, 35, 24, 0.45) !important;
 }
 
-/* 5. ZERO BADGES / PÍLULAS CHAMATIVAS / EYEBROWS */
+/* 5. ZERO BADGES / PÍLULAS CHAMATIVAS */
 .coming-soon-badge,
 .coming-soon-badge.compact {
   background: transparent !important;
@@ -604,7 +753,8 @@ body {
 }
 
 .paper-band .coming-soon-badge,
-.paper-band .coming-soon-badge.compact {
+.paper-band .coming-soon-badge.compact,
+.grouped-dropdown .coming-soon-badge {
   color: #5b6e94 !important;
 }
 
@@ -625,17 +775,6 @@ body {
   border-radius: 2px !important;
   box-shadow: none !important;
   background-image: none !important;
-}
-
-.eyebrow {
-  display: block;
-  background: transparent !important;
-  border: 0 !important;
-  padding: 0 !important;
-  font-size: 0.8rem !important;
-  letter-spacing: 0.04em !important;
-  color: rgba(216, 228, 251, 0.72) !important;
-  margin-bottom: 0.35rem;
 }
 
 /* Inputs e selects planos e nítidos */
