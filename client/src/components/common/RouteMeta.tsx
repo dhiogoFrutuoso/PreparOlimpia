@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { MATEMATICA_TOPICOS, OBA_TOPICOS } from "../../config/navigation";
+import { getObafogCourseBySlug } from "../../data/obafogCourses";
+import { STUDY_TRACKS } from "../../data/studyTracks";
 
 export interface DocumentMetaConfig {
   title: string;
@@ -274,6 +276,33 @@ function resolveMetaForPath(pathname: string): DocumentMetaConfig {
       return {
         title: `${topic.shortLabel} (${topic.levelsHint}) — OBA | PreparOlímpia`,
         description: `${topic.description} Filtre questões da OBA por subtópico, ano e dificuldade.`,
+        robots: "index, follow",
+      };
+    }
+  }
+
+  // /trilhas/curso/:trackId
+  const trackCourseMatch = /^\/trilhas\/curso\/([^/]+)$/.exec(normalized);
+  if (trackCourseMatch) {
+    const id = trackCourseMatch[1];
+    const track = STUDY_TRACKS.find((t) => t.id === id || t.olympiad === id);
+    if (track) {
+      return {
+        title: `${track.title} — Curso | PreparOlímpia`,
+        description: `${track.subtitle} ${track.description}`,
+        robots: "index, follow",
+      };
+    }
+  }
+
+  // /atividades/astronomia/obafog/:courseSlug
+  const obafogCourseMatch = /^\/atividades\/astronomia\/obafog\/([^/]+)$/.exec(normalized);
+  if (obafogCourseMatch) {
+    const course = getObafogCourseBySlug(obafogCourseMatch[1]);
+    if (course) {
+      return {
+        title: `${course.title} — OBAFOG | PreparOlímpia`,
+        description: course.shortDescription,
         robots: "index, follow",
       };
     }

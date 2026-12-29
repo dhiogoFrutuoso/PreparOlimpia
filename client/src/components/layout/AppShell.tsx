@@ -4,6 +4,7 @@ import { BrandLogo } from "../BrandLogo";
 import { OfflineBanner } from "../common/OfflineBanner";
 import { BottomNav } from "./BottomNav";
 import { CategoryDrawer } from "./CategoryDrawer";
+import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
 
 export function AppShell() {
@@ -19,40 +20,36 @@ export function AppShell() {
 
   return (
     <>
-      <div className="bg-decor" aria-hidden="true">
-        <div className="bg-grid-pattern" />
-        <span className="math-glyph g1">π</span>
-        <span className="math-glyph g2">Σ</span>
-        <span className="math-glyph g3">△</span>
-        <span className="math-glyph g5">√x</span>
-        <span className="math-glyph g8">∫</span>
-        <span className="math-glyph g10">α</span>
-      </div>
-
-      <div className="page-shell">
+      <div className="lxp-shell">
         <TopBar onOpenMenu={() => setMenuOpen(true)} isMenuOpen={menuOpen} />
         <OfflineBanner />
 
-        <main className="content-area">
-          <Outlet />
-        </main>
+        <div className="lxp-body">
+          <Sidebar />
 
-        <footer className="site-footer">
-          <div className="footer-top">
-            <Link to="/" className="footer-logo" aria-label="Voltar ao início">
-              <BrandLogo small light />
-            </Link>
-            <nav className="footer-links" aria-label="Links do rodapé">
-              <Link to="/sobre">Sobre</Link>
-              <Link to="/contato">Contato</Link>
-              <Link to="/privacidade">Privacidade</Link>
-              <Link to="/termos">Termos</Link>
-            </nav>
+          <div className="lxp-workspace">
+            <main id="main-content" className="content-area lxp-main">
+              <Outlet />
+            </main>
+
+            <footer className="site-footer lxp-footer">
+              <div className="footer-top">
+                <Link to="/" className="footer-logo" aria-label="Voltar ao início">
+                  <BrandLogo small light />
+                </Link>
+                <nav className="footer-links" aria-label="Links do rodapé">
+                  <Link to="/sobre">Sobre</Link>
+                  <Link to="/contato">Contato</Link>
+                  <Link to="/privacidade">Privacidade</Link>
+                  <Link to="/termos">Termos</Link>
+                </nav>
+              </div>
+              <p className="footer-note">
+                Plataforma gratuita de estudo. Links diretos para portais oficiais: Mandacaru, Canguru de Matemática Brasil, OBMEP/IMPA, OBM, Cactus, OMIF, OBA e OBAFOG.
+              </p>
+            </footer>
           </div>
-          <p className="footer-note">
-            Plataforma gratuita de estudo. Links diretos para portais oficiais: Mandacaru, Canguru de Matemática Brasil, OBMEP/IMPA, OBM, Cactus, OMIF, OBA e OBAFOG.
-          </p>
-        </footer>
+        </div>
       </div>
 
       <CategoryDrawer open={menuOpen} onClose={() => setMenuOpen(false)} />

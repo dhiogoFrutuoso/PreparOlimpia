@@ -260,10 +260,10 @@ export function MinhasTrilhasPage() {
                     </Link>
                   ) : (
                     <Link
-                      to={`/trilhas/todas?olympiad=${stats.track.olympiad}`}
+                      to={`/trilhas/curso/${stats.track.id}`}
                       className="btn-gold"
                     >
-                      Revisar trilha
+                      Revisar curso
                       <LuArrowRight aria-hidden="true" />
                     </Link>
                   )}
@@ -289,10 +289,10 @@ export function MinhasTrilhasPage() {
                   )}
 
                   <Link
-                    to={`/trilhas/todas?olympiad=${stats.track.olympiad}`}
+                    to={`/trilhas/curso/${stats.track.id}`}
                     className="btn-exam-link trilhas-head-link"
                   >
-                    Ver módulos
+                    Abrir curso
                   </Link>
                 </div>
               </article>

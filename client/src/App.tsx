@@ -16,6 +16,9 @@ const TrilhasHubPage = lazy(() =>
 const TodasTrilhasPage = lazy(() =>
   import("./pages/trilhas/TodasTrilhasPage").then((m) => ({ default: m.TodasTrilhasPage }))
 );
+const TrilhaCoursePage = lazy(() =>
+  import("./pages/trilhas/TrilhaCoursePage").then((m) => ({ default: m.TrilhaCoursePage }))
+);
 const MinhasTrilhasPage = lazy(() =>
   import("./pages/trilhas/MinhasTrilhasPage").then((m) => ({ default: m.MinhasTrilhasPage }))
 );
@@ -94,6 +97,11 @@ const ObafogAtividadesPage = lazy(() =>
     default: m.ObafogAtividadesPage,
   }))
 );
+const ObafogCoursePage = lazy(() =>
+  import("./pages/atividades/ObafogCoursePage").then((m) => ({
+    default: m.ObafogCoursePage,
+  }))
+);
 const VideoaulasPage = lazy(() =>
   import("./pages/atividades/VideoaulasPage").then((m) => ({
     default: m.VideoaulasPage,
@@ -168,6 +176,7 @@ export function App() {
                 {/* Trilhas de Estudo */}
                 <Route path="/trilhas" element={<TrilhasHubPage />} />
                 <Route path="/trilhas/todas" element={<TodasTrilhasPage />} />
+                <Route path="/trilhas/curso/:trackId" element={<TrilhaCoursePage />} />
                 <Route path="/trilhas/minhas" element={<MinhasTrilhasPage />} />
                 <Route path="/trilhas/metas" element={<MetasSelosPage />} />
 
@@ -211,6 +220,7 @@ export function App() {
                 <Route path="/atividades/astronomia/oba" element={<ObaAtividadesPage />} />
                 <Route path="/atividades/astronomia/oba/:slug" element={<ObaTopicPage />} />
                 <Route path="/atividades/astronomia/obafog" element={<ObafogAtividadesPage />} />
+                <Route path="/atividades/astronomia/obafog/:courseSlug" element={<ObafogCoursePage />} />
 
                 {/* Recursos extras */}
                 <Route path="/atividades/simulados" element={<SimuladosPage />} />

@@ -1,11 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import {
-  LuAward,
-  LuCheck,
-  LuFlame,
-  LuLock,
-  LuTarget,
-} from "react-icons/lu";
+import { LuAward, LuCheck, LuLock } from "react-icons/lu";
 import { Link } from "react-router-dom";
 import { Breadcrumb } from "../../components/layout/Breadcrumb";
 import { useAuth } from "../../context/AuthContext";
@@ -39,6 +33,7 @@ export function MetasSelosPage() {
   const [modulesTarget, setModulesTarget] = useState(
     studyGoals.weeklyModulesTarget
   );
+  const [editingGoals, setEditingGoals] = useState(false);
   const [feedback, setFeedback] = useState("");
 
   useEffect(() => {
@@ -95,6 +90,7 @@ export function MetasSelosPage() {
         ? "Metas semanais salvas e sincronizadas na sua conta."
         : "Metas semanais salvas neste navegador."
     );
+    setEditingGoals(false);
   }
 
   return (
@@ -113,169 +109,103 @@ export function MetasSelosPage() {
       <header className="page-intro">
         <h1 id="metas-selos-title">Metas e Selos</h1>
         <p>
-          Configure objetivos semanais realistas, acompanhe sua sequência de dias
-          estudados e desbloqueie selos pelo seu progresso real em questões,
-          videoaulas, simulados e trilhas.
+          Acompanhe sua constância diária, ajuste objetivos da semana e veja
+          suas conquistas.
         </p>
       </header>
 
-      <section
-        className="paper-band streak-band"
-        aria-labelledby="streak-heading"
-      >
-        <div className="streak-head">
-          <div className="streak-title-group">
-            <LuFlame className="streak-flame-icon" aria-hidden="true" />
-            <div>
-              <h2 id="streak-heading">Sequência de estudos</h2>
-              <p>
-                Contabilizada pelo fuso oficial <strong>{STUDY_TIMEZONE}</strong>{" "}
-                (UTC−3) para evitar viradas de dia inconsistentes.
-              </p>
-            </div>
+      {/* Faixa 1 — Resumo limpo + últimos 7 dias direto no fundo plano */}
+      <section className="metas-flat-section" aria-labelledby="streak-heading">
+        <div className="metas-section-head">
+          <div>
+            <h2 id="streak-heading" className="section-heading">
+              Sequência de estudos
+            </h2>
+            <p className="metas-subtext">
+              Fuso {STUDY_TIMEZONE} ·{" "}
+              {metrics.streak.studiedToday
+                ? "Atividade registrada hoje."
+                : "Resolva uma questão, aula ou etapa para marcar o dia de hoje."}
+            </p>
           </div>
-
-          <div className="streak-numbers tabular-num">
-            <div className="streak-stat">
+          <div className="metas-kpi-row tabular-num">
+            <div className="metas-kpi">
               <strong data-testid="current-streak-value">
                 {metrics.streak.currentStreak}
               </strong>
               <span>
-                {metrics.streak.currentStreak === 1
-                  ? "dia atual"
-                  : "dias atuais"}
+                {metrics.streak.currentStreak === 1 ? "dia seguido" : "dias seguidos"}
               </span>
             </div>
-            <div className="streak-stat">
+            <div className="metas-kpi">
               <strong>{metrics.streak.longestStreak}</strong>
               <span>recorde</span>
             </div>
-            <div className="streak-stat">
+            <div className="metas-kpi">
               <strong>{metrics.streak.totalStudyDays}</strong>
-              <span>dias totais</span>
+              <span>dias estudados</span>
             </div>
           </div>
         </div>
 
-        <div className="streak-week-grid" aria-label="Atividade nos últimos 7 dias">
+        <div className="metas-week-strip" aria-label="Atividade nos últimos 7 dias">
           {metrics.streak.last7Days.map((day) => (
             <div
               key={day.dateKey}
-              className={`streak-day-cell${day.active ? " is-active" : ""}${
+              className={`metas-day-item${day.active ? " is-active" : ""}${
                 day.isToday ? " is-today" : ""
               }`}
               title={`${day.dayLabel}${day.active ? " — estudado" : " — sem registro"}`}
             >
-              <span className="streak-day-weekday">{day.weekday}</span>
-              <span className="streak-day-dot" aria-hidden="true">
-                {day.active ? <LuCheck /> : null}
+              <span className="metas-day-name">{day.weekday}</span>
+              <span className="metas-day-mark" aria-hidden="true">
+                {day.active ? <LuCheck /> : "·"}
               </span>
-              <span className="streak-day-date tabular-num">{day.dayLabel}</span>
+              <span className="metas-day-num tabular-num">{day.dayLabel}</span>
             </div>
           ))}
         </div>
-
-        <p className="streak-footnote">
-          {metrics.streak.studiedToday
-            ? "Você já registrou atividade hoje. Continue mantendo o ritmo."
-            : "Resolva uma questão, assista a uma videoaula ou conclua uma etapa de trilha para registrar o dia de hoje."}
-        </p>
       </section>
 
-      <section className="open-section" aria-labelledby="metas-heading">
-        <div className="trilhas-section-head">
+      {/* Faixa 2 — Metas semanais limpas com edição sob demanda */}
+      <section className="metas-flat-section" aria-labelledby="metas-heading">
+        <div className="metas-section-head">
           <div>
             <h2 id="metas-heading" className="section-heading">
-              Metas semanais
+              Metas da semana
             </h2>
-            <p className="trilhas-section-desc tabular-num">
-              Semana atual: {formatShortDate(metrics.weekly.weekStartKey)} a{" "}
-              {formatShortDate(metrics.weekly.weekEndKey)} ({STUDY_TIMEZONE})
+            <p className="metas-subtext tabular-num">
+              {formatShortDate(metrics.weekly.weekStartKey)} a{" "}
+              {formatShortDate(metrics.weekly.weekEndKey)} ({STUDY_TIMEZONE}) ·{" "}
+              {user
+                ? trackSyncStatus === "saving"
+                  ? "Salvando..."
+                  : trackSyncStatus === "error"
+                    ? "Salvo neste navegador"
+                    : "Sincronizado na conta"
+                : "Salvo no navegador"}
             </p>
           </div>
-          <span className="progress-sync-note">
-            {user
-              ? trackSyncStatus === "saving"
-                ? "Salvando..."
-                : "Sincronizado na conta"
-              : "Salvo no navegador"}
-          </span>
+          <button
+            type="button"
+            className="btn-outline-light"
+            onClick={() => setEditingGoals((prev) => !prev)}
+            aria-expanded={editingGoals}
+          >
+            {editingGoals ? "Fechar ajuste" : "Ajustar metas"}
+          </button>
         </div>
 
-        <div className="metas-grid">
-          <div className="metas-progress-list">
-            <div className="metas-bar-block">
-              <div className="metas-bar-head tabular-num">
-                <span>Questões resolvidas na semana</span>
-                <strong>
-                  {metrics.weekly.questionsDone}/{metrics.weekly.questionsTarget}
-                </strong>
-              </div>
-              <div
-                className="trilha-progress-track"
-                role="progressbar"
-                aria-valuenow={metrics.weekly.questionsPercent}
-                aria-valuemin={0}
-                aria-valuemax={100}
-              >
-                <div
-                  className="trilha-progress-fill"
-                  style={{ width: `${metrics.weekly.questionsPercent}%` }}
-                />
-              </div>
-            </div>
+        {feedback && (
+          <p className="metas-feedback-inline" role="status" aria-live="polite">
+            {feedback}
+          </p>
+        )}
 
-            <div className="metas-bar-block">
-              <div className="metas-bar-head tabular-num">
-                <span>Videoaulas assistidas na semana</span>
-                <strong>
-                  {metrics.weekly.videosDone}/{metrics.weekly.videosTarget}
-                </strong>
-              </div>
-              <div
-                className="trilha-progress-track"
-                role="progressbar"
-                aria-valuenow={metrics.weekly.videosPercent}
-                aria-valuemin={0}
-                aria-valuemax={100}
-              >
-                <div
-                  className="trilha-progress-fill"
-                  style={{ width: `${metrics.weekly.videosPercent}%` }}
-                />
-              </div>
-            </div>
-
-            <div className="metas-bar-block">
-              <div className="metas-bar-head tabular-num">
-                <span>Módulos concluídos na semana</span>
-                <strong>
-                  {metrics.weekly.modulesDone}/{metrics.weekly.modulesTarget}
-                </strong>
-              </div>
-              <div
-                className="trilha-progress-track"
-                role="progressbar"
-                aria-valuenow={metrics.weekly.modulesPercent}
-                aria-valuemin={0}
-                aria-valuemax={100}
-              >
-                <div
-                  className="trilha-progress-fill"
-                  style={{ width: `${metrics.weekly.modulesPercent}%` }}
-                />
-              </div>
-            </div>
-          </div>
-
-          <form className="metas-form" onSubmit={handleSaveGoals}>
-            <h3>
-              <LuTarget aria-hidden="true" />
-              Ajustar objetivos
-            </h3>
-
+        {editingGoals && (
+          <form className="metas-inline-editor" onSubmit={handleSaveGoals}>
             <div className="form-field">
-              <label htmlFor="goal-questions">Questões por semana</label>
+              <label htmlFor="goal-questions">Questões / semana</label>
               <input
                 id="goal-questions"
                 type="number"
@@ -287,7 +217,7 @@ export function MetasSelosPage() {
             </div>
 
             <div className="form-field">
-              <label htmlFor="goal-videos">Videoaulas por semana</label>
+              <label htmlFor="goal-videos">Videoaulas / semana</label>
               <input
                 id="goal-videos"
                 type="number"
@@ -299,7 +229,7 @@ export function MetasSelosPage() {
             </div>
 
             <div className="form-field">
-              <label htmlFor="goal-modules">Módulos por semana</label>
+              <label htmlFor="goal-modules">Módulos / semana</label>
               <input
                 id="goal-modules"
                 type="number"
@@ -313,18 +243,78 @@ export function MetasSelosPage() {
             <button type="submit" className="btn-gold">
               Salvar metas semanais
             </button>
-
-            {feedback && (
-              <p className="metas-feedback" role="status" aria-live="polite">
-                {feedback}
-              </p>
-            )}
           </form>
+        )}
+
+        <div className="metas-bars-stack">
+          <div className="metas-bar-block">
+            <div className="metas-bar-head tabular-num">
+              <span>Questões resolvidas</span>
+              <strong>
+                {metrics.weekly.questionsDone}/{metrics.weekly.questionsTarget}
+              </strong>
+            </div>
+            <div
+              className="trilha-progress-track"
+              role="progressbar"
+              aria-valuenow={metrics.weekly.questionsPercent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <div
+                className="trilha-progress-fill"
+                style={{ width: `${metrics.weekly.questionsPercent}%` }}
+              />
+            </div>
+          </div>
+
+          <div className="metas-bar-block">
+            <div className="metas-bar-head tabular-num">
+              <span>Videoaulas assistidas</span>
+              <strong>
+                {metrics.weekly.videosDone}/{metrics.weekly.videosTarget}
+              </strong>
+            </div>
+            <div
+              className="trilha-progress-track"
+              role="progressbar"
+              aria-valuenow={metrics.weekly.videosPercent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <div
+                className="trilha-progress-fill"
+                style={{ width: `${metrics.weekly.videosPercent}%` }}
+              />
+            </div>
+          </div>
+
+          <div className="metas-bar-block">
+            <div className="metas-bar-head tabular-num">
+              <span>Módulos concluídos</span>
+              <strong>
+                {metrics.weekly.modulesDone}/{metrics.weekly.modulesTarget}
+              </strong>
+            </div>
+            <div
+              className="trilha-progress-track"
+              role="progressbar"
+              aria-valuenow={metrics.weekly.modulesPercent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <div
+                className="trilha-progress-fill"
+                style={{ width: `${metrics.weekly.modulesPercent}%` }}
+              />
+            </div>
+          </div>
         </div>
       </section>
 
-      <section className="open-section" aria-labelledby="selos-heading">
-        <div className="trilhas-section-head">
+      {/* Faixa 3 — Selos e conquistas bem espaçados */}
+      <section className="metas-flat-section" aria-labelledby="selos-heading">
+        <div className="metas-section-head">
           <h2 id="selos-heading" className="section-heading">
             Selos e conquistas
           </h2>
@@ -336,7 +326,7 @@ export function MetasSelosPage() {
           </span>
         </div>
 
-        <ul className="selos-list">
+        <ul className="selos-list metas-selos-grid">
           {metrics.badges.map((badge) => {
             const pct = Math.round((badge.current / badge.target) * 100);
             return (

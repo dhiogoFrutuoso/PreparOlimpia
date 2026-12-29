@@ -184,9 +184,9 @@ test.describe("PreparOlímpia — Smoke & Responsividade", () => {
         page.getByRole("heading", { name: /Mandacaru/i })
       ).toBeVisible();
     } else {
-      await page.getByRole("button", { name: "Categorias" }).click();
-      await expect(page.locator(".grouped-dropdown")).toBeVisible();
-      await page.locator(".grouped-dropdown").getByRole("link", { name: "Matemática" }).click();
+      const sidebar = page.locator(".lxp-sidebar");
+      await expect(sidebar).toBeVisible();
+      await sidebar.getByRole("link", { name: "Matemática" }).click();
       await expect(page).toHaveURL(/\/atividades\/matematica$/);
       await expect(
         page.getByRole("heading", { name: "Matemática", exact: true })

@@ -6,7 +6,6 @@ import {
   LuBrain,
   LuCircleCheck,
   LuFileText,
-  LuLightbulb,
 } from "react-icons/lu";
 import { Link } from "react-router-dom";
 import {
@@ -20,14 +19,12 @@ import {
   OmifEmblem,
 } from "../components/Emblems";
 import { Breadcrumb } from "../components/layout/Breadcrumb";
-import { useAuth } from "../context/AuthContext";
 import { OLYMPIADS_FALLBACK } from "../data/olympiads";
 import { api } from "../lib/api";
 import type { OlympiadInfo, OlympiadSlug } from "../types";
 
 export function OlympiadPage({ slug }: { slug: OlympiadSlug }) {
   const [data, setData] = useState<OlympiadInfo>(OLYMPIADS_FALLBACK[slug]);
-  const { isKeyChecked, toggleChecklistKey, user } = useAuth();
 
   useEffect(() => {
     setData(OLYMPIADS_FALLBACK[slug]);
@@ -74,21 +71,16 @@ export function OlympiadPage({ slug }: { slug: OlympiadSlug }) {
           { label: data.title },
         ]}
       />
-      <div className={`olympiad-hero${slug === "obm" ? " reverse-mobile" : ""}`}>
-        {slug !== "obm" && logoElement}
-        {slug !== "obm" && <div className="vertical-divider" aria-hidden="true" />}
 
+      <div className="olympiad-hero">
+        {logoElement}
+        <div className="vertical-divider" aria-hidden="true" />
         <div>
           <h1 id={`title-${slug}`}>{data.title}</h1>
-          <p className="hero-subline">{subjectLabel} · {data.subtitle}</p>
+          <p className="hero-subline">
+            {subjectLabel} · {data.subtitle}
+          </p>
         </div>
-
-        {slug === "obm" && (
-          <>
-            <div className="vertical-divider" aria-hidden="true" />
-            {logoElement}
-          </>
-        )}
       </div>
 
       <div className="glass-panel">
@@ -113,51 +105,40 @@ export function OlympiadPage({ slug }: { slug: OlympiadSlug }) {
 
       {showPrepSteps && (
         <div className="glass-panel">
-          <h2 className="section-heading">Prepare-se para a prova</h2>
+          <h2 className="section-heading">Como funciona o treino</h2>
           <div className="prep-grid">
             <div className="prep-step">
               <LuFileText aria-hidden="true" />
-              <span>
-                Resolva provas
-                <br />
-                anteriores
-              </span>
+              <span>Resolva provas anteriores</span>
             </div>
             <div className="prep-step">
               <LuCircleCheck aria-hidden="true" />
-              <span>
-                Confira os
-                <br />
-                gabaritos
-              </span>
+              <span>Confira os gabaritos</span>
             </div>
             <div className="prep-step">
               <LuBrain aria-hidden="true" />
-              <span>
-                Treine seu
-                <br />
-                raciocínio
-              </span>
+              <span>Treine seu raciocínio</span>
             </div>
           </div>
         </div>
       )}
 
       {primaryLink && (
-        <div className="cta-stack">
-          <Link to={`/olimpiadas/${slug}/provas`} className="btn-cta-lg">
-            <LuFileText aria-hidden="true" />
-            <span>{data.pastExamsCtaLabel || "Ver provas antigas organizadas"}</span>
-          </Link>
-
-          {data.activitiesLink && (
-            <Link to={data.activitiesLink.to} className="btn-outline-light">
-              <span>{data.activitiesLink.label}</span>
-              <LuArrowRight className="inline-icon" aria-hidden="true" />
+        <div className="glass-panel olympiad-actions-section">
+          <h2 className="section-heading">Provas e acessos oficiais</h2>
+          <div className="olympiad-actions-bar">
+            <Link to={`/olimpiadas/${slug}/provas`} className="btn-gold">
+              <LuFileText aria-hidden="true" />
+              <span>{data.pastExamsCtaLabel || "Ver provas antigas organizadas"}</span>
             </Link>
-          )}
 
-          <div className="secondary-links">
+            {data.activitiesLink && (
+              <Link to={data.activitiesLink.to} className="btn-outline-light">
+                <span>{data.activitiesLink.label}</span>
+                <LuArrowRight className="inline-icon" aria-hidden="true" />
+              </Link>
+            )}
+
             <a
               href={primaryLink.url}
               target="_blank"
@@ -167,6 +148,7 @@ export function OlympiadPage({ slug }: { slug: OlympiadSlug }) {
               <span>{primaryLink.label}</span>
               <LuArrowUpRight className="inline-icon" aria-hidden="true" />
             </a>
+
             {secondaryLinks.map((link) => (
               <a
                 key={link.url}
@@ -180,52 +162,15 @@ export function OlympiadPage({ slug }: { slug: OlympiadSlug }) {
               </a>
             ))}
           </div>
-
-          <p className="cta-note">{data.copyrightNote}</p>
+          <p className="olympiad-copyright-note">{data.copyrightNote}</p>
         </div>
       )}
 
-      <div className={slug === "obmep" ? "light-card tips-card" : "glass-panel tips-panel-dark"}>
-        <div className="tips-header">
-          <span className="bulb-icon" aria-hidden="true">
-            <LuLightbulb />
-          </span>
-          <h2>Dicas de Preparação</h2>
-        </div>
-        <ul className="checklist">
-          {data.tips.map((tip, index) => {
-            const key = `${slug}-${index + 1}`;
-            return (
-              <li key={key}>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={isKeyChecked(key)}
-                    onChange={() => toggleChecklistKey(key)}
-                  />
-                  <span>{tip}</span>
-                </label>
-              </li>
-            );
-          })}
-        </ul>
-        <p className="checklist-hint">
-          {user
-            ? "Seu progresso está sincronizado com sua conta PreparOlímpia."
-            : "Seu progresso fica salvo neste navegador. Faça login para sincronizar na sua conta."}
-        </p>
-      </div>
-
-      <div className="back-wrap">
+      <div className="back-wrap left-aligned">
         <Link to="/olimpiadas" className="btn-back">
           <LuArrowLeft className="inline-icon" aria-hidden="true" />
           <span>Voltar para Olimpíadas</span>
         </Link>
-      </div>
-      <div className="tagline-row">
-        <span className="tagline-line" />
-        <p>Estude, pratique e evolua!</p>
-        <span className="tagline-line" />
       </div>
     </section>
   );
