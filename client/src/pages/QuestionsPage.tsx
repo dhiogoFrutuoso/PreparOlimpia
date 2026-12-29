@@ -147,11 +147,11 @@ function normalizeOptionLabel(value: string | undefined): string {
 
 export function QuestionsPage({
   lockedOlympiad,
-  breadcrumbLabel = "Mistos",
-  title = "Banco de Questões Mistos",
-  description = "Questões autorais de Matemática com correção imediata, dicas, solução comentada passo a passo e suporte a fórmulas matemáticas.",
-  simuladoTo,
-  simuladoLabel = "Fazer simulado cronometrado",
+  breadcrumbLabel = "Por conteúdos (autorais)",
+  title = "Questões Autorais por Conteúdo",
+  description = "Questões inéditas criadas pelo PreparOlímpia — separadas das provas oficiais — com correção imediata, dicas, solução comentada e base para os simulados.",
+  simuladoTo = "/atividades/simulados",
+  simuladoLabel = "Montar simulado autoral",
   competencyOptions,
   subtopicOptions,
   subtopicLabel = "Assunto",
@@ -408,16 +408,29 @@ export function QuestionsPage({
       aria-labelledby="questoes-title"
     >
       <Breadcrumb
-        items={[
-          { label: "Início", to: "/" },
-          { label: "Atividades", to: "/atividades" },
-          { label: "Matemática", to: "/atividades/matematica" },
-          { label: breadcrumbLabel },
-        ]}
+        items={
+          lockedOlympiad
+            ? [
+                { label: "Início", to: "/" },
+                { label: "Atividades", to: "/atividades" },
+                { label: "Matemática", to: "/atividades/matematica" },
+                { label: breadcrumbLabel },
+              ]
+            : [
+                { label: "Início", to: "/" },
+                { label: "Atividades", to: "/atividades" },
+                { label: "Matemática", to: "/atividades/matematica" },
+                { label: "Questões autorais", to: "/atividades/matematica/autorais" },
+                { label: breadcrumbLabel },
+              ]
+        }
       />
 
       <header className="page-intro page-intro-split">
         <div>
+          <span className="origin-badge origin-author">
+            Questões autorais · inéditas do PreparOlímpia (separadas das oficiais)
+          </span>
           <h1 id="questoes-title">{title}</h1>
           <p>{description}</p>
         </div>

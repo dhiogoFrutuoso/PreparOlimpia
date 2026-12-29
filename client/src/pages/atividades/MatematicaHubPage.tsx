@@ -16,8 +16,10 @@ export function MatematicaHubPage() {
       <header className="page-intro">
         <h1 id="matematica-title">Matemática</h1>
         <p>
-          Estude por conteúdos específicos, pratique no banco misto ou treine
-          diretamente para olimpíadas, ENEM, vestibulares e concursos.
+          Escolha entre <strong>Questões oficiais</strong> (provas anteriores com
+          PDFs originais), <strong>Questões autorais</strong> (inéditas com
+          correção imediata e base dos simulados) ou treinos para ENEM,
+          vestibulares e concursos.
         </p>
       </header>
 

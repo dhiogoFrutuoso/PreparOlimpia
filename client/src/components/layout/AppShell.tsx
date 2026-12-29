@@ -15,12 +15,17 @@ export function AppShell() {
   useEffect(() => {
     const prefersReducedMotion =
       typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({ top: 0, behavior: prefersReducedMotion ? "auto" : "smooth" });
   }, [location.pathname]);
 
   return (
     <>
+      <a href="#main-content" className="skip-link">
+        Pular para o conteúdo
+      </a>
+
       <div className="lxp-shell">
         <TopBar onOpenMenu={() => setMenuOpen(true)} isMenuOpen={menuOpen} />
         <OfflineBanner />
@@ -31,6 +36,7 @@ export function AppShell() {
           <div className="lxp-workspace">
             <main
               id="main-content"
+              tabIndex={-1}
               className={`content-area lxp-main${isLanding ? " is-landing" : ""}`}
             >
               <Outlet />

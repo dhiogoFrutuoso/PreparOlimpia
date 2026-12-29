@@ -31,6 +31,15 @@ export function TopBar({ onOpenMenu, isMenuOpen }: TopBarProps) {
         </Link>
 
         <div className="mobile-auth-slot">
+          {user?.role === "admin" && (
+            <NavLink
+              to="/admin"
+              className="mobile-admin-pill"
+              aria-label="Painel Admin"
+            >
+              Admin
+            </NavLink>
+          )}
           {user ? (
             <Link to="/perfil" className="mobile-user-avatar" aria-label={`Meu perfil (${firstName})`}>
               {firstName.slice(0, 1).toUpperCase()}
@@ -70,6 +79,11 @@ export function TopBar({ onOpenMenu, isMenuOpen }: TopBarProps) {
           <NavLink to="/contato" className="lxp-nav-link">
             Contato
           </NavLink>
+          {user?.role === "admin" && (
+            <NavLink to="/admin" className="lxp-nav-link lxp-nav-link-admin">
+              Admin
+            </NavLink>
+          )}
         </nav>
 
         <div className="lxp-topbar-account">

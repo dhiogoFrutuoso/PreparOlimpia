@@ -34,6 +34,47 @@ html {
   scroll-behavior: smooth;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 2000;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: #0b1f4d;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+  border: 2px solid #ffc93c;
+  box-shadow: 0 10px 26px rgba(4, 15, 44, 0.45);
+  transform: translateY(-200%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+
+main#main-content:focus {
+  outline: none;
+}
+
 body {
   font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: #ffffff;
@@ -1479,12 +1520,13 @@ code {
   z-index: 120;
   pointer-events: none;
   visibility: hidden;
-  transition: visibility 0.24s ease;
+  transition: visibility 0s linear 0.24s;
 }
 
 .drawer-root.open {
   pointer-events: auto;
   visibility: visible;
+  transition: visibility 0s linear 0s;
 }
 
 .drawer-backdrop {
@@ -8354,5 +8396,222 @@ body {
 
   .streak-day-date {
     font-size: 0.68rem;
+  }
+}
+
+/* ---------- Segregação Oficiais vs Autorais, Player YouTube e Aba Admin ---------- */
+.origin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  margin-bottom: 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+  max-width: 100%;
+}
+
+.origin-badge.origin-official {
+  background: rgba(147, 197, 253, 0.16);
+  border: 1px solid rgba(147, 197, 253, 0.42);
+  color: #dcebff;
+}
+
+.origin-badge.origin-author {
+  background: rgba(242, 179, 24, 0.16);
+  border: 1px solid rgba(242, 179, 24, 0.48);
+  color: #fde49b;
+}
+
+/* Aba Admin na TopBar (apenas visível para role === "admin") */
+.lxp-nav-link-admin {
+  color: #f8d57e;
+  border: 1px solid rgba(242, 179, 24, 0.45);
+  border-radius: 999px;
+  padding: 6px 14px;
+}
+
+.lxp-nav-link-admin:hover,
+.lxp-nav-link-admin.active {
+  background: rgba(242, 179, 24, 0.2);
+  color: #ffffff;
+  border-color: #f2b318;
+}
+
+.mobile-auth-slot {
+  gap: 8px;
+}
+
+.mobile-admin-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 179, 24, 0.55);
+  background: rgba(242, 179, 24, 0.16);
+  color: #fde49b;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.mobile-admin-pill.active,
+.mobile-admin-pill:hover {
+  background: #f2b318;
+  color: #0e1e40;
+}
+
+/* Abas principais de Videoaulas (Catálogo geral vs Conteúdos específicos) */
+.video-view-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(216, 228, 251, 0.18);
+}
+
+.video-view-tab {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 1px solid rgba(216, 228, 251, 0.28);
+  background: transparent;
+  color: #e6eefc;
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.video-view-tab:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.48);
+}
+
+.video-view-tab.active {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #0e1e40;
+}
+
+/* Agrupamento por conteúdo específico em Videoaulas */
+.video-specific-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  margin-top: 12px;
+}
+
+.video-specific-group {
+  padding-top: 16px;
+  border-top: 1px solid rgba(216, 228, 251, 0.18);
+}
+
+.video-specific-group:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+
+.video-specific-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.video-specific-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Player oficial embutido do YouTube */
+.video-embed-box {
+  margin-top: 14px;
+  border: 1px solid rgba(216, 228, 251, 0.24);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #071430;
+}
+
+.video-embed-ratio {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #050d20;
+}
+
+.video-embed-ratio iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.video-embed-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 10px 14px;
+  background: rgba(11, 31, 77, 0.85);
+  border-top: 1px solid rgba(216, 228, 251, 0.16);
+}
+
+.video-embed-credit {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: #d6e4fb;
+  flex: 1 1 260px;
+}
+
+.btn-video-close-player {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(216, 228, 251, 0.3);
+  background: transparent;
+  color: #e6eefc;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-video-close-player:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Ajuste botão topic-switcher como <button> além de <a> */
+button.topic-switcher-link {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .video-view-tab {
+    flex: 1 1 100%;
+    text-align: center;
+  }
+
+  .btn-video-close-player {
+    width: 100%;
+    justify-content: center;
   }
 }

@@ -472,11 +472,14 @@ export function SimuladosPage() {
       />
 
       <header className="page-intro">
+        <span className="origin-badge origin-author">
+          Exclusivo banco autoral · nenhuma questão oficial é copiada nos simulados
+        </span>
         <h1 id="simulados-title">Simulados Cronometrados</h1>
         <p>
-          Monte treinos personalizados a partir do banco autoral de múltipla
-          escolha, controle o tempo de prova e revise seu desempenho por tema e
-          dificuldade com soluções comentadas.
+          Todos os simulados são montados exclusivamente com questões autorais
+          de múltipla escolha do PreparOlímpia, com cronômetro, diagnóstico por
+          tema/dificuldade e soluções comentadas.
         </p>
       </header>
 

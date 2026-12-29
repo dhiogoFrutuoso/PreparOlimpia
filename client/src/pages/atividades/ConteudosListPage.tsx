@@ -33,19 +33,24 @@ export function ConteudosListPage() {
           { label: "Início", to: "/" },
           { label: "Atividades", to: "/atividades" },
           { label: "Matemática", to: "/atividades/matematica" },
+          { label: "Questões oficiais", to: "/atividades/matematica/oficiais" },
           { label: "Conteúdos específicos" },
         ]}
       />
 
       <header className="page-intro">
-        <h1 id="conteudos-title">Conteúdos específicos</h1>
+        <span className="origin-badge origin-official">
+          Acervo oficial · links diretos para PDFs dos organizadores
+        </span>
+        <h1 id="conteudos-title">Conteúdos específicos oficiais</h1>
         <p>
           Questões de provas oficiais organizadas por tema, nível, ano e
-          dificuldade, com acesso direto ao PDF original da prova e resolução.
+          dificuldade, separadas do banco autoral, com acesso direto ao PDF
+          original da prova e resolução.
         </p>
         {totalMapped !== null && totalMapped > 0 && (
           <p className="results-summary tabular-num">
-            {totalMapped} questões mapeadas no banco (lote piloto OBMEP 2023–2024)
+            {totalMapped.toLocaleString("pt-BR")} questões oficiais mapeadas no acervo
           </p>
         )}
       </header>

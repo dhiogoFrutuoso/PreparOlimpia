@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 process.env.NODE_ENV = "test";
+process.env.MONGODB_URI = "";
+process.env.TURNSTILE_SECRET_KEY = "";
+process.env.SENTRY_DSN = "";
 process.env.CLIENT_ORIGIN = "https://preparolimpia.vercel.app,http://localhost:5173";
 
 const {
@@ -13,7 +16,22 @@ const {
   parseDurationToMs,
   sanitizeMathContent,
   sanitizeText,
+  verifyTurnstileToken,
 } = await import("../src/lib/security.js");
+
+const {
+  MAX_IMAGE_UPLOAD_BYTES,
+  isValidImageDataUri,
+  validateImageDataUri,
+} = await import("../src/lib/cloudinary.js");
+
+const { createDistributedRateLimitStore } = await import(
+  "../src/middleware/rateLimit.js"
+);
+
+const { captureServerException, initSentry, isSentryEnabled } = await import(
+  "../src/lib/sentry.js"
+);
 
 const {
   createQuestionSchema,
@@ -36,22 +54,135 @@ describe("security helpers", () => {
     assert.equal(isAllowedOrigin(undefined), false);
   });
 
-  it("sanitizeText strips HTML tags and control characters", () => {
+  it("sanitizeText strips HTML tags, script/style blocks, nested XSS, schemes and control characters", () => {
     assert.equal(
       sanitizeText("  <b>Olá</b>\u0000 <script>alert(1)</script>mundo!  "),
-      "Olá alert(1)mundo!"
+      "Olá mundo!"
+    );
+    assert.equal(
+      sanitizeText("<scr<script>ipt>alert(1)</script>Texto seguro"),
+      "Texto seguro"
+    );
+    assert.equal(
+      sanitizeText("<!-- comentario --><style>body{display:none}</style>Ok"),
+      "Ok"
+    );
+    assert.equal(
+      sanitizeText("Clique javascript:alert(1) <img src=x onerror=alert(1)"),
+      "Clique alert(1)"
     );
   });
 
-  it("sanitizeMathContent preserves inequalities while removing dangerous HTML tags", () => {
+  it("sanitizeMathContent preserves inequalities while removing dangerous HTML/XSS payloads", () => {
     const raw =
-      'Se $x < 5$ e $y > 2$, prove que <script>alert(1)</script><iframe src="x"></iframe><svg onload=1></svg>$x - y < 3$.\u0007';
+      'Se $x < 5$ e $y > 2$, prove que <script>alert(1)</script><scr<script>ipt>alert(2)</script><iframe src="x"></iframe><svg onload=1></svg><details open ontoggle=alert(1)>x</details>$x - y < 3$ e $a<b$ com $c>d$.\u0007';
     const cleaned = sanitizeMathContent(raw);
     assert.equal(cleaned.includes("$x < 5$"), true);
     assert.equal(cleaned.includes("$y > 2$"), true);
     assert.equal(cleaned.includes("$x - y < 3$"), true);
-    assert.equal(/<script|<iframe|<svg/i.test(cleaned), false);
+    assert.equal(cleaned.includes("$a<b$"), true);
+    assert.equal(cleaned.includes("$c>d$"), true);
+    assert.equal(/<script|<iframe|<svg|<details|ontoggle|onload/i.test(cleaned), false);
+    assert.equal(cleaned.includes("alert(1)"), false);
     assert.equal(cleaned.includes("\u0007"), false);
+  });
+
+  it("verifyTurnstileToken bypasses in non-production and fails closed in production when secret is missing", async () => {
+    const prevEnv = process.env.NODE_ENV;
+    try {
+      process.env.NODE_ENV = "test";
+      const devResult = await verifyTurnstileToken(undefined);
+      assert.deepEqual(devResult, { ok: true, bypassed: true });
+
+      process.env.NODE_ENV = "production";
+      const prodResult = await verifyTurnstileToken("any-token");
+      assert.equal(prodResult.ok, false);
+    } finally {
+      process.env.NODE_ENV = prevEnv;
+    }
+  });
+
+  it("validateImageDataUri enforces magic bytes, blocks SVG, and checks decoded size", () => {
+    const pngBytes = Buffer.from([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d,
+    ]);
+    const jpegBytes = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46]);
+    const gifBytes = Buffer.from("GIF89a\x01\x00\x01\x00", "binary");
+    const webpBytes = Buffer.from("RIFF\x24\x00\x00\x00WEBPVP8 ", "binary");
+
+    assert.equal(
+      validateImageDataUri(`data:image/png;base64,${pngBytes.toString("base64")}`).ok,
+      true
+    );
+    assert.equal(
+      validateImageDataUri(`data:image/jpeg;base64,${jpegBytes.toString("base64")}`).ok,
+      true
+    );
+    assert.equal(
+      validateImageDataUri(`data:image/gif;base64,${gifBytes.toString("base64")}`).ok,
+      true
+    );
+    assert.equal(
+      validateImageDataUri(`data:image/webp;base64,${webpBytes.toString("base64")}`).ok,
+      true
+    );
+
+    // Bloqueia image/svg+xml
+    const svgUri = `data:image/svg+xml;base64,${Buffer.from("<svg onload=alert(1)></svg>").toString("base64")}`;
+    assert.equal(isValidImageDataUri(svgUri), false);
+
+    // Bloqueia assinatura binária falsificada (PNG declarado com conteúdo JPEG ou texto)
+    assert.equal(
+      isValidImageDataUri(`data:image/png;base64,${jpegBytes.toString("base64")}`),
+      false
+    );
+    assert.equal(
+      isValidImageDataUri(`data:image/png;base64,${Buffer.from("<svg></svg>").toString("base64")}`),
+      false
+    );
+
+    // Bloqueia payload decodificado acima de MAX_IMAGE_UPLOAD_BYTES (2 MB)
+    const oversized = Buffer.alloc(MAX_IMAGE_UPLOAD_BYTES + 16);
+    pngBytes.copy(oversized, 0);
+    assert.equal(
+      isValidImageDataUri(`data:image/png;base64,${oversized.toString("base64")}`),
+      false
+    );
+  });
+
+  it("distributed rate limit store increments, decrements, resets, and expires windows", async () => {
+    const store = createDistributedRateLimitStore("test:unit:", 80);
+    const first = await store.increment("client-1");
+    assert.equal(first.totalHits, 1);
+    assert.ok(first.resetTime instanceof Date);
+
+    const second = await store.increment("client-1");
+    assert.equal(second.totalHits, 2);
+
+    await store.decrement("client-1");
+    const afterDec = await store.get("client-1");
+    assert.equal(afterDec?.totalHits, 1);
+
+    await store.resetKey("client-1");
+    assert.equal(await store.get("client-1"), undefined);
+
+    await store.increment("client-exp");
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    const afterExpiry = await store.increment("client-exp");
+    assert.equal(afterExpiry.totalHits, 1);
+  });
+
+  it("Sentry remains disabled and safe no-op when SENTRY_DSN is not configured", () => {
+    assert.equal(initSentry(), false);
+    assert.equal(isSentryEnabled(), false);
+    assert.doesNotThrow(() => {
+      captureServerException(new Error("erro de teste"), {
+        requestId: "req-test",
+        method: "GET",
+        path: "/api/test",
+        status: 500,
+      });
+    });
   });
 
   it("isSafeFigureUrl allows only safe local /figures/ paths and HTTPS URLs", () => {

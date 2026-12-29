@@ -33,6 +33,7 @@ import {
   videoProgressSchema,
 } from "../lib/videoSchemas.js";
 import { apiWriteLimiter, authGeneralLimiter, authStrictLimiter } from "../middleware/rateLimit.js";
+import { SimuladoAttempt } from "../models/SimuladoAttempt.js";
 import { User } from "../models/User.js";
 
 export const authRouter = Router();
@@ -722,6 +723,81 @@ authRouter.patch(
   }
 );
 
+interface SerializableSimuladoAttempt {
+  _id?: { toString(): string } | string;
+  title: string;
+  olympiad: string;
+  level?: string | null;
+  difficulty?: string | null;
+  questionIds?: string[];
+  answers?: Array<{
+    questionId: string;
+    selectedOption?: string | null;
+    correct: boolean;
+    topic: string;
+    difficulty: string;
+  }>;
+  totalQuestions: number;
+  correctCount: number;
+  accuracyPercent: number;
+  timerEnabled?: boolean | null;
+  timeLimitSeconds?: number | null;
+  elapsedSeconds?: number | null;
+  byTopic?: Array<{
+    topic: string;
+    total: number;
+    correct: number;
+    accuracyPercent: number;
+  }>;
+  byDifficulty?: Array<{
+    difficulty: string;
+    total: number;
+    correct: number;
+    accuracyPercent: number;
+  }>;
+  completedAt?: Date | string | null;
+  createdAt?: Date | string | null;
+}
+
+function serializeSimuladoAttempt(attempt: SerializableSimuladoAttempt) {
+  return {
+    id: attempt._id ? attempt._id.toString() : undefined,
+    title: attempt.title,
+    olympiad: attempt.olympiad,
+    level: attempt.level || "",
+    difficulty: attempt.difficulty || "todas",
+    questionIds: Array.isArray(attempt.questionIds) ? attempt.questionIds : [],
+    answers: (attempt.answers || []).map((ans) => ({
+      questionId: ans.questionId,
+      selectedOption: ans.selectedOption || "",
+      correct: Boolean(ans.correct),
+      topic: ans.topic,
+      difficulty: ans.difficulty,
+    })),
+    totalQuestions: attempt.totalQuestions,
+    correctCount: attempt.correctCount,
+    accuracyPercent: attempt.accuracyPercent,
+    timerEnabled: Boolean(attempt.timerEnabled),
+    timeLimitSeconds:
+      typeof attempt.timeLimitSeconds === "number" ? attempt.timeLimitSeconds : null,
+    elapsedSeconds: typeof attempt.elapsedSeconds === "number" ? attempt.elapsedSeconds : 0,
+    byTopic: (attempt.byTopic || []).map((item) => ({
+      topic: item.topic,
+      total: item.total,
+      correct: item.correct,
+      accuracyPercent: item.accuracyPercent,
+    })),
+    byDifficulty: (attempt.byDifficulty || []).map((item) => ({
+      difficulty: item.difficulty,
+      total: item.total,
+      correct: item.correct,
+      accuracyPercent: item.accuracyPercent,
+    })),
+    completedAt: serializeIsoDate(attempt.completedAt),
+    createdAt: attempt.createdAt ? serializeIsoDate(attempt.createdAt) : undefined,
+  };
+}
+
 authRouter.get(
   "/me/export",
   requireDatabase,
@@ -734,6 +810,13 @@ authRouter.get(
       return;
     }
 
+    const simuladoAttemptsRaw = await SimuladoAttempt.find({ userId: user._id })
+      .sort({ completedAt: -1 })
+      .lean();
+    const simuladoAttempts = (simuladoAttemptsRaw || []).map((attempt) =>
+      serializeSimuladoAttempt(attempt as SerializableSimuladoAttempt)
+    );
+
     const progress = (user.questionProgress || []).map(serializeProgressEntry);
     const totalAnswered = progress.length;
     const correctCount = progress.filter((item) => item.correct).length;
@@ -742,7 +825,7 @@ authRouter.get(
 
     const payload = {
       platform: "PreparOlímpia",
-      schemaVersion: "1.0",
+      schemaVersion: "1.1",
       exportedAt: new Date().toISOString(),
       account: {
         id: user._id.toString(),
@@ -761,11 +844,13 @@ authRouter.get(
         correctCount,
         accuracyPercent,
         checklistCompletedCount: (user.completedChecklistKeys || []).length,
+        simuladoAttemptsCount: simuladoAttempts.length,
       },
       completedChecklistKeys: user.completedChecklistKeys || [],
       questionProgress: progress,
       videoProgress: (user.videoProgress || []).map(serializeVideoProgressEntry),
       trackProgress: (user.trackProgress || []).map(serializeTrackProgressEntry),
+      simuladoAttempts,
       studyGoals: serializeStudyGoals(user.studyGoals),
       studyActivityDates: normalizeStudyActivityDates(user.studyActivityDates || []),
     };
@@ -809,6 +894,7 @@ authRouter.delete(
     }
 
     await User.findByIdAndUpdate(user._id, { $inc: { tokenVersion: 1 } });
+    await SimuladoAttempt.deleteMany({ userId: user._id });
     await User.deleteOne({ _id: user._id });
 
     clearAuthCookie(res);
@@ -834,6 +920,7 @@ const checklistSchema = z.object({
 
 authRouter.put(
   "/me/checklist",
+  apiWriteLimiter,
   requireDatabase,
   requireAuth,
   async (req: AuthenticatedRequest, res) => {

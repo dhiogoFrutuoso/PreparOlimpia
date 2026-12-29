@@ -1,8 +1,12 @@
 import { Router } from "express";
 import mongoose from "mongoose";
 import { sanitizeText } from "../lib/security.js";
+import {
+  findSeedVideoById,
+  hasLiveDatabase,
+  querySeedVideos,
+} from "../lib/seedCatalogFallback.js";
 import { getDurationFilterClause } from "../lib/videoSchemas.js";
-import { requireDatabase } from "../middleware/auth.js";
 import {
   VIDEO_AREAS,
   VIDEO_DIFFICULTIES,
@@ -30,11 +34,20 @@ function parsePositiveInt(
 }
 
 // Public listing of curated free external video lessons & courses (no video hosting)
-videosRouter.get("/", requireDatabase, async (req, res) => {
+videosRouter.get("/", async (req, res) => {
   const filter: Record<string, unknown> = { published: true };
 
+  let topicParam: string | undefined;
+  let areaParam: string | undefined;
+  let olympiadParam: string | undefined;
+  let difficultyParam: string | undefined;
+  let platformParam: string | undefined;
+  let formatParam: string | undefined;
+  let durationParam: (typeof VIDEO_DURATION_BUCKETS)[number] | undefined;
+
   if (typeof req.query.topic === "string" && req.query.topic.trim()) {
-    filter.topic = sanitizeText(req.query.topic).slice(0, 80);
+    topicParam = sanitizeText(req.query.topic).slice(0, 80);
+    filter.topic = topicParam;
   }
 
   if (typeof req.query.area === "string" && req.query.area.trim()) {
@@ -43,6 +56,7 @@ videosRouter.get("/", requireDatabase, async (req, res) => {
       res.status(400).json({ error: "Área inválida." });
       return;
     }
+    areaParam = area;
     filter.area = area;
   }
 
@@ -52,6 +66,7 @@ videosRouter.get("/", requireDatabase, async (req, res) => {
       res.status(400).json({ error: "Olimpíada inválida." });
       return;
     }
+    olympiadParam = olympiad;
     filter.olympiads = olympiad;
   }
 
@@ -61,6 +76,7 @@ videosRouter.get("/", requireDatabase, async (req, res) => {
       res.status(400).json({ error: "Dificuldade inválida." });
       return;
     }
+    difficultyParam = difficulty;
     filter.difficulty = difficulty;
   }
 
@@ -70,6 +86,7 @@ videosRouter.get("/", requireDatabase, async (req, res) => {
       res.status(400).json({ error: "Plataforma inválida." });
       return;
     }
+    platformParam = platform;
     filter.platform = platform;
   }
 
@@ -79,6 +96,7 @@ videosRouter.get("/", requireDatabase, async (req, res) => {
       res.status(400).json({ error: "Formato inválido." });
       return;
     }
+    formatParam = format;
     filter.format = format;
   }
 
@@ -88,9 +106,8 @@ videosRouter.get("/", requireDatabase, async (req, res) => {
       res.status(400).json({ error: "Filtro de duração inválido." });
       return;
     }
-    filter.durationMinutes = getDurationFilterClause(
-      duration as (typeof VIDEO_DURATION_BUCKETS)[number]
-    );
+    durationParam = duration as (typeof VIDEO_DURATION_BUCKETS)[number];
+    filter.durationMinutes = getDurationFilterClause(durationParam);
   }
 
   const page = parsePositiveInt(req.query.page, 1, 1, 1000);
@@ -102,6 +119,23 @@ videosRouter.get("/", requireDatabase, async (req, res) => {
   const limit = parsePositiveInt(req.query.limit, 24, 1, 60);
   if (limit === null) {
     res.status(400).json({ error: "Parâmetro de limite inválido." });
+    return;
+  }
+
+  if (!(await hasLiveDatabase())) {
+    res.json(
+      querySeedVideos({
+        topic: topicParam,
+        area: areaParam,
+        olympiad: olympiadParam,
+        difficulty: difficultyParam,
+        platform: platformParam,
+        format: formatParam,
+        duration: durationParam,
+        page,
+        limit,
+      })
+    );
     return;
   }
 
@@ -149,10 +183,20 @@ videosRouter.get("/", requireDatabase, async (req, res) => {
   });
 });
 
-videosRouter.get("/:id", requireDatabase, async (req, res) => {
+videosRouter.get("/:id", async (req, res) => {
   const id = String(req.params.id);
   if (!mongoose.isValidObjectId(id)) {
     res.status(400).json({ error: "ID de videoaula inválido." });
+    return;
+  }
+
+  if (!(await hasLiveDatabase())) {
+    const seedVideo = findSeedVideoById(id);
+    if (!seedVideo) {
+      res.status(404).json({ error: "Videoaula não encontrada." });
+      return;
+    }
+    res.json(seedVideo);
     return;
   }
 

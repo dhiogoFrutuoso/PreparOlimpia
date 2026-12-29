@@ -1,6 +1,28 @@
 import crypto from "node:crypto";
 import { env } from "../config/env.js";
 
+const CONTROL_CHARS_REGEX = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
+const HTML_COMMENT_REGEX = /<!--[\s\S]*?-->/g;
+const NESTED_OPEN_TAG_REGEX = /(<[a-z/][^<>]*)<[^<>]*>/gi;
+const SCRIPT_STYLE_BLOCK_REGEX =
+  /<\s*(script|style)\b[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi;
+const DANGEROUS_URI_SCHEME_REGEX = /\b(?:javascript|vbscript)\s*:|\bdata\s*:\s*text\/html\b/gi;
+const UNCLOSED_HTML_TAG_REGEX = /<\s*\/?\s*[a-z][a-z0-9:-]*\b[^>]*$/i;
+
+const DANGEROUS_MATH_TAGS_PATTERN =
+  "script|style|iframe|object|embed|applet|svg|math|link|meta|base|template|noscript|frame|frameset|body|head|html|img|video|audio|source|details|marquee|a|form|input|button|textarea|select|div|span|p|br|hr|b|i|u|s|strong|em|h[1-6]|ul|ol|li|table|thead|tbody|tr|td|th|pre|code";
+
+const MATH_HTML_TAG_REGEX = new RegExp(
+  `<\\s*\\/?\\s*(?:${DANGEROUS_MATH_TAGS_PATTERN})(?:\\s+(?:[^<>"']|"[^"]*"|'[^']*')*|\\s*\\/?)>`,
+  "gi"
+);
+
+const MATH_EVENT_HANDLER_TAG_REGEX =
+  /<\s*[a-z][a-z0-9:-]*\b[^>]*\bon[a-z]+\s*=[^>]*>/gi;
+
+const MATH_UNCLOSED_DANGEROUS_TAG_REGEX =
+  /<\s*\/?\s*(?:script|style|iframe|object|embed|applet|svg|math|img|video|audio|details|marquee|body|link|meta|form|input)\b[^\n$]*/gi;
+
 export function generateOpaqueToken(bytes = 32): string {
   return crypto.randomBytes(bytes).toString("base64url");
 }
@@ -19,23 +41,47 @@ export function isAllowedOrigin(origin: string | undefined): boolean {
 }
 
 export function sanitizeText(value: string): string {
-  // Remove caracteres de controle e tags HTML simples para mitigar XSS básico.
-  return value
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
-    .replace(/<[^>]*>/g, "")
-    .trim();
+  // Remove caracteres de controle, comentários HTML, blocos <script>/<style>,
+  // tags aninhadas/não fechadas e esquemas perigosos (javascript:, vbscript:, data:text/html).
+  let current = value.replace(CONTROL_CHARS_REGEX, "");
+
+  for (let pass = 0; pass < 10; pass += 1) {
+    const next = current
+      .replace(HTML_COMMENT_REGEX, "")
+      .replace(NESTED_OPEN_TAG_REGEX, "$1")
+      .replace(SCRIPT_STYLE_BLOCK_REGEX, "")
+      .replace(/<[^>]*>/g, "")
+      .replace(UNCLOSED_HTML_TAG_REGEX, "")
+      .replace(DANGEROUS_URI_SCHEME_REGEX, "");
+
+    if (next === current) break;
+    current = next;
+  }
+
+  return current.replace(/[ \t]{2,}/g, " ").trim();
 }
 
 export function sanitizeMathContent(value: string): string {
-  // Preserva desigualdades matemáticas (ex.: $x < 5$ e $y > 2$), removendo
-  // apenas caracteres de controle e tags HTML explícitas/perigosas.
-  return value
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
-    .replace(
-      /<\s*\/?\s*(script|style|iframe|object|embed|svg|math|link|meta|img|a|form|input|button|textarea|select|div|span|p|br|b|i|u|strong|em)\b[^>]*>/gi,
-      ""
-    )
-    .trim();
+  // Preserva desigualdades matemáticas (ex.: $x < 5$, $y > 2$, $a<b$ e $c>d$),
+  // removendo caracteres de controle, blocos script/style, tags HTML/SVG/MathML,
+  // elementos com event handlers (on*=) e esquemas URI perigosos de forma iterativa.
+  let current = value.replace(CONTROL_CHARS_REGEX, "");
+
+  for (let pass = 0; pass < 10; pass += 1) {
+    const next = current
+      .replace(HTML_COMMENT_REGEX, "")
+      .replace(NESTED_OPEN_TAG_REGEX, "$1")
+      .replace(SCRIPT_STYLE_BLOCK_REGEX, "")
+      .replace(MATH_EVENT_HANDLER_TAG_REGEX, "")
+      .replace(MATH_HTML_TAG_REGEX, "")
+      .replace(MATH_UNCLOSED_DANGEROUS_TAG_REGEX, "")
+      .replace(DANGEROUS_URI_SCHEME_REGEX, "");
+
+    if (next === current) break;
+    current = next;
+  }
+
+  return current.trim();
 }
 
 export function isSafeFigureUrl(raw: string): boolean {
@@ -91,7 +137,15 @@ export async function verifyTurnstileToken(
   token: string | undefined,
   remoteIp?: string
 ): Promise<{ ok: true; bypassed: boolean } | { ok: false; error: string }> {
-  if (!env.turnstileSecretKey) {
+  const secretKey = env.turnstileSecretKey;
+  if (!secretKey) {
+    // Em produção, falha fechado se TURNSTILE_SECRET_KEY não estiver configurado.
+    if (env.nodeEnv === "production" || process.env.NODE_ENV === "production") {
+      return {
+        ok: false,
+        error: "Verificação anti-robô indisponível no servidor. Tente novamente mais tarde.",
+      };
+    }
     return { ok: true, bypassed: true };
   }
 
@@ -104,7 +158,7 @@ export async function verifyTurnstileToken(
   }
 
   const body = new URLSearchParams();
-  body.set("secret", env.turnstileSecretKey);
+  body.set("secret", secretKey);
   body.set("response", cleaned);
   if (remoteIp) {
     body.set("remoteip", remoteIp);

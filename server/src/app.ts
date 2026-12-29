@@ -4,6 +4,7 @@ import express, { type NextFunction, type Request, type Response } from "express
 import helmet from "helmet";
 import { env } from "./config/env.js";
 import { isAllowedOrigin } from "./lib/security.js";
+import { captureServerException, initSentry } from "./lib/sentry.js";
 import { requireAuth, requireDatabase, requireRole } from "./middleware/auth.js";
 import { requireSameOriginCsrf } from "./middleware/csrf.js";
 import { emitStructuredLog, getSafeLogPath, requestLogger } from "./middleware/requestLogger.js";
@@ -16,6 +17,8 @@ import { olympiadsRouter } from "./routes/olympiads.js";
 import { questionsRouter } from "./routes/questions.js";
 import { simuladosRouter } from "./routes/simulados.js";
 import { videosRouter } from "./routes/videos.js";
+
+initSentry();
 
 export const app = express();
 
@@ -33,7 +36,11 @@ app.use(
         fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
         imgSrc: ["'self'", "data:", "https:"],
         connectSrc: ["'self'", "https://challenges.cloudflare.com"],
-        frameSrc: ["https://challenges.cloudflare.com"],
+        frameSrc: [
+          "https://challenges.cloudflare.com",
+          "https://www.youtube-nocookie.com",
+          "https://www.youtube.com",
+        ],
         objectSrc: ["'none'"],
         baseUri: ["'self'"],
         frameAncestors: ["'none'"],
@@ -83,6 +90,10 @@ app.use(
 );
 
 app.use(cookieParser());
+app.use("/api", (_req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
+  next();
+});
 app.use("/api", requireSameOriginCsrf);
 // Parser ampliado exclusivamente para upload autenticado de figuras geométricas (Cloudinary)
 app.post(
@@ -109,14 +120,26 @@ app.use("/api", (_req, res) => {
 });
 
 app.use((err: Error, req: Request, res: Response, _next: NextFunction) => {
+  const requestId =
+    typeof res.locals.requestId === "string" ? res.locals.requestId : undefined;
+  const method = req.method.toUpperCase();
+  const safePath = getSafeLogPath(req.originalUrl || req.url);
+
+  captureServerException(err, {
+    requestId,
+    method,
+    path: safePath,
+    status: 500,
+  });
+
   emitStructuredLog({
     timestamp: new Date().toISOString(),
     level: "error",
     event: "api_error",
     env: env.appEnv,
-    requestId: typeof res.locals.requestId === "string" ? res.locals.requestId : undefined,
-    method: req.method.toUpperCase(),
-    path: getSafeLogPath(req.originalUrl || req.url),
+    requestId,
+    method,
+    path: safePath,
     status: 500,
     errorName: err.name || "Error",
     message: err.message || "Erro interno no servidor.",

@@ -9,6 +9,11 @@ import {
 } from "../lib/questionSchemas.js";
 import { sanitizeText } from "../lib/security.js";
 import {
+  findSeedQuestionById,
+  hasLiveDatabase,
+  querySeedQuestions,
+} from "../lib/seedCatalogFallback.js";
+import {
   requireAuth,
   requireDatabase,
   requireRole,
@@ -38,11 +43,19 @@ function parsePositiveInt(
 }
 
 // Public listing of published, non-deleted original questions with filters and pagination
-questionsRouter.get("/", requireDatabase, async (req, res) => {
+questionsRouter.get("/", async (req, res) => {
   const filter: Record<string, unknown> = {
     published: true,
+    isOriginal: { $ne: false },
     ...NOT_DELETED_CLAUSE,
   };
+
+  let olympiadParam: string | undefined;
+  let levelParam: string | undefined;
+  let topicParam: string | undefined;
+  let subtopicParam: string | undefined;
+  let competencyParam: string | undefined;
+  let difficultyParam: string | undefined;
 
   if (typeof req.query.olympiad === "string" && req.query.olympiad.trim()) {
     const olympiad = req.query.olympiad.trim().toLowerCase();
@@ -51,18 +64,23 @@ questionsRouter.get("/", requireDatabase, async (req, res) => {
       return;
     }
     filter.olympiad = olympiad;
+    olympiadParam = olympiad;
   }
   if (typeof req.query.level === "string" && req.query.level.trim()) {
-    filter.level = sanitizeText(req.query.level).slice(0, 60);
+    levelParam = sanitizeText(req.query.level).slice(0, 60);
+    filter.level = levelParam;
   }
   if (typeof req.query.topic === "string" && req.query.topic.trim()) {
-    filter.topic = sanitizeText(req.query.topic).slice(0, 80);
+    topicParam = sanitizeText(req.query.topic).slice(0, 80);
+    filter.topic = topicParam;
   }
   if (typeof req.query.subtopic === "string" && req.query.subtopic.trim()) {
-    filter.subtopic = sanitizeText(req.query.subtopic).toLowerCase().slice(0, 80);
+    subtopicParam = sanitizeText(req.query.subtopic).toLowerCase().slice(0, 80);
+    filter.subtopic = subtopicParam;
   }
   if (typeof req.query.competency === "string" && req.query.competency.trim()) {
-    filter.competency = sanitizeText(req.query.competency).toUpperCase().slice(0, 20);
+    competencyParam = sanitizeText(req.query.competency).toUpperCase().slice(0, 20);
+    filter.competency = competencyParam;
   }
   if (typeof req.query.difficulty === "string" && req.query.difficulty.trim()) {
     const difficulty = req.query.difficulty.trim().toLowerCase();
@@ -71,6 +89,7 @@ questionsRouter.get("/", requireDatabase, async (req, res) => {
       return;
     }
     filter.difficulty = difficulty;
+    difficultyParam = difficulty;
   }
 
   const page = parsePositiveInt(req.query.page, 1, 1, 10000);
@@ -85,8 +104,28 @@ questionsRouter.get("/", requireDatabase, async (req, res) => {
     return;
   }
 
+  if (!(await hasLiveDatabase())) {
+    res.json(
+      querySeedQuestions({
+        olympiad: olympiadParam,
+        level: levelParam,
+        topic: topicParam,
+        subtopic: subtopicParam,
+        competency: competencyParam,
+        difficulty: difficultyParam,
+        page,
+        limit,
+      })
+    );
+    return;
+  }
+
   const skip = (page - 1) * limit;
-  const publishedFilter = { published: true, ...NOT_DELETED_CLAUSE };
+  const publishedFilter = {
+    published: true,
+    isOriginal: { $ne: false },
+    ...NOT_DELETED_CLAUSE,
+  };
 
   const [items, total, olympiads, topics, subtopics, competencies, levels, difficulties] =
     await Promise.all([
@@ -129,16 +168,27 @@ questionsRouter.get("/", requireDatabase, async (req, res) => {
   });
 });
 
-questionsRouter.get("/:id", requireDatabase, async (req, res) => {
+questionsRouter.get("/:id", async (req, res) => {
   const id = String(req.params.id);
   if (!mongoose.isValidObjectId(id)) {
     res.status(400).json({ error: "ID de questão inválido." });
     return;
   }
 
+  if (!(await hasLiveDatabase())) {
+    const seedQuestion = findSeedQuestionById(id);
+    if (!seedQuestion) {
+      res.status(404).json({ error: "Questão não encontrada." });
+      return;
+    }
+    res.json(seedQuestion);
+    return;
+  }
+
   const question = await Question.findOne({
     _id: id,
     published: true,
+    isOriginal: { $ne: false },
     ...NOT_DELETED_CLAUSE,
   }).lean();
   if (!question) {

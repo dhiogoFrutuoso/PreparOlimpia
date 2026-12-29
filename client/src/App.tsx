@@ -46,6 +46,21 @@ const MatematicaHubPage = lazy(() =>
     default: m.MatematicaHubPage,
   }))
 );
+const QuestoesOficiaisHubPage = lazy(() =>
+  import("./pages/atividades/QuestoesOficiaisHubPage").then((m) => ({
+    default: m.QuestoesOficiaisHubPage,
+  }))
+);
+const OficiaisMistosPage = lazy(() =>
+  import("./pages/atividades/OficiaisMistosPage").then((m) => ({
+    default: m.OficiaisMistosPage,
+  }))
+);
+const QuestoesAutoraisHubPage = lazy(() =>
+  import("./pages/atividades/QuestoesAutoraisHubPage").then((m) => ({
+    default: m.QuestoesAutoraisHubPage,
+  }))
+);
 const ConteudosListPage = lazy(() =>
   import("./pages/atividades/ConteudosListPage").then((m) => ({
     default: m.ConteudosListPage,
@@ -195,6 +210,18 @@ export function App() {
                 {/* Atividades */}
                 <Route path="/atividades" element={<AtividadesHubPage />} />
                 <Route path="/atividades/matematica" element={<MatematicaHubPage />} />
+                <Route
+                  path="/atividades/matematica/oficiais"
+                  element={<QuestoesOficiaisHubPage />}
+                />
+                <Route
+                  path="/atividades/matematica/oficiais/mistos"
+                  element={<OficiaisMistosPage />}
+                />
+                <Route
+                  path="/atividades/matematica/autorais"
+                  element={<QuestoesAutoraisHubPage />}
+                />
                 <Route path="/atividades/matematica/conteudos" element={<ConteudosListPage />} />
                 <Route
                   path="/atividades/matematica/conteudos/:slug"

@@ -8,9 +8,14 @@ export interface DocumentMetaConfig {
   title: string;
   description: string;
   robots?: string;
+  canonicalPath?: string;
 }
 
 const SITE_NAME = "PreparOlímpia";
+const CANONICAL_ORIGIN = (
+  import.meta.env.VITE_SITE_URL || "https://preparolimpia.vercel.app"
+).replace(/\/+$/, "");
+const OG_IMAGE_URL = `${CANONICAL_ORIGIN}/og-image.png`;
 
 const DEFAULT_META: DocumentMetaConfig = {
   title: "PreparOlímpia — Olimpíadas de Matemática, Astronomia e Foguetes",
@@ -107,22 +112,37 @@ const EXACT_ROUTE_META: Record<string, DocumentMetaConfig> = {
   "/atividades/matematica": {
     title: "Atividades de Matemática — PreparOlímpia",
     description:
-      "Explore atividades de Matemática por conteúdo específico, banco interativo de questões autorais e listas filtradas por competição olímpica.",
+      "Escolha entre Questões Oficiais de olimpíadas, Questões Autorais inéditas (base dos simulados), ENEM, Vestibulares e Concursos.",
+  },
+  "/atividades/matematica/oficiais": {
+    title: "Questões Oficiais de Matemática — PreparOlímpia",
+    description:
+      "Acervo oficial de questões de olimpíadas por conteúdos específicos ou em modo misto, com links diretos aos PDFs, gabaritos e resoluções oficiais.",
+  },
+  "/atividades/matematica/oficiais/mistos": {
+    title: "Questões Oficiais Mistas de Matemática — PreparOlímpia",
+    description:
+      "Explore juntas todas as questões oficiais mapeadas de OBMEP, OBM, Canguru, Mandacaru, Cactus e OMIF com filtros livres.",
+  },
+  "/atividades/matematica/autorais": {
+    title: "Questões Autorais de Matemática — PreparOlímpia",
+    description:
+      "Questões inéditas criadas pelo PreparOlímpia, separadas das provas oficiais, organizadas por conteúdos ou inspiradas nas olimpíadas.",
   },
   "/atividades/matematica/conteudos": {
-    title: "Conteúdos Específicos de Matemática — PreparOlímpia",
+    title: "Conteúdos Específicos Oficiais de Matemática — PreparOlímpia",
     description:
-      "Estude questões mapeadas de provas olímpicas divididas em Álgebra, Geometria, Combinatória, Teoria dos Números, Raciocínio Lógico e Probabilidade e Estatística.",
+      "Estude questões oficiais mapeadas de provas olímpicas divididas em Álgebra, Geometria, Combinatória, Teoria dos Números, Raciocínio Lógico e Probabilidade e Estatística.",
   },
   "/atividades/matematica/mistos": {
-    title: "Banco de Questões Mistos — PreparOlímpia",
+    title: "Banco de Questões Autorais por Conteúdo — PreparOlímpia",
     description:
-      "Resolva questões autorais de Matemática com correção imediata, dicas sob demanda, solução comentada passo a passo, rascunho para dissertativas e fórmulas renderizadas com KaTeX.",
+      "Resolva questões autorais de Matemática por tema ou em modo misto, com correção imediata, dicas sob demanda, solução comentada e fórmulas em KaTeX.",
   },
   "/atividades/matematica/olimpiadas": {
-    title: "Questões por Olimpíada de Matemática — PreparOlímpia",
+    title: "Questões Autorais Inspiradas em Olimpíadas — PreparOlímpia",
     description:
-      "Acesse diretamente o banco de questões filtrado para Mandacaru, Canguru, OBMEP ou OBM, junto aos guias e provas oficiais de cada competição.",
+      "Listas de questões autorais inspiradas no estilo de Mandacaru, Canguru, OBMEP, OBM, Cactus e OMIF, separadas das provas oficiais.",
   },
   "/atividades/matematica/enem": {
     title: "Matemática para o ENEM — PreparOlímpia",
@@ -317,6 +337,17 @@ function resolveMetaForPath(pathname: string): DocumentMetaConfig {
   };
 }
 
+function normalizeCanonicalPath(pathname: string): string {
+  if (!pathname || pathname === "/") return "/";
+  const withLeadingSlash = pathname.startsWith("/") ? pathname : `/${pathname}`;
+  const trimmed = withLeadingSlash.replace(/\/+$/, "");
+  return trimmed || "/";
+}
+
+function buildCanonicalUrl(pathname: string): string {
+  return `${CANONICAL_ORIGIN}${normalizeCanonicalPath(pathname)}`;
+}
+
 function upsertMetaTag(
   attribute: "name" | "property",
   key: string,
@@ -332,22 +363,41 @@ function upsertMetaTag(
   tag.setAttribute("content", content);
 }
 
+function upsertLinkTag(rel: string, href: string) {
+  let link = document.head.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`);
+  if (!link) {
+    link = document.createElement("link");
+    link.setAttribute("rel", rel);
+    document.head.appendChild(link);
+  }
+  link.setAttribute("href", href);
+}
+
 export function applyDocumentMeta(meta: DocumentMetaConfig) {
+  const canonicalPath =
+    meta.canonicalPath ??
+    (typeof window !== "undefined" ? window.location.pathname : "/");
+  const canonicalUrl = buildCanonicalUrl(canonicalPath);
+
   document.title = meta.title;
+  upsertLinkTag("canonical", canonicalUrl);
   upsertMetaTag("name", "description", meta.description);
   upsertMetaTag("name", "robots", meta.robots || "index, follow");
   upsertMetaTag("property", "og:site_name", SITE_NAME);
+  upsertMetaTag("property", "og:url", canonicalUrl);
   upsertMetaTag("property", "og:title", meta.title);
   upsertMetaTag("property", "og:description", meta.description);
+  upsertMetaTag("property", "og:image", OG_IMAGE_URL);
   upsertMetaTag("name", "twitter:title", meta.title);
   upsertMetaTag("name", "twitter:description", meta.description);
+  upsertMetaTag("name", "twitter:image", OG_IMAGE_URL);
 }
 
 export function useDocumentMeta(meta: DocumentMetaConfig) {
-  const { title, description, robots } = meta;
+  const { title, description, robots, canonicalPath } = meta;
   useEffect(() => {
-    applyDocumentMeta({ title, description, robots });
-  }, [title, description, robots]);
+    applyDocumentMeta({ title, description, robots, canonicalPath });
+  }, [title, description, robots, canonicalPath]);
 }
 
 export function RouteMeta() {
@@ -355,7 +405,7 @@ export function RouteMeta() {
 
   useEffect(() => {
     const meta = resolveMetaForPath(pathname);
-    applyDocumentMeta(meta);
+    applyDocumentMeta({ ...meta, canonicalPath: pathname });
   }, [pathname]);
 
   return null;

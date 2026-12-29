@@ -30,7 +30,47 @@ import type {
   VideosResponse,
 } from "../types";
 
+import {
+  fallbackGetExamQuestionFacets,
+  fallbackGetExamQuestions,
+  fallbackGetExamQuestionsSummary,
+  fallbackGetOlympiadExams,
+  fallbackGetQuestions,
+  fallbackGetSimuladoQuestions,
+  fallbackGetVideos,
+  fallbackGradeSimuladoAttempt,
+} from "./localCatalogFallback";
+
 const API_BASE = "/api";
+
+class ApiRequestError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
+function shouldUseLocalFallback(error: unknown): boolean {
+  if (error instanceof ApiRequestError) {
+    return error.status === 404 || error.status >= 500 || error.status === 0;
+  }
+  return true;
+}
+
+async function withCatalogFallback<T>(
+  remoteCall: () => Promise<T>,
+  fallbackCall: () => Promise<T>
+): Promise<T> {
+  try {
+    return await remoteCall();
+  } catch (error) {
+    if (shouldUseLocalFallback(error)) {
+      return fallbackCall();
+    }
+    throw error;
+  }
+}
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers);
@@ -38,11 +78,16 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     headers.set("Content-Type", "application/json");
   }
 
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    headers,
-    credentials: "include",
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      headers,
+      credentials: "include",
+    });
+  } catch {
+    throw new ApiRequestError("Não foi possível comunicar com o servidor.", 0);
+  }
 
   if (!response.ok) {
     let message = "Não foi possível comunicar com o servidor.";
@@ -52,11 +97,16 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     } catch {
       // keep default message
     }
-    throw new Error(message);
+    throw new ApiRequestError(message, response.status);
   }
 
   if (response.status === 204) {
     return undefined as T;
+  }
+
+  const contentType = response.headers.get("Content-Type") || "";
+  if (contentType && !contentType.includes("application/json")) {
+    throw new ApiRequestError("Resposta inesperada da API.", 502);
   }
 
   return (await response.json()) as T;
@@ -68,37 +118,60 @@ export const api = {
   },
   getOlympiadExams(slug: PastExamOlympiadSlug, params: Record<string, string> = {}) {
     const query = new URLSearchParams(params).toString();
-    return request<PastExamsResponse>(
-      `/olympiads/${slug}/exams${query ? `?${query}` : ""}`
+    return withCatalogFallback(
+      () =>
+        request<PastExamsResponse>(
+          `/olympiads/${slug}/exams${query ? `?${query}` : ""}`
+        ),
+      () => fallbackGetOlympiadExams(slug, params)
     );
   },
   getExamQuestions(params: Record<string, string> = {}) {
     const query = new URLSearchParams(params).toString();
-    return request<ExamQuestionsResponse>(
-      `/exam-questions${query ? `?${query}` : ""}`
+    return withCatalogFallback(
+      () =>
+        request<ExamQuestionsResponse>(
+          `/exam-questions${query ? `?${query}` : ""}`
+        ),
+      () => fallbackGetExamQuestions(params)
     );
   },
   getExamQuestionFacets(params: Record<string, string> = {}) {
     const query = new URLSearchParams(params).toString();
-    return request<ExamQuestionFacetsResponse>(
-      `/exam-questions/facets${query ? `?${query}` : ""}`
+    return withCatalogFallback(
+      () =>
+        request<ExamQuestionFacetsResponse>(
+          `/exam-questions/facets${query ? `?${query}` : ""}`
+        ),
+      () => fallbackGetExamQuestionFacets(params)
     );
   },
   getExamQuestionsSummary(params: Record<string, string> = {}) {
     const query = new URLSearchParams(params).toString();
-    return request<ExamQuestionsSummaryResponse>(
-      `/exam-questions/summary${query ? `?${query}` : ""}`
+    return withCatalogFallback(
+      () =>
+        request<ExamQuestionsSummaryResponse>(
+          `/exam-questions/summary${query ? `?${query}` : ""}`
+        ),
+      () => fallbackGetExamQuestionsSummary(params)
     );
   },
   getQuestions(params: Record<string, string> = {}) {
     const query = new URLSearchParams(params).toString();
-    return request<QuestionsResponse>(
-      `/questions${query ? `?${query}` : ""}`
+    return withCatalogFallback(
+      () =>
+        request<QuestionsResponse>(
+          `/questions${query ? `?${query}` : ""}`
+        ),
+      () => fallbackGetQuestions(params)
     );
   },
   getVideos(params: Record<string, string> = {}) {
     const query = new URLSearchParams(params).toString();
-    return request<VideosResponse>(`/videos${query ? `?${query}` : ""}`);
+    return withCatalogFallback(
+      () => request<VideosResponse>(`/videos${query ? `?${query}` : ""}`),
+      () => fallbackGetVideos(params)
+    );
   },
   saveVideoProgress(entries: VideoProgressEntry[]) {
     return request<{ videoProgress: VideoProgressEntry[] }>("/auth/me/videos", {
@@ -114,8 +187,12 @@ export const api = {
   },
   getSimuladoQuestions(params: Record<string, string> = {}) {
     const query = new URLSearchParams(params).toString();
-    return request<SimuladoQuestionsResponse>(
-      `/simulados/questions${query ? `?${query}` : ""}`
+    return withCatalogFallback(
+      () =>
+        request<SimuladoQuestionsResponse>(
+          `/simulados/questions${query ? `?${query}` : ""}`
+        ),
+      () => fallbackGetSimuladoQuestions(params)
     );
   },
   getSimuladoAttempts() {
@@ -128,10 +205,14 @@ export const api = {
     });
   },
   gradeSimuladoAttempt(payload: SimuladoSubmitPayload) {
-    return request<SimuladoSubmitResponse>("/simulados/grade", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    });
+    return withCatalogFallback(
+      () =>
+        request<SimuladoSubmitResponse>("/simulados/grade", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        }),
+      () => fallbackGradeSimuladoAttempt(payload)
+    );
   },
   deleteSimuladoAttempt(id: string) {
     return request<{ ok: boolean }>(`/simulados/attempts/${id}`, {

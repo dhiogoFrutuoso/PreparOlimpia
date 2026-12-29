@@ -95,9 +95,9 @@ const uploadImageSchema = z.object({
     .string()
     .trim()
     .min(32, "Imagem inválida.")
-    .max(2_800_000, "Imagem muito grande (limite aproximado de 2 MB).")
+    .max(2_900_000, "Imagem muito grande (limite de 2 MB).")
     .refine((value) => isValidImageDataUri(value), {
-      message: "Formato não suportado. Envie PNG, JPEG, WEBP ou SVG.",
+      message: "Formato não suportado ou arquivo inválido. Envie PNG, JPEG, WEBP ou GIF de até 2 MB.",
     }),
   name: z.string().trim().max(80).optional(),
 });

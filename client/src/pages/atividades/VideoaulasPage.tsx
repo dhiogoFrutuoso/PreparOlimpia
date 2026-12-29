@@ -8,12 +8,15 @@ import {
   LuExternalLink,
   LuFilterX,
   LuPlay,
+  LuX,
 } from "react-icons/lu";
 import { Link, useSearchParams } from "react-router-dom";
 import { Breadcrumb } from "../../components/layout/Breadcrumb";
+import { VideoPlayerEmbed } from "../../components/videos/VideoPlayerEmbed";
 import { MATEMATICA_TOPICOS, OBA_TOPICOS } from "../../config/navigation";
 import { useAuth } from "../../context/AuthContext";
 import { api } from "../../lib/api";
+import { getYouTubeEmbedInfo } from "../../lib/youtube";
 import type {
   QuestionDifficulty,
   VideoDurationBucket,
@@ -66,6 +69,7 @@ export function formatDuration(minutes: number): string {
 }
 
 type StatusView = "todas" | "salvas" | "assistidas" | "nao-assistidas";
+type CatalogView = "catalogo" | "especificos";
 
 export function VideoaulasPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -77,6 +81,9 @@ export function VideoaulasPage() {
     toggleVideoSaved,
     getVideoProgress,
   } = useAuth();
+
+  const viewRaw = (searchParams.get("view") || "catalogo").trim().toLowerCase();
+  const activeView: CatalogView = viewRaw === "especificos" ? "especificos" : "catalogo";
 
   const topic = (searchParams.get("topic") || "").trim();
   const difficulty = (searchParams.get("difficulty") || "").trim().toLowerCase();
@@ -97,6 +104,17 @@ export function VideoaulasPage() {
     "loading"
   );
   const [errorMessage, setErrorMessage] = useState("");
+  const [openPlayerIds, setOpenPlayerIds] = useState<Record<string, boolean>>({});
+  const [selectedMathTopic, setSelectedMathTopic] = useState<string>(() => {
+    const valid = MATEMATICA_TOPICOS.some((t) => t.slug === topic);
+    return valid ? topic : "";
+  });
+
+  useEffect(() => {
+    if (MATEMATICA_TOPICOS.some((t) => t.slug === topic)) {
+      setSelectedMathTopic(topic);
+    }
+  }, [topic]);
 
   useEffect(() => {
     let cancelled = false;
@@ -104,11 +122,16 @@ export function VideoaulasPage() {
     setErrorMessage("");
 
     const params: Record<string, string> = { limit: "60" };
-    if (topic) params.topic = topic;
-    if (difficulty) params.difficulty = difficulty;
-    if (platform) params.platform = platform;
-    if (format) params.format = format;
-    if (duration) params.duration = duration;
+    if (activeView === "catalogo") {
+      if (topic) params.topic = topic;
+      if (difficulty) params.difficulty = difficulty;
+      if (platform) params.platform = platform;
+      if (format) params.format = format;
+      if (duration) params.duration = duration;
+    } else {
+      params.area = "matematica";
+      if (selectedMathTopic) params.topic = selectedMathTopic;
+    }
 
     api
       .getVideos(params)
@@ -133,7 +156,7 @@ export function VideoaulasPage() {
     return () => {
       cancelled = true;
     };
-  }, [topic, difficulty, platform, format, duration]);
+  }, [activeView, topic, difficulty, platform, format, duration, selectedMathTopic]);
 
   const topicOptions = useMemo(() => {
     const base = [
@@ -147,6 +170,7 @@ export function VideoaulasPage() {
   }, [availableTopics, topic]);
 
   const filteredItems = useMemo(() => {
+    if (activeView === "especificos") return items;
     if (statusView === "todas") return items;
     return items.filter((item) => {
       const prog = getVideoProgress(item._id);
@@ -155,7 +179,18 @@ export function VideoaulasPage() {
       if (statusView === "nao-assistidas") return !prog?.watched;
       return true;
     });
-  }, [items, statusView, getVideoProgress]);
+  }, [activeView, items, statusView, getVideoProgress]);
+
+  const mathGroups = useMemo(() => {
+    const topicsToShow = selectedMathTopic
+      ? MATEMATICA_TOPICOS.filter((t) => t.slug === selectedMathTopic)
+      : MATEMATICA_TOPICOS;
+
+    return topicsToShow.map((meta) => ({
+      meta,
+      videos: items.filter((v) => v.topic === meta.slug),
+    }));
+  }, [items, selectedMathTopic]);
 
   const progressSummary = useMemo(() => {
     const watched = videoProgress.filter((v) => v.watched).length;
@@ -166,6 +201,16 @@ export function VideoaulasPage() {
   const hasFilters = Boolean(
     topic || difficulty || platform || format || duration || statusView !== "todas"
   );
+
+  function setView(nextView: CatalogView) {
+    const next = new URLSearchParams(searchParams);
+    if (nextView === "catalogo") {
+      next.delete("view");
+    } else {
+      next.set("view", "especificos");
+    }
+    setSearchParams(next, { replace: true });
+  }
 
   function updateFilter(
     key: "topic" | "difficulty" | "platform" | "format" | "duration" | "status",
@@ -184,6 +229,140 @@ export function VideoaulasPage() {
     setSearchParams({}, { replace: true });
   }
 
+  function togglePlayer(videoId: string) {
+    setOpenPlayerIds((prev) => ({ ...prev, [videoId]: !prev[videoId] }));
+  }
+
+  function renderVideoItem(video: VideoLessonItem) {
+    const prog = getVideoProgress(video._id);
+    const isWatched = Boolean(prog?.watched);
+    const isSaved = Boolean(prog?.saved);
+    const embedInfo = getYouTubeEmbedInfo(video.url);
+    const isPlayerOpen = Boolean(openPlayerIds[video._id]);
+
+    return (
+      <li
+        key={video._id}
+        className={`video-lesson-row${isWatched ? " is-watched" : ""}`}
+        data-video-id={video._id}
+      >
+        <div className="video-lesson-meta">
+          <span className="video-format-tag">
+            {FORMAT_LABELS[video.format] || video.format}
+          </span>
+          <span className="meta-tag">
+            {PLATFORM_LABELS[video.platform] || video.platform}
+          </span>
+          <span className="meta-tag">{formatTopicLabel(video.topic)}</span>
+          <span className={`difficulty-tag diff-${video.difficulty}`}>
+            {DIFFICULTY_LABELS[video.difficulty] || video.difficulty}
+          </span>
+          <span className="video-duration-tag tabular-num">
+            <LuClock className="inline-icon" aria-hidden="true" />
+            <span>{formatDuration(video.durationMinutes)}</span>
+          </span>
+        </div>
+
+        <h2 className="video-lesson-title">{video.title}</h2>
+        {video.description && (
+          <p className="video-lesson-desc">{video.description}</p>
+        )}
+
+        <p className="video-author-credit">
+          Fonte e crédito:{" "}
+          {video.authorUrl ? (
+            <a
+              href={video.authorUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="legal-inline-link"
+            >
+              {video.author}
+            </a>
+          ) : (
+            <strong>{video.author}</strong>
+          )}{" "}
+          · {PLATFORM_LABELS[video.platform] || video.platform}
+        </p>
+
+        <div className="video-lesson-actions">
+          {embedInfo && (
+            <button
+              type="button"
+              className="btn-exam-primary"
+              aria-expanded={isPlayerOpen}
+              onClick={() => togglePlayer(video._id)}
+            >
+              {isPlayerOpen ? (
+                <>
+                  <LuX className="inline-icon" aria-hidden="true" />
+                  <span>Ocultar player</span>
+                </>
+              ) : (
+                <>
+                  <LuPlay className="inline-icon" aria-hidden="true" />
+                  <span>Assistir no site</span>
+                </>
+              )}
+            </button>
+          )}
+
+          <a
+            href={video.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={embedInfo ? "btn-exam-secondary" : "btn-exam-primary"}
+          >
+            {!embedInfo && <LuPlay className="inline-icon" aria-hidden="true" />}
+            <span>
+              {embedInfo
+                ? "Abrir no YouTube"
+                : video.format === "curso"
+                  ? "Acessar curso oficial"
+                  : "Assistir na plataforma"}
+            </span>
+            <LuExternalLink className="inline-icon" aria-hidden="true" />
+          </a>
+
+          <button
+            type="button"
+            className={`btn-video-toggle${isWatched ? " is-active-watched" : ""}`}
+            aria-pressed={isWatched}
+            onClick={() => toggleVideoWatched(video._id)}
+          >
+            <LuCheck className="inline-icon" aria-hidden="true" />
+            <span>{isWatched ? "Assistida" : "Marcar assistida"}</span>
+          </button>
+
+          <button
+            type="button"
+            className={`btn-video-toggle${isSaved ? " is-active-saved" : ""}`}
+            aria-pressed={isSaved}
+            onClick={() => toggleVideoSaved(video._id)}
+          >
+            {isSaved ? (
+              <LuBookmarkCheck className="inline-icon" aria-hidden="true" />
+            ) : (
+              <LuBookmark className="inline-icon" aria-hidden="true" />
+            )}
+            <span>{isSaved ? "Salva" : "Salvar"}</span>
+          </button>
+        </div>
+
+        {embedInfo && isPlayerOpen && (
+          <VideoPlayerEmbed
+            title={video.title}
+            author={video.author}
+            authorUrl={video.authorUrl}
+            sourceUrl={video.url}
+            embed={embedInfo}
+            onClose={() => togglePlayer(video._id)}
+          />
+        )}
+      </li>
+    );
+  }
+
   return (
     <section
       className="view active editorial-section"
@@ -198,14 +377,42 @@ export function VideoaulasPage() {
       />
 
       <header className="page-intro">
+        <span className="origin-badge origin-official">
+          Cursos públicos gratuitos · player oficial do YouTube e plataformas oficiais
+        </span>
         <h1 id="videoaulas-title">Videoaulas e Cursos Gratuitos</h1>
         <p>
-          Curadoria de aulas e cursos externos gratuitos, organizados por
-          conteúdo, dificuldade e duração. Nenhum vídeo é hospedado aqui: cada
-          link direciona ao canal ou portal oficial com crédito explícito aos
-          autores.
+          Curadoria de playlists públicas do YouTube (com reprodução via player
+          oficial) e portais educacionais gratuitos. Nenhum vídeo é hospedado
+          pelo PreparOlímpia: todos os créditos e links apontam às fontes
+          oficiais.
         </p>
       </header>
+
+      <div
+        className="video-view-tabs"
+        role="tablist"
+        aria-label="Modo de visualização de videoaulas"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeView === "catalogo"}
+          className={`video-view-tab${activeView === "catalogo" ? " active" : ""}`}
+          onClick={() => setView("catalogo")}
+        >
+          Catálogo geral
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeView === "especificos"}
+          className={`video-view-tab${activeView === "especificos" ? " active" : ""}`}
+          onClick={() => setView("especificos")}
+        >
+          Conteúdos específicos (Matemática)
+        </button>
+      </div>
 
       <div
         className="question-progress-strip"
@@ -255,120 +462,149 @@ export function VideoaulasPage() {
         </div>
       </div>
 
-      <div
-        className="video-status-tabs"
-        role="tablist"
-        aria-label="Filtrar por status de visualização"
-      >
-        {(
-          [
-            ["todas", "Todas"],
-            ["salvas", `Salvas (${progressSummary.saved})`],
-            ["assistidas", `Assistidas (${progressSummary.watched})`],
-            ["nao-assistidas", "Não assistidas"],
-          ] as Array<[StatusView, string]>
-        ).map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            role="tab"
-            aria-selected={statusView === value}
-            className={`video-status-tab${statusView === value ? " active" : ""}`}
-            onClick={() => updateFilter("status", value)}
+      {activeView === "catalogo" && (
+        <>
+          <div
+            className="video-status-tabs"
+            role="tablist"
+            aria-label="Filtrar por status de visualização"
           >
-            {label}
-          </button>
-        ))}
-      </div>
-
-      <div
-        className="editorial-filter-bar cols-5"
-        role="region"
-        aria-label="Filtros de videoaulas e cursos"
-      >
-        <div className="form-field">
-          <label htmlFor="video-filter-topic">Conteúdo</label>
-          <select
-            id="video-filter-topic"
-            value={topic}
-            onChange={(e) => updateFilter("topic", e.target.value)}
-          >
-            <option value="">Todos</option>
-            {topicOptions.map((opt) => (
-              <option key={opt} value={opt}>
-                {formatTopicLabel(opt)}
-              </option>
+            {(
+              [
+                ["todas", "Todas"],
+                ["salvas", `Salvas (${progressSummary.saved})`],
+                ["assistidas", `Assistidas (${progressSummary.watched})`],
+                ["nao-assistidas", "Não assistidas"],
+              ] as Array<[StatusView, string]>
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                role="tab"
+                aria-selected={statusView === value}
+                className={`video-status-tab${statusView === value ? " active" : ""}`}
+                onClick={() => updateFilter("status", value)}
+              >
+                {label}
+              </button>
             ))}
-          </select>
-        </div>
+          </div>
 
-        <div className="form-field">
-          <label htmlFor="video-filter-difficulty">Dificuldade</label>
-          <select
-            id="video-filter-difficulty"
-            value={difficulty}
-            onChange={(e) => updateFilter("difficulty", e.target.value)}
+          <div
+            className="editorial-filter-bar cols-5"
+            role="region"
+            aria-label="Filtros de videoaulas e cursos"
           >
-            <option value="">Todas</option>
-            <option value="facil">Fácil</option>
-            <option value="medio">Média</option>
-            <option value="dificil">Difícil</option>
-          </select>
-        </div>
+            <div className="form-field">
+              <label htmlFor="video-filter-topic">Conteúdo</label>
+              <select
+                id="video-filter-topic"
+                value={topic}
+                onChange={(e) => updateFilter("topic", e.target.value)}
+              >
+                <option value="">Todos</option>
+                {topicOptions.map((opt) => (
+                  <option key={opt} value={opt}>
+                    {formatTopicLabel(opt)}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-        <div className="form-field">
-          <label htmlFor="video-filter-platform">Plataforma</label>
-          <select
-            id="video-filter-platform"
-            value={platform}
-            onChange={(e) => updateFilter("platform", e.target.value)}
-          >
-            <option value="">Todas</option>
-            <option value="portal-obmep">Portal da OBMEP</option>
-            <option value="youtube">YouTube</option>
-            <option value="khan-academy">Khan Academy</option>
-            <option value="outro">Portal oficial</option>
-          </select>
-        </div>
+            <div className="form-field">
+              <label htmlFor="video-filter-difficulty">Dificuldade</label>
+              <select
+                id="video-filter-difficulty"
+                value={difficulty}
+                onChange={(e) => updateFilter("difficulty", e.target.value)}
+              >
+                <option value="">Todas</option>
+                <option value="facil">Fácil</option>
+                <option value="medio">Média</option>
+                <option value="dificil">Difícil</option>
+              </select>
+            </div>
 
-        <div className="form-field">
-          <label htmlFor="video-filter-duration">Duração</label>
-          <select
-            id="video-filter-duration"
-            value={duration}
-            onChange={(e) => updateFilter("duration", e.target.value)}
-          >
-            <option value="">Qualquer</option>
-            <option value="curta">{DURATION_LABELS.curta}</option>
-            <option value="media">{DURATION_LABELS.media}</option>
-            <option value="longa">{DURATION_LABELS.longa}</option>
-          </select>
-        </div>
+            <div className="form-field">
+              <label htmlFor="video-filter-platform">Plataforma</label>
+              <select
+                id="video-filter-platform"
+                value={platform}
+                onChange={(e) => updateFilter("platform", e.target.value)}
+              >
+                <option value="">Todas</option>
+                <option value="youtube">YouTube</option>
+                <option value="portal-obmep">Portal da OBMEP</option>
+                <option value="khan-academy">Khan Academy</option>
+                <option value="outro">Portal oficial</option>
+              </select>
+            </div>
 
-        <div className="form-field">
-          <label htmlFor="video-filter-format">Formato</label>
-          <select
-            id="video-filter-format"
-            value={format}
-            onChange={(e) => updateFilter("format", e.target.value)}
-          >
-            <option value="">Todos</option>
-            <option value="aula">Aula única</option>
-            <option value="curso">Curso completo</option>
-          </select>
-        </div>
+            <div className="form-field">
+              <label htmlFor="video-filter-duration">Duração</label>
+              <select
+                id="video-filter-duration"
+                value={duration}
+                onChange={(e) => updateFilter("duration", e.target.value)}
+              >
+                <option value="">Qualquer</option>
+                <option value="curta">{DURATION_LABELS.curta}</option>
+                <option value="media">{DURATION_LABELS.media}</option>
+                <option value="longa">{DURATION_LABELS.longa}</option>
+              </select>
+            </div>
 
-        {hasFilters && (
+            <div className="form-field">
+              <label htmlFor="video-filter-format">Formato</label>
+              <select
+                id="video-filter-format"
+                value={format}
+                onChange={(e) => updateFilter("format", e.target.value)}
+              >
+                <option value="">Todos</option>
+                <option value="aula">Aula única</option>
+                <option value="curso">Curso completo</option>
+              </select>
+            </div>
+
+            {hasFilters && (
+              <button
+                type="button"
+                className="btn-filter-clear"
+                onClick={clearFilters}
+              >
+                <LuFilterX className="inline-icon" aria-hidden="true" />
+                <span>Limpar</span>
+              </button>
+            )}
+          </div>
+        </>
+      )}
+
+      {activeView === "especificos" && (
+        <nav
+          className="topic-switcher"
+          aria-label="Filtrar cursos por conteúdo específico de Matemática"
+        >
           <button
             type="button"
-            className="btn-filter-clear"
-            onClick={clearFilters}
+            className={`topic-switcher-link${selectedMathTopic === "" ? " active" : ""}`}
+            onClick={() => setSelectedMathTopic("")}
           >
-            <LuFilterX className="inline-icon" aria-hidden="true" />
-            <span>Limpar</span>
+            Todos os 6 conteúdos
           </button>
-        )}
-      </div>
+          {MATEMATICA_TOPICOS.map((t) => (
+            <button
+              key={t.slug}
+              type="button"
+              className={`topic-switcher-link${selectedMathTopic === t.slug ? " active" : ""}`}
+              onClick={() => setSelectedMathTopic(t.slug)}
+            >
+              {t.label}
+            </button>
+          ))}
+        </nav>
+      )}
 
       {loadStatus === "loading" && (
         <div className="state-band" aria-live="polite">
@@ -380,9 +616,6 @@ export function VideoaulasPage() {
         <div className="state-band">
           <h2 className="state-heading">Catálogo de videoaulas indisponível</h2>
           <p>{errorMessage}</p>
-          <p className="state-hint">
-            Tente atualizar a página em alguns instantes ou explore os conteúdos específicos enquanto o catálogo reconecta.
-          </p>
           <div className="state-actions">
             <Link to="/atividades/matematica/conteudos" className="btn-gold">
               <span>Explorar conteúdos específicos</span>
@@ -391,7 +624,7 @@ export function VideoaulasPage() {
         </div>
       )}
 
-      {loadStatus === "ready" && filteredItems.length === 0 && (
+      {loadStatus === "ready" && activeView === "catalogo" && filteredItems.length === 0 && (
         <div className="state-band">
           <h2 className="state-heading">
             {hasFilters
@@ -415,7 +648,7 @@ export function VideoaulasPage() {
         </div>
       )}
 
-      {loadStatus === "ready" && filteredItems.length > 0 && (
+      {loadStatus === "ready" && activeView === "catalogo" && filteredItems.length > 0 && (
         <div className="video-catalog-results">
           <p className="results-summary tabular-num">
             {filteredItems.length}{" "}
@@ -425,103 +658,53 @@ export function VideoaulasPage() {
           </p>
 
           <ul className="video-lesson-list">
-            {filteredItems.map((video) => {
-              const prog = getVideoProgress(video._id);
-              const isWatched = Boolean(prog?.watched);
-              const isSaved = Boolean(prog?.saved);
-
-              return (
-                <li
-                  key={video._id}
-                  className={`video-lesson-row${isWatched ? " is-watched" : ""}`}
-                  data-video-id={video._id}
-                >
-                  <div className="video-lesson-meta">
-                    <span className="video-format-tag">
-                      {FORMAT_LABELS[video.format] || video.format}
-                    </span>
-                    <span className="meta-tag">
-                      {PLATFORM_LABELS[video.platform] || video.platform}
-                    </span>
-                    <span className="meta-tag">
-                      {formatTopicLabel(video.topic)}
-                    </span>
-                    <span className={`difficulty-tag diff-${video.difficulty}`}>
-                      {DIFFICULTY_LABELS[video.difficulty] || video.difficulty}
-                    </span>
-                    <span className="video-duration-tag tabular-num">
-                      <LuClock className="inline-icon" aria-hidden="true" />
-                      <span>{formatDuration(video.durationMinutes)}</span>
-                    </span>
-                  </div>
-
-                  <h2 className="video-lesson-title">{video.title}</h2>
-                  {video.description && (
-                    <p className="video-lesson-desc">{video.description}</p>
-                  )}
-
-                  <p className="video-author-credit">
-                    Crédito:{" "}
-                    {video.authorUrl ? (
-                      <a
-                        href={video.authorUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="legal-inline-link"
-                      >
-                        {video.author}
-                      </a>
-                    ) : (
-                      <strong>{video.author}</strong>
-                    )}
-                  </p>
-
-                  <div className="video-lesson-actions">
-                    <a
-                      href={video.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-exam-primary"
-                    >
-                      <LuPlay className="inline-icon" aria-hidden="true" />
-                      <span>
-                        {video.format === "curso"
-                          ? "Acessar curso gratuito"
-                          : "Assistir gratuitamente"}
-                      </span>
-                      <LuExternalLink className="inline-icon" aria-hidden="true" />
-                    </a>
-
-                    <button
-                      type="button"
-                      className={`btn-video-toggle${isWatched ? " is-active-watched" : ""}`}
-                      aria-pressed={isWatched}
-                      onClick={() => toggleVideoWatched(video._id)}
-                    >
-                      <LuCheck className="inline-icon" aria-hidden="true" />
-                      <span>
-                        {isWatched ? "Assistida" : "Marcar assistida"}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      className={`btn-video-toggle${isSaved ? " is-active-saved" : ""}`}
-                      aria-pressed={isSaved}
-                      onClick={() => toggleVideoSaved(video._id)}
-                    >
-                      {isSaved ? (
-                        <LuBookmarkCheck className="inline-icon" aria-hidden="true" />
-                      ) : (
-                        <LuBookmark className="inline-icon" aria-hidden="true" />
-                      )}
-                      <span>{isSaved ? "Salva" : "Salvar"}</span>
-                    </button>
-                  </div>
-                </li>
-              );
-            })}
+            {filteredItems.map((video) => renderVideoItem(video))}
           </ul>
+        </div>
+      )}
+
+      {loadStatus === "ready" && activeView === "especificos" && (
+        <div className="video-specific-sections">
+          {mathGroups.map(({ meta, videos }) => (
+            <section
+              key={meta.slug}
+              className="video-specific-group"
+              aria-labelledby={`video-topic-${meta.slug}`}
+            >
+              <div className="video-specific-head">
+                <div>
+                  <h2 id={`video-topic-${meta.slug}`} className="section-heading">
+                    {meta.label}
+                  </h2>
+                  <p className="topic-videos-lead">{meta.description}</p>
+                </div>
+                <div className="video-specific-links">
+                  <Link
+                    to={`/atividades/matematica/mistos?topic=${meta.slug}`}
+                    className="btn-exam-link"
+                  >
+                    Questões autorais
+                  </Link>
+                  <Link
+                    to={`/atividades/matematica/conteudos/${meta.slug}`}
+                    className="btn-exam-link"
+                  >
+                    Questões oficiais
+                  </Link>
+                </div>
+              </div>
+
+              {videos.length > 0 ? (
+                <ul className="video-lesson-list">
+                  {videos.map((video) => renderVideoItem(video))}
+                </ul>
+              ) : (
+                <p className="topic-videos-note">
+                  Novos cursos gratuitos para {meta.label} serão adicionados em breve.
+                </p>
+              )}
+            </section>
+          ))}
         </div>
       )}
 

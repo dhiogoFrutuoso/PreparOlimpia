@@ -64,16 +64,20 @@ export function OlimpiadasAtividadesPage() {
           { label: "Início", to: "/" },
           { label: "Atividades", to: "/atividades" },
           { label: "Matemática", to: "/atividades/matematica" },
-          { label: "Olimpíadas específicas" },
+          { label: "Questões autorais", to: "/atividades/matematica/autorais" },
+          { label: "Inspiradas nas olimpíadas" },
         ]}
       />
 
       <header className="page-intro">
+        <span className="origin-badge origin-author">
+          Questões autorais inspiradas · não são cópias de provas oficiais
+        </span>
         <h1 id="mat-olimp-title">Questões por Olimpíada</h1>
         <p>
-          Escolha uma competição para abrir o banco de questões já filtrado no
-          estilo daquela prova, ou vá direto para o guia e as provas antigas
-          oficiais.
+          Questões inéditas criadas no estilo de cada competição (separadas das
+          provas oficiais). Use o botão de provas oficiais se quiser consultar
+          os cadernos originais dos organizadores.
         </p>
       </header>
 
@@ -92,7 +96,7 @@ export function OlimpiadasAtividadesPage() {
                   to={`/atividades/matematica/mistos?olympiad=${item.slug}`}
                   className="btn-gold"
                 >
-                  <span>Abrir questões de {item.name}</span>
+                  <span>Autorais no estilo {item.name}</span>
                   <LuArrowRight className="inline-icon" aria-hidden="true" />
                 </Link>
                 <Link

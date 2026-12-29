@@ -136,41 +136,71 @@ export const OLIMPIADAS_ASTRONOMIA_ITEMS: NavItem[] = [
 
 export const ATIVIDADES_MATEMATICA_ITEMS: NavItem[] = [
   {
-    label: "Conteúdos específicos",
-    to: "/atividades/matematica/conteudos",
+    label: "Questões oficiais",
+    to: "/atividades/matematica/oficiais",
     description:
-      "Álgebra, Geometria, Combinatória, Lógica, Teoria dos Números e Probabilidade.",
+      "Provas e questões oficiais de olimpíadas organizadas por conteúdos específicos ou em modo misto, com links diretos aos PDFs oficiais.",
+    icon: "fileCheck",
+  },
+  {
+    label: "Questões autorais",
+    to: "/atividades/matematica/autorais",
+    description:
+      "Questões inéditas criadas pelo PreparOlímpia — separadas das provas oficiais — por conteúdos ou inspiradas nas olimpíadas (base dos simulados).",
     icon: "layers",
-  },
-  {
-    label: "Mistos",
-    to: "/atividades/matematica/mistos",
-    description: "Banco de questões autorais combinando diferentes temas e dificuldades.",
-    icon: "shuffle",
-  },
-  {
-    label: "Olimpíadas específicas",
-    to: "/atividades/matematica/olimpiadas",
-    description: "Listas e questões inspiradas no estilo de Mandacaru, Canguru, OBMEP e OBM.",
-    icon: "target",
   },
   {
     label: "ENEM",
     to: "/atividades/matematica/enem",
-    description: "Treino de Matemática direcionado ao formato e competências do ENEM.",
+    description:
+      "Questões autorais no estilo do ENEM e links diretos para provas e gabaritos oficiais do INEP.",
     icon: "graduation",
   },
   {
     label: "Vestibulares",
     to: "/atividades/matematica/vestibulares",
-    description: "Exercícios de Matemática no estilo dos principais vestibulares do país.",
-    icon: "fileCheck",
+    description: "Questões autorais de Matemática no estilo dos principais vestibulares.",
+    icon: "book",
   },
   {
     label: "Concursos",
     to: "/atividades/matematica/concursos",
-    description: "Questões de Matemática e raciocínio lógico voltadas para concursos.",
+    description: "Questões autorais de Matemática e raciocínio lógico voltadas para concursos.",
     icon: "briefcase",
+  },
+];
+
+export const MATEMATICA_OFICIAIS_ITEMS: NavItem[] = [
+  {
+    label: "Conteúdos específicos oficiais",
+    to: "/atividades/matematica/conteudos",
+    description:
+      "Questões oficiais mapeadas em Álgebra, Geometria, Combinatória, Teoria dos Números, Raciocínio Lógico e Probabilidade.",
+    icon: "layers",
+  },
+  {
+    label: "Mistos oficiais",
+    to: "/atividades/matematica/oficiais/mistos",
+    description:
+      "Todas as questões oficiais reunidas em um único índice com filtros livres por olimpíada, ano, nível, fase, tema e dificuldade.",
+    icon: "shuffle",
+  },
+];
+
+export const MATEMATICA_AUTORAIS_ITEMS: NavItem[] = [
+  {
+    label: "Questões autorais por conteúdos",
+    to: "/atividades/matematica/mistos",
+    description:
+      "Lista interativa de questões autorais por conteúdo de Matemática ou mistas, com correção imediata, dicas e solução comentada.",
+    icon: "shuffle",
+  },
+  {
+    label: "Inspiradas nas olimpíadas",
+    to: "/atividades/matematica/olimpiadas",
+    description:
+      "Questões autorais inspiradas no estilo das provas oficiais de Mandacaru, Canguru, OBMEP, OBM, Cactus e OMIF.",
+    icon: "target",
   },
 ];
 
@@ -195,13 +225,15 @@ export const ATIVIDADES_EXTRAS_ITEMS: NavItem[] = [
   {
     label: "Simulados",
     to: "/atividades/simulados",
-    description: "Treinos cronometrados para testar ritmo e estratégia de prova.",
+    description:
+      "Treinos cronometrados montados exclusivamente com questões autorais.",
     icon: "clock",
   },
   {
     label: "Videoaulas e cursos",
     to: "/atividades/videoaulas",
-    description: "Curadoria de aulas e cursos gratuitos organizados por tema.",
+    description:
+      "Cursos públicos do YouTube e plataformas oficiais gratuitos por tema, com créditos e fontes.",
     icon: "play",
   },
 ];
@@ -466,7 +498,7 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         label: "Matemática",
         to: "/atividades/matematica",
-        description: "Conteúdos, mistos, olimpíadas, ENEM, vestibulares e concursos.",
+        description: "Questões oficiais, questões autorais, ENEM, vestibulares e concursos.",
         icon: "calculator",
       },
       {

@@ -13,12 +13,33 @@ function extractOrigin(raw: string | undefined): string | null {
   }
 }
 
+function getExpectedProtocol(req: Request): "http:" | "https:" {
+  const forwardedProto = req.headers["x-forwarded-proto"];
+  if (typeof forwardedProto === "string" && forwardedProto.trim()) {
+    const first = forwardedProto.split(",")[0].trim().toLowerCase();
+    if (first === "https") return "https:";
+    if (first === "http") return "http:";
+  }
+
+  if (req.protocol === "https") return "https:";
+  if (req.protocol === "http") return "http:";
+  return req.secure ? "https:" : "http:";
+}
+
 function isSameHostOrigin(origin: string, req: Request): boolean {
   const host = req.headers["x-forwarded-host"] || req.headers.host;
   if (!host || typeof host !== "string") return false;
   try {
     const parsed = new URL(origin);
-    return parsed.host === host.split(",")[0].trim();
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return false;
+    }
+    const expectedHost = host.split(",")[0].trim().toLowerCase();
+    const expectedProtocol = getExpectedProtocol(req);
+    return (
+      parsed.protocol === expectedProtocol &&
+      parsed.host.toLowerCase() === expectedHost
+    );
   } catch {
     return false;
   }

@@ -2,6 +2,14 @@ import { Router } from "express";
 import mongoose from "mongoose";
 import { z } from "zod";
 import {
+  computeSeedExamFacets,
+  findSeedExamQuestionById,
+  getSeedExamQuestionsSummary,
+  hasLiveDatabase,
+  querySeedExamQuestions,
+} from "../lib/seedCatalogFallback.js";
+import { sanitizeText } from "../lib/security.js";
+import {
   requireAuth,
   requireDatabase,
   requireRole,
@@ -367,7 +375,7 @@ async function computeExamQuestionFacets(parsed: ParsedExamQuestionFilters) {
   };
 }
 
-examQuestionsRouter.get("/summary", requireDatabase, async (req, res) => {
+examQuestionsRouter.get("/summary", async (req, res) => {
   const parsedAreas = parseAreaList(req.query.area);
   if (!parsedAreas.ok) {
     res.status(400).json({ error: parsedAreas.error });
@@ -376,6 +384,11 @@ examQuestionsRouter.get("/summary", requireDatabase, async (req, res) => {
 
   const requestedAreas =
     parsedAreas.areas.length > 0 ? parsedAreas.areas : ["matematica"];
+
+  if (!(await hasLiveDatabase())) {
+    res.json(getSeedExamQuestionsSummary(requestedAreas));
+    return;
+  }
   const areaClause = buildAreaMatchClause(requestedAreas);
   const matchFilter: Record<string, unknown> = areaClause
     ? { $and: [{ published: true }, areaClause] }
@@ -406,10 +419,15 @@ examQuestionsRouter.get("/summary", requireDatabase, async (req, res) => {
   res.json({ counts, total });
 });
 
-examQuestionsRouter.get("/facets", requireDatabase, async (req, res) => {
+examQuestionsRouter.get("/facets", async (req, res) => {
   const parsed = parseExamQuestionFilters(req.query as Record<string, unknown>);
   if (!parsed.ok) {
     res.status(400).json({ error: parsed.error });
+    return;
+  }
+
+  if (!(await hasLiveDatabase())) {
+    res.json(computeSeedExamFacets(parsed.data));
     return;
   }
 
@@ -417,7 +435,7 @@ examQuestionsRouter.get("/facets", requireDatabase, async (req, res) => {
   res.json(facetData);
 });
 
-examQuestionsRouter.get("/", requireDatabase, async (req, res) => {
+examQuestionsRouter.get("/", async (req, res) => {
   const parsed = parseExamQuestionFilters(req.query as Record<string, unknown>);
   if (!parsed.ok) {
     res.status(400).json({ error: parsed.error });
@@ -427,6 +445,11 @@ examQuestionsRouter.get("/", requireDatabase, async (req, res) => {
   const rawLimit = Number(req.query.limit);
   const limit =
     Number.isInteger(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 500) : 200;
+
+  if (!(await hasLiveDatabase())) {
+    res.json(querySeedExamQuestions(parsed.data, limit));
+    return;
+  }
 
   const filter = buildMatchFilter(parsed.data);
 
@@ -447,10 +470,20 @@ examQuestionsRouter.get("/", requireDatabase, async (req, res) => {
   });
 });
 
-examQuestionsRouter.get("/:id", requireDatabase, async (req, res) => {
+examQuestionsRouter.get("/:id", async (req, res) => {
   const id = String(req.params.id);
   if (!mongoose.isValidObjectId(id)) {
     res.status(400).json({ error: "ID inválido." });
+    return;
+  }
+
+  if (!(await hasLiveDatabase())) {
+    const seedItem = findSeedExamQuestionById(id);
+    if (!seedItem) {
+      res.status(404).json({ error: "Questão mapeada não encontrada." });
+      return;
+    }
+    res.json(seedItem);
     return;
   }
 
@@ -484,9 +517,22 @@ examQuestionsRouter.post(
       return;
     }
 
+    const cleanTitle = sanitizeText(rest.title);
+    const cleanPhase = sanitizeText(rest.phase);
+    const cleanLevel = sanitizeText(rest.level);
+    if (cleanTitle.length < 3 || !cleanPhase || !cleanLevel) {
+      res.status(400).json({ error: "Título, fase e nível válidos são obrigatórios." });
+      return;
+    }
+
     try {
       const created = await ExamQuestionTag.create({
         ...rest,
+        title: cleanTitle,
+        summary: sanitizeText(rest.summary),
+        phase: cleanPhase,
+        level: cleanLevel,
+        subtopics: rest.subtopics.map((s) => sanitizeText(s)).filter(Boolean),
         pastExamId: pastExamId || null,
       });
       res.status(201).json(created);
@@ -529,6 +575,28 @@ examQuestionsRouter.patch(
         return;
       }
       payload.pastExamId = pid || null;
+    }
+    for (const field of ["title", "summary", "phase", "level"] as const) {
+      if (typeof payload[field] === "string") {
+        payload[field] = sanitizeText(payload[field] as string);
+      }
+    }
+    if (typeof payload.title === "string" && payload.title.length < 3) {
+      res.status(400).json({ error: "Título inválido após sanitização." });
+      return;
+    }
+    if (typeof payload.phase === "string" && payload.phase.length < 1) {
+      res.status(400).json({ error: "Fase inválida após sanitização." });
+      return;
+    }
+    if (typeof payload.level === "string" && payload.level.length < 1) {
+      res.status(400).json({ error: "Nível inválido após sanitização." });
+      return;
+    }
+    if (Array.isArray(payload.subtopics)) {
+      payload.subtopics = (payload.subtopics as string[])
+        .map((s) => sanitizeText(s))
+        .filter(Boolean);
     }
 
     const updated = await ExamQuestionTag.findByIdAndUpdate(id, payload, {

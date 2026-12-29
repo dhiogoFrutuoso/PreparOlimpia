@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { OLYMPIADS } from "../data/olympiads.js";
-import { requireDatabase } from "../middleware/auth.js";
+import { hasLiveDatabase, querySeedPastExams } from "../lib/seedCatalogFallback.js";
 import { PAST_EXAM_OLYMPIADS, PastExam, type PastExamOlympiad } from "../models/PastExam.js";
 
 export const olympiadsRouter = Router();
@@ -13,7 +13,7 @@ olympiadsRouter.get("/", (_req, res) => {
   res.json({ items: OLYMPIADS });
 });
 
-olympiadsRouter.get("/:slug/exams", requireDatabase, async (req, res) => {
+olympiadsRouter.get("/:slug/exams", async (req, res) => {
   const slug = String(req.params.slug).trim().toLowerCase();
   if (!isValidPastExamSlug(slug)) {
     res.status(404).json({ error: "Olimpíada não encontrada." });
@@ -23,21 +23,39 @@ olympiadsRouter.get("/:slug/exams", requireDatabase, async (req, res) => {
   const baseFilter = { olympiad: slug, published: true };
   const filter: Record<string, unknown> = { ...baseFilter };
 
+  let yearParam: number | undefined;
+  let levelParam: string | undefined;
+  let phaseParam: string | undefined;
+
   if (typeof req.query.year === "string" && req.query.year.trim()) {
     const parsedYear = Number(req.query.year.trim());
     if (!Number.isInteger(parsedYear) || parsedYear < 1979 || parsedYear > 2100) {
       res.status(400).json({ error: "Ano inválido." });
       return;
     }
+    yearParam = parsedYear;
     filter.year = parsedYear;
   }
 
   if (typeof req.query.level === "string" && req.query.level.trim()) {
-    filter.level = req.query.level.trim();
+    levelParam = req.query.level.trim();
+    filter.level = levelParam;
   }
 
   if (typeof req.query.phase === "string" && req.query.phase.trim()) {
-    filter.phase = req.query.phase.trim();
+    phaseParam = req.query.phase.trim();
+    filter.phase = phaseParam;
+  }
+
+  if (!(await hasLiveDatabase())) {
+    res.json(
+      querySeedPastExams(slug, {
+        year: yearParam,
+        level: levelParam,
+        phase: phaseParam,
+      })
+    );
+    return;
   }
 
   const [items, years, levels, phases] = await Promise.all([

@@ -9,6 +9,11 @@ import {
   type ScoredAnswerEntry,
 } from "../lib/simuladoSchemas.js";
 import {
+  hasLiveDatabase,
+  querySeedSimuladoQuestions,
+  scoreSeedSimuladoSubmission,
+} from "../lib/seedCatalogFallback.js";
+import {
   requireAuth,
   requireDatabase,
   type AuthenticatedRequest,
@@ -111,14 +116,20 @@ async function scoreSimuladoSubmission(data: {
   return { scoredAnswers, review };
 }
 
-// Public endpoint to assemble a timed simulado from published multiple-choice questions
-simuladosRouter.get("/questions", requireDatabase, async (req, res) => {
+// Public endpoint to assemble a timed simulado from published ORIGINAL multiple-choice questions
+simuladosRouter.get("/questions", async (req, res) => {
   const filter: Record<string, unknown> = {
     published: true,
+    isOriginal: { $ne: false },
     type: "multipla_escolha",
     correctOption: { $exists: true, $nin: ["", null] },
     ...NOT_DELETED_CLAUSE,
   };
+
+  let olympiadParam: string | undefined;
+  let topicParam: string | undefined;
+  let levelParam: string | undefined;
+  let difficultyParam: string | undefined;
 
   if (typeof req.query.olympiad === "string" && req.query.olympiad.trim()) {
     const olympiad = req.query.olympiad.trim().toLowerCase();
@@ -126,17 +137,20 @@ simuladosRouter.get("/questions", requireDatabase, async (req, res) => {
       res.status(400).json({ error: "Olimpíada inválida." });
       return;
     }
+    olympiadParam = olympiad;
     if (olympiad !== "misto") {
       filter.olympiad = olympiad;
     }
   }
 
   if (typeof req.query.topic === "string" && req.query.topic.trim()) {
-    filter.topic = sanitizeText(req.query.topic).slice(0, 80);
+    topicParam = sanitizeText(req.query.topic).slice(0, 80);
+    filter.topic = topicParam;
   }
 
   if (typeof req.query.level === "string" && req.query.level.trim()) {
-    filter.level = sanitizeText(req.query.level).slice(0, 60);
+    levelParam = sanitizeText(req.query.level).slice(0, 60);
+    filter.level = levelParam;
   }
 
   if (typeof req.query.difficulty === "string" && req.query.difficulty.trim()) {
@@ -148,6 +162,7 @@ simuladosRouter.get("/questions", requireDatabase, async (req, res) => {
       res.status(400).json({ error: "Dificuldade inválida." });
       return;
     }
+    difficultyParam = difficulty;
     if (difficulty !== "todas") {
       filter.difficulty = difficulty;
     }
@@ -156,6 +171,19 @@ simuladosRouter.get("/questions", requireDatabase, async (req, res) => {
   const count = parsePositiveInt(req.query.count, 5, 1, 30);
   if (count === null) {
     res.status(400).json({ error: "Quantidade de questões inválida (1 a 30)." });
+    return;
+  }
+
+  if (!(await hasLiveDatabase())) {
+    res.json(
+      querySeedSimuladoQuestions({
+        olympiad: olympiadParam,
+        topic: topicParam,
+        level: levelParam,
+        difficulty: difficultyParam,
+        count,
+      })
+    );
     return;
   }
 
@@ -186,7 +214,6 @@ simuladosRouter.get("/questions", requireDatabase, async (req, res) => {
 simuladosRouter.post(
   "/grade",
   apiWriteLimiter,
-  requireDatabase,
   async (req, res) => {
     const parsed = submitSimuladoAttemptSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -196,7 +223,9 @@ simuladosRouter.post(
       return;
     }
 
-    const { scoredAnswers, review } = await scoreSimuladoSubmission(parsed.data);
+    const { scoredAnswers, review } = (await hasLiveDatabase())
+      ? await scoreSimuladoSubmission(parsed.data)
+      : scoreSeedSimuladoSubmission(parsed.data);
 
     if (scoredAnswers.length === 0) {
       res.status(400).json({

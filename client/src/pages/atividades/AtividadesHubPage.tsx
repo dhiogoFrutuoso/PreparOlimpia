@@ -24,7 +24,7 @@ export function AtividadesHubPage() {
             to="/atividades/matematica"
             eyebrow="Foco principal"
             title="Matemática"
-            description="Conteúdos específicos, questões mistas, olimpíadas específicas, ENEM, vestibulares e concursos."
+            description="Questões oficiais (por conteúdo ou mistas), questões autorais (por conteúdo ou inspiradas em olimpíadas), ENEM, vestibulares e concursos."
             icon="calculator"
             ctaLabel="Ver subcategorias"
           />

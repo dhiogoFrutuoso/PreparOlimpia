@@ -17,10 +17,12 @@ import {
 } from "react-icons/lu";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Breadcrumb } from "../../components/layout/Breadcrumb";
+import { VideoPlayerEmbed } from "../../components/videos/VideoPlayerEmbed";
 import { MATEMATICA_TOPICOS } from "../../config/navigation";
 import { useAuth } from "../../context/AuthContext";
 import { MATH_TOPIC_GUIDES } from "../../data/topicGuides";
 import { api } from "../../lib/api";
+import { getYouTubeEmbedInfo } from "../../lib/youtube";
 import type {
   ExamFacetOption,
   ExamQuestionFacets,
@@ -146,6 +148,7 @@ export function ConteudoTopicPage() {
   const [videosStatus, setVideosStatus] = useState<"loading" | "ready" | "error">(
     "loading"
   );
+  const [openVideoPlayers, setOpenVideoPlayers] = useState<Record<string, boolean>>({});
 
   const selectedOlympiads = useMemo(
     () => parseParamList(searchParams.get("olympiad")).map((v) => v.toLowerCase()),
@@ -486,12 +489,16 @@ export function ConteudoTopicPage() {
           { label: "Início", to: "/" },
           { label: "Atividades", to: "/atividades" },
           { label: "Matemática", to: "/atividades/matematica" },
+          { label: "Questões oficiais", to: "/atividades/matematica/oficiais" },
           { label: "Conteúdos específicos", to: "/atividades/matematica/conteudos" },
           { label: topicMeta.label },
         ]}
       />
 
       <header className="page-intro">
+        <span className="origin-badge origin-official">
+          Acervo oficial · questões mapeadas de provas oficiais
+        </span>
         <h1 id="topic-title">{topicMeta.label}</h1>
         <p>{topicMeta.description}</p>
       </header>
@@ -820,6 +827,8 @@ export function ConteudoTopicPage() {
               const prog = getVideoProgress(video._id);
               const isWatched = Boolean(prog?.watched);
               const isSaved = Boolean(prog?.saved);
+              const embedInfo = getYouTubeEmbedInfo(video.url);
+              const isPlayerOpen = Boolean(openVideoPlayers[video._id]);
               return (
                 <li key={video._id} className="topic-video-item">
                   <div className="video-lesson-meta">
@@ -836,17 +845,50 @@ export function ConteudoTopicPage() {
                   </div>
                   <h3>{video.title}</h3>
                   <p className="video-author-credit">
-                    Crédito: <strong>{video.author}</strong>
+                    Crédito:{" "}
+                    {video.authorUrl ? (
+                      <a
+                        href={video.authorUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="legal-inline-link"
+                      >
+                        {video.author}
+                      </a>
+                    ) : (
+                      <strong>{video.author}</strong>
+                    )}
                   </p>
                   <div className="video-lesson-actions">
+                    {embedInfo && (
+                      <button
+                        type="button"
+                        className="btn-exam-primary"
+                        aria-expanded={isPlayerOpen}
+                        onClick={() =>
+                          setOpenVideoPlayers((prev) => ({
+                            ...prev,
+                            [video._id]: !prev[video._id],
+                          }))
+                        }
+                      >
+                        {isPlayerOpen ? (
+                          <LuX className="inline-icon" aria-hidden="true" />
+                        ) : (
+                          <LuPlay className="inline-icon" aria-hidden="true" />
+                        )}
+                        <span>{isPlayerOpen ? "Ocultar player" : "Assistir no site"}</span>
+                      </button>
+                    )}
                     <a
                       href={video.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="btn-exam-primary"
+                      className={embedInfo ? "btn-exam-secondary" : "btn-exam-primary"}
                     >
-                      <LuPlay className="inline-icon" aria-hidden="true" />
-                      <span>Abrir aula</span>
+                      {!embedInfo && <LuPlay className="inline-icon" aria-hidden="true" />}
+                      <span>{embedInfo ? "Abrir no YouTube" : "Abrir aula oficial"}</span>
+                      <LuExternalLink className="inline-icon" aria-hidden="true" />
                     </a>
                     <button
                       type="button"
@@ -871,6 +913,21 @@ export function ConteudoTopicPage() {
                       <span>{isSaved ? "Salva" : "Salvar"}</span>
                     </button>
                   </div>
+                  {embedInfo && isPlayerOpen && (
+                    <VideoPlayerEmbed
+                      title={video.title}
+                      author={video.author}
+                      authorUrl={video.authorUrl}
+                      sourceUrl={video.url}
+                      embed={embedInfo}
+                      onClose={() =>
+                        setOpenVideoPlayers((prev) => ({
+                          ...prev,
+                          [video._id]: false,
+                        }))
+                      }
+                    />
+                  )}
                 </li>
               );
             })}
