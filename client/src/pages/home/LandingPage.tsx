@@ -1,13 +1,4 @@
-import {
-  LuArrowDown,
-  LuArrowRight,
-  LuBookOpen,
-  LuClock,
-  LuCompass,
-  LuPlay,
-  LuRocket,
-  LuTrophy,
-} from "react-icons/lu";
+import { LuArrowDown, LuArrowRight } from "react-icons/lu";
 import { Link } from "react-router-dom";
 import { BrandLogo } from "../../components/BrandLogo";
 
@@ -22,89 +13,65 @@ const FLOATING_FORMULAS = [
 
 const SHOWCASE_FEATURES = [
   {
-    title: "TRILHAS DE ESTUDO",
-    kicker: "PLANOS ANUAIS",
-    image: "/art/track-obmep.jpg",
+    title: "Trilhas de Estudo",
+    kicker: "Planos anuais por módulos",
+    image: "/photos/trilhas.jpg",
     description:
-      "Rotas completas separadas por módulos e semanas para OBMEP, Mandacaru, Canguru, OBM, OBA e OBAFOG, com acompanhamento de progresso e selos.",
-    cta: "Explorar trilhas",
+      "Rotas completas separadas por módulos e semanas para OBMEP, Mandacaru, Canguru, OBM, OBA e OBAFOG, com acompanhamento de metas e selos.",
+    cta: "Ver trilhas",
     to: "/trilhas/todas",
-    icon: LuCompass,
   },
   {
-    title: "ATIVIDADES E QUESTÕES",
-    kicker: "BANCO AUTORAL · ENEM · VESTIBULARES",
-    image: "/art/track-canguru.jpg",
+    title: "Atividades e Questões",
+    kicker: "Banco autoral · ENEM · Vestibulares · Concursos",
+    image: "/photos/atividades.jpg",
     description:
-      "Resolva questões autorais interativas com fórmulas em KaTeX, dicas sob demanda e resoluções comentadas por tema, competição, ENEM ou concursos.",
+      "Questões inéditas comentadas com fórmulas matemáticas, dicas sob demanda e filtros por assunto, olimpíada, ENEM, vestibulares e concursos.",
     cta: "Abrir atividades",
     to: "/atividades",
-    icon: LuBookOpen,
   },
   {
-    title: "SIMULADOS CRONOMETRADOS",
-    kicker: "RITMO REAL DE PROVA",
-    image: "/art/track-obm.jpg",
+    title: "Simulados Cronometrados",
+    kicker: "Treino no ritmo de prova",
+    image: "/photos/simulados.jpg",
     description:
-      "Monte simulados personalizados por olimpíada ou mistos, controle o tempo regressivo e confira seu desempenho detalhado por tema e dificuldade.",
+      "Monte simulados por competição ou mistos, controle o cronômetro regressivo e analise seu aproveitamento por tema e dificuldade.",
     cta: "Montar simulado",
     to: "/atividades/simulados",
-    icon: LuClock,
   },
   {
-    title: "VIDEOAULAS E CURSOS ONLINE",
-    kicker: "CURADORIA GRATUITA",
-    image: "/art/track-mandacaru.jpg",
+    title: "Videoaulas e Cursos Online",
+    kicker: "Recomendações gratuitas",
+    image: "/photos/videoaulas.jpg",
     description:
-      "Recomendações organizadas de videoaulas e cursos externos gratuitos (Portal da OBMEP, YouTube e Khan Academy) filtráveis por assunto e duração.",
+      "Curadoria de aulas e cursos externos gratuitos (Portal da OBMEP, YouTube e Khan Academy) filtráveis por conteúdo, nível e duração.",
     cta: "Ver videoaulas",
     to: "/atividades/videoaulas",
-    icon: LuPlay,
   },
   {
-    title: "OLIMPÍADAS E PROVAS OFICIAIS",
-    kicker: "8 COMPETIÇÕES CATALOGADAS",
-    image: "/art/hero-mathmagic.jpg",
+    title: "Olimpíadas e Provas Oficiais",
+    kicker: "8 competições organizadas",
+    image: "/photos/olimpiadas.jpg",
     description:
       "Guias claros de níveis e links diretos para os portais oficiais de provas antigas e gabaritos de Mandacaru, Canguru, OBMEP, OBM, Cactus e OMIF.",
     cta: "Ver olimpíadas",
     to: "/olimpiadas",
-    icon: LuTrophy,
   },
   {
-    title: "ASTRONOMIA E FOGUETES",
-    kicker: "OBA & OBAFOG",
-    image: "/art/track-oba.jpg",
+    title: "Astronomia e Foguetes",
+    kicker: "OBA e OBAFOG",
+    image: "/photos/astronomia.jpg",
     description:
-      "Estude os 6 blocos do edital da OBA por subtópico e acesse cursos práticos separados da OBAFOG sobre segurança, construção de foguetes e pontuação.",
+      "Tópicos do edital da OBA com filtros por subtópico e cursos práticos separados da OBAFOG sobre segurança, construção de foguetes e pontuação.",
     cta: "Abrir Astronomia",
     to: "/atividades/astronomia",
-    icon: LuRocket,
-  },
-];
-
-const TIMELINE_PILLARS = [
-  {
-    side: "left",
-    title: "100% Gratuito e Sem Fins Lucrativos",
-    body: "O PreparOlímpia é uma iniciativa educacional independente e sem fins lucrativos. Nenhum conteúdo é vendido, trancado atrás de assinaturas ou poluído com anúncios — o único objetivo é ajudar estudantes a evoluírem de verdade.",
-  },
-  {
-    side: "right",
-    title: "Curadoria Oficial e Banco Autoral",
-    body: "Seguimos rigorosamente o respeito aos direitos autorais: nunca hospedamos PDFs de terceiros. Todas as provas antigas apontam diretamente para os portais oficiais das olimpíadas, enquanto as questões interativas e resoluções comentadas são próprias.",
-  },
-  {
-    side: "left",
-    title: "Da Descoberta ao Pódio no Seu Ritmo",
-    body: "Você pode começar a estudar agora mesmo sem criar conta. Se quiser sincronizar seu avanço em trilhas, simulados, questões e metas semanais entre celular e computador, basta criar uma conta gratuita.",
   },
 ];
 
 export function LandingPage() {
   return (
     <div className="koka-landing" aria-labelledby="hero-title">
-      {/* 1. HERO MÁGICO — Logo centralizada + Universo Matemático */}
+      {/* 1. HERO MÁGICO (preservado conforme aprovado na Imagem 2) */}
       <section className="koka-hero">
         <div
           className="koka-hero-bg"
@@ -150,142 +117,136 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* 2. SOBRE — Iniciativa Sem Fins Lucrativos (Timeline Dourada Estilo KokaSouls) */}
-      <section id="sobre" className="koka-section koka-about-section" aria-labelledby="sobre-title">
-        <div className="koka-divider-line" aria-hidden="true" />
-
+      {/* 2. SOBRE A INICIATIVA — Editorial limpo, direto e sem cara de IA */}
+      <section id="sobre" className="landing-clean-section" aria-labelledby="sobre-title">
         <div className="koka-container">
-          <header className="koka-section-header">
-            <h2 id="sobre-title" className="koka-section-title">
-              UMA INICIATIVA <span className="koka-gold">SEM FINS LUCRATIVOS</span>
-            </h2>
-            <p className="koka-section-lead">
-              Feita para tornar a preparação para olimpíadas de Matemática,
-              Astronomia e Foguetes clara, organizada e acessível para qualquer
-              estudante.
+          <div className="landing-about-grid">
+            <div className="landing-about-lead">
+              <h2 id="sobre-title">
+                Iniciativa gratuita e sem fins lucrativos
+              </h2>
+              <p>
+                O PreparOlímpia existe com um objetivo direto: organizar o
+                estudo de estudantes do Ensino Fundamental e Médio que querem
+                participar de olimpíadas de Matemática, Astronomia e Foguetes —
+                além de aproveitar essa base no ENEM, vestibulares e concursos.
+              </p>
+              <p>
+                Não há mensalidades, planos pagos, venda de apostilas nem
+                anúncios invasivos. Todo o acesso é aberto.
+              </p>
+            </div>
+
+            <ul className="landing-principles-list">
+              <li>
+                <strong>100% gratuito, sem fins comerciais</strong>
+                <p>
+                  Qualquer estudante pode estudar trilhas, questões e simulados
+                  sem pagar nada e sem precisar de cadastro prévio.
+                </p>
+              </li>
+              <li>
+                <strong>Links oficiais e respeito aos direitos autorais</strong>
+                <p>
+                  Não hospedamos PDFs de terceiros: cada prova antiga leva
+                  diretamente ao portal da olimpíada organizadora. O banco de
+                  questões da plataforma é autoral.
+                </p>
+              </li>
+              <li>
+                <strong>Progresso salvo no seu ritmo</strong>
+                <p>
+                  Seu avanço fica salvo no navegador automaticamente. Criar uma
+                  conta gratuita é opcional e serve só para sincronizar entre
+                  celular e computador.
+                </p>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. VITRINE — Cards com fotos reais da internet */}
+      <section
+        id="explorar"
+        className="landing-clean-section landing-showcase-band"
+        aria-labelledby="vitrine-title"
+      >
+        <div className="koka-container">
+          <header className="landing-section-head">
+            <h2 id="vitrine-title">O que você encontra no PreparOlímpia</h2>
+            <p>
+              Escolha uma frente de estudo para começar agora mesmo.
             </p>
           </header>
 
-          <div className="koka-timeline">
-            {TIMELINE_PILLARS.map((pillar, index) => (
-              <article
-                key={pillar.title}
-                className={`koka-timeline-card is-${pillar.side}`}
-              >
-                <span className="koka-timeline-index tabular-num">
-                  0{index + 1}
-                </span>
-                <h3>{pillar.title}</h3>
-                <p>{pillar.body}</p>
+          <div className="showcase-grid">
+            {SHOWCASE_FEATURES.map((feat) => (
+              <article key={feat.title} className="showcase-card">
+                <div className="showcase-card-media">
+                  <img src={feat.image} alt={feat.title} />
+                </div>
+
+                <div className="showcase-card-body">
+                  <header className="showcase-card-head">
+                    <h3>{feat.title}</h3>
+                    <p className="showcase-card-kicker">{feat.kicker}</p>
+                  </header>
+
+                  <div className="showcase-card-box">
+                    <p>{feat.description}</p>
+                  </div>
+
+                  <div className="showcase-card-footer">
+                    <Link to={feat.to} className="showcase-card-btn">
+                      <span>{feat.cta}</span>
+                      <LuArrowRight className="inline-icon" aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 3. VITRINE — Cards do Que Tem no Site (Fundo Cósmico + Estilo Imagem 3) */}
-      <section
-        id="explorar"
-        className="koka-section koka-showcase-section"
-        aria-labelledby="vitrine-title"
-      >
-        <div
-          className="koka-showcase-bg"
-          style={{ backgroundImage: 'url("/art/cosmos-showcase.jpg")' }}
-          aria-hidden="true"
-        />
-        <div className="koka-showcase-overlay" aria-hidden="true" />
-
-        <div className="koka-container koka-showcase-inner">
-          <header className="koka-section-header">
-            <h2 id="vitrine-title" className="koka-section-title">
-              TUDO O QUE VOCÊ ENCONTRA NO{" "}
-              <span className="koka-gold">PREPAROLÍMPIA</span>
-            </h2>
-            <p className="koka-section-lead">
-              Escolha por onde começar: trilhas guiadas, questões interativas,
-              simulados, videoaulas gratuitas ou provas oficiais.
-            </p>
-          </header>
-
-          <div className="showcase-grid">
-            {SHOWCASE_FEATURES.map((feat) => {
-              const Icon = feat.icon;
-              return (
-                <article key={feat.title} className="showcase-card">
-                  <div className="showcase-card-media">
-                    <img
-                      src={feat.image}
-                      alt={feat.title}
-                    />
-                  </div>
-
-                  <div className="showcase-card-body">
-                    <header className="showcase-card-head">
-                      <h3>{feat.title}</h3>
-                      <p className="showcase-card-kicker">{feat.kicker}</p>
-                    </header>
-
-                    <div className="showcase-card-box">
-                      <p>{feat.description}</p>
-                    </div>
-
-                    <div className="showcase-card-footer">
-                      <Link to={feat.to} className="showcase-card-btn">
-                        <span>{feat.cta}</span>
-                        <LuArrowRight className="inline-icon" aria-hidden="true" />
-                      </Link>
-                      <span className="showcase-card-icon-badge" aria-hidden="true">
-                        <Icon />
-                      </span>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* 4. NÚMEROS REAIS & CHAMADA FINAL */}
-      <section className="koka-section koka-closing-section" aria-labelledby="cta-final-title">
-        <div className="koka-divider-line" aria-hidden="true" />
-
+      {/* 4. NÚMEROS E CHAMADA FINAL — Direto e sóbrio */}
+      <section className="landing-clean-section" aria-labelledby="cta-final-title">
         <div className="koka-container">
-          <div className="koka-stats-bar tabular-num">
-            <div className="koka-stat">
+          <div className="landing-numbers-row tabular-num">
+            <div>
               <strong>8</strong>
               <span>Competições organizadas</span>
             </div>
-            <div className="koka-stat">
+            <div>
               <strong>445+</strong>
               <span>Provas oficiais catalogadas</span>
             </div>
-            <div className="koka-stat">
+            <div>
               <strong>6</strong>
               <span>Trilhas anuais em módulos</span>
             </div>
-            <div className="koka-stat">
+            <div>
               <strong>100%</strong>
               <span>Gratuito e sem fins lucrativos</span>
             </div>
           </div>
 
-          <div className="koka-closing-box">
-            <h2 id="cta-final-title" className="koka-section-title">
-              COMECE A ESTUDAR <span className="koka-gold">AGORA MESMO</span>
-            </h2>
-            <p className="koka-section-lead">
-              Explore as olimpíadas e atividades livremente, ou crie uma conta
-              gratuita para salvar seu histórico e suas metas semanais.
-            </p>
-            <div className="koka-hero-actions">
-              <Link to="/olimpiadas" className="koka-btn-primary">
+          <div className="landing-closing-row">
+            <div>
+              <h2 id="cta-final-title">Comece a estudar hoje, sem cadastro.</h2>
+              <p>
+                Explore olimpíadas, trilhas e questões livremente ou crie uma
+                conta gratuita para manter seu progresso salvo em qualquer aparelho.
+              </p>
+            </div>
+            <div className="landing-closing-actions">
+              <Link to="/olimpiadas" className="btn-gold">
                 <span>Explorar Olimpíadas</span>
                 <LuArrowRight className="inline-icon" aria-hidden="true" />
               </Link>
-              <Link to="/entrar" className="koka-btn-ghost">
-                <span>Criar conta gratuita</span>
+              <Link to="/entrar" className="btn-outline-light">
+                Criar conta gratuita
               </Link>
             </div>
           </div>
