@@ -1,8 +1,7 @@
 import { useMemo } from "react";
-import { LuArrowRight } from "react-icons/lu";
-import { Link } from "react-router-dom";
 import { CategoryCard } from "../../components/common/CategoryCard";
 import { Breadcrumb } from "../../components/layout/Breadcrumb";
+import { TrackShowcaseCard } from "../../components/trilhas/TrackShowcaseCard";
 import { TRILHAS_ITEMS } from "../../config/navigation";
 import { useAuth } from "../../context/AuthContext";
 import { STUDY_TRACKS } from "../../data/studyTracks";
@@ -14,10 +13,15 @@ import {
 } from "../../lib/studyMetrics";
 
 export function TrilhasHubPage() {
-  const { questionProgress, videoProgress, trackProgress, studyActivityDates } =
-    useAuth();
+  const {
+    questionProgress,
+    videoProgress,
+    trackProgress,
+    studyActivityDates,
+    getTrackProgress,
+  } = useAuth();
 
-  const summary = useMemo(() => {
+  const { summary, enrichedTracks } = useMemo(() => {
     const simuladoHistory = loadLocalSimuladoHistory();
     const dates = collectStudyActivityDates({
       questionProgress,
@@ -27,18 +31,23 @@ export function TrilhasHubPage() {
       simuladoHistory,
     });
     const streak = computeStreak(dates);
-    const activeCount = trackProgress.filter((t) => t.status === "active").length;
-    const completedSteps = STUDY_TRACKS.reduce((acc, track) => {
-      const entry = trackProgress.find((t) => t.trackId === track.id);
-      return acc + computeTrackStats(track, entry).completedSteps;
-    }, 0);
+    const enriched = STUDY_TRACKS.map((track) =>
+      computeTrackStats(track, getTrackProgress(track.id))
+    );
+    const completedSteps = enriched.reduce(
+      (acc, item) => acc + item.completedSteps,
+      0
+    );
+
     return {
-      startedCount: trackProgress.length,
-      activeCount,
-      completedSteps,
-      currentStreak: streak.currentStreak,
+      enrichedTracks: enriched,
+      summary: {
+        startedCount: trackProgress.length,
+        completedSteps,
+        currentStreak: streak.currentStreak,
+      },
     };
-  }, [questionProgress, videoProgress, trackProgress, studyActivityDates]);
+  }, [questionProgress, videoProgress, trackProgress, studyActivityDates, getTrackProgress]);
 
   return (
     <section className="view active" aria-labelledby="trilhas-title">
@@ -49,24 +58,10 @@ export function TrilhasHubPage() {
       <header className="page-intro">
         <h1 id="trilhas-title">Trilhas de Estudo</h1>
         <p>
-          Planos anuais divididos em módulos e semanas para manter constância em
-          OBMEP, Mandacaru, Canguru, OBM, OBA e OBAFOG, combinando guia teórico,
-          videoaulas gratuitas, questões autorais e simulados.
+          Escolha uma trilha abaixo para estudar no formato de curso por módulos,
+          ou acompanhe seu painel pessoal e suas metas semanais.
         </p>
       </header>
-
-      <div className="category-grid">
-        {TRILHAS_ITEMS.map((item) => (
-          <CategoryCard
-            key={item.to}
-            to={item.to}
-            title={item.label}
-            description={item.description}
-            icon={item.icon}
-            comingSoon={item.comingSoon}
-          />
-        ))}
-      </div>
 
       <section
         className="question-progress-strip trilhas-hub-summary"
@@ -92,26 +87,33 @@ export function TrilhasHubPage() {
             </strong>
           </div>
         </div>
+      </section>
 
-        <div className="progress-strip-meta">
-          <Link to="/trilhas/todas" className="btn-gold">
-            Explorar catálogo anual
-            <LuArrowRight aria-hidden="true" />
-          </Link>
+      <section className="section-block" aria-labelledby="trilhas-catalogo-heading">
+        <h2 id="trilhas-catalogo-heading" className="section-heading">
+          Escolha sua trilha
+        </h2>
+        <div className="showcase-grid">
+          {enrichedTracks.map((stats) => (
+            <TrackShowcaseCard key={stats.track.id} stats={stats} />
+          ))}
         </div>
       </section>
 
-      <section className="open-section">
-        <h2 className="section-heading">Competições com trilha ativa</h2>
-        <div className="tag-cloud">
-          {STUDY_TRACKS.map((track) => (
-            <Link
-              key={track.id}
-              to={`/trilhas/todas?olympiad=${track.olympiad}`}
-              className="topic-chip"
-            >
-              {track.title.replace(" — Plano Anual", "").replace(" — Plano Prático", "")}
-            </Link>
+      <section className="section-block" aria-labelledby="trilhas-atalhos-heading">
+        <h2 id="trilhas-atalhos-heading" className="section-heading">
+          Gestão e acompanhamento
+        </h2>
+        <div className="category-grid">
+          {TRILHAS_ITEMS.map((item) => (
+            <CategoryCard
+              key={item.to}
+              to={item.to}
+              title={item.label}
+              description={item.description}
+              icon={item.icon}
+              comingSoon={item.comingSoon}
+            />
           ))}
         </div>
       </section>

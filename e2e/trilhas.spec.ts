@@ -39,9 +39,9 @@ test.describe("Etapa 6 — Trilhas de Estudo Anuais, Metas, Streaks e Selos", ()
       page.getByRole("heading", { name: "Todas as Trilhas" })
     ).toBeVisible();
 
-    const obmepRow = page.locator('[data-track-id="obmep-anual"]');
-    await expect(obmepRow).toBeVisible();
-    await obmepRow.click();
+    const obmepCard = page.locator('[data-track-id="obmep-anual"]');
+    await expect(obmepCard).toBeVisible();
+    await obmepCard.getByRole("link", { name: /Abrir trilha|Continuar trilha/i }).click();
     await expect(page).toHaveURL(/\/trilhas\/curso\/obmep-anual$/);
 
     const courseRoot = page.locator('[data-track-id="obmep-anual"]');

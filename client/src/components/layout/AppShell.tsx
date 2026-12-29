@@ -10,6 +10,7 @@ import { TopBar } from "./TopBar";
 export function AppShell() {
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const isLanding = location.pathname === "/";
 
   useEffect(() => {
     const prefersReducedMotion =
@@ -28,25 +29,30 @@ export function AppShell() {
           <Sidebar />
 
           <div className="lxp-workspace">
-            <main id="main-content" className="content-area lxp-main">
+            <main
+              id="main-content"
+              className={`content-area lxp-main${isLanding ? " is-landing" : ""}`}
+            >
               <Outlet />
             </main>
 
             <footer className="site-footer lxp-footer">
-              <div className="footer-top">
-                <Link to="/" className="footer-logo" aria-label="Voltar ao início">
-                  <BrandLogo small light />
-                </Link>
-                <nav className="footer-links" aria-label="Links do rodapé">
-                  <Link to="/sobre">Sobre</Link>
-                  <Link to="/contato">Contato</Link>
-                  <Link to="/privacidade">Privacidade</Link>
-                  <Link to="/termos">Termos</Link>
-                </nav>
+              <div className="lxp-footer-inner">
+                <div className="footer-top">
+                  <Link to="/" className="footer-logo" aria-label="Voltar ao início">
+                    <BrandLogo small light />
+                  </Link>
+                  <nav className="footer-links" aria-label="Links do rodapé">
+                    <Link to="/sobre">Sobre</Link>
+                    <Link to="/contato">Contato</Link>
+                    <Link to="/privacidade">Privacidade</Link>
+                    <Link to="/termos">Termos</Link>
+                  </nav>
+                </div>
+                <p className="footer-note">
+                  Iniciativa educacional gratuita e sem fins lucrativos. Links diretos para portais oficiais: Mandacaru, Canguru de Matemática Brasil, OBMEP/IMPA, OBM, Cactus, OMIF, OBA e OBAFOG.
+                </p>
               </div>
-              <p className="footer-note">
-                Plataforma gratuita de estudo. Links diretos para portais oficiais: Mandacaru, Canguru de Matemática Brasil, OBMEP/IMPA, OBM, Cactus, OMIF, OBA e OBAFOG.
-              </p>
             </footer>
           </div>
         </div>

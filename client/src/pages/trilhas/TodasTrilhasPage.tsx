@@ -1,20 +1,13 @@
 import { useMemo } from "react";
-import { LuArrowRight } from "react-icons/lu";
 import { Link, useSearchParams } from "react-router-dom";
 import { Breadcrumb } from "../../components/layout/Breadcrumb";
+import { TrackShowcaseCard } from "../../components/trilhas/TrackShowcaseCard";
 import { useAuth } from "../../context/AuthContext";
 import { STUDY_TRACKS } from "../../data/studyTracks";
 import { computeTrackStats } from "../../lib/studyMetrics";
 
 type AreaFilter = "todas" | "matematica" | "astronomia";
 type StatusFilter = "todas" | "active" | "paused" | "not_started" | "completed";
-
-const STATUS_LABELS: Record<Exclude<StatusFilter, "todas">, string> = {
-  not_started: "Não iniciada",
-  active: "Em andamento",
-  paused: "Pausada",
-  completed: "Concluída",
-};
 
 export function TodasTrilhasPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -88,8 +81,8 @@ export function TodasTrilhasPage() {
       <header className="page-intro">
         <h1 id="todas-trilhas-title">Todas as Trilhas</h1>
         <p>
-          Escolha uma competição para abrir o curso completo com módulos
-          organizados por etapa.
+          Escolha a trilha que deseja seguir. Cada card mostra a duração
+          aproximada de estudo e abre o curso completo separado por módulos.
         </p>
       </header>
 
@@ -221,52 +214,10 @@ export function TodasTrilhasPage() {
           </button>
         </div>
       ) : (
-        <div className="course-catalog-list">
-          {filteredTracks.map((stats, index) => {
-            const { track, status, completedSteps, totalSteps, percent } = stats;
-            const indexNum = String(index + 1).padStart(2, "0");
-
-            return (
-              <Link
-                key={track.id}
-                to={`/trilhas/curso/${track.id}`}
-                className="course-catalog-row"
-                data-track-id={track.id}
-                data-track-status={status}
-              >
-                <span className="course-row-num tabular-num" aria-hidden="true">
-                  {indexNum}
-                </span>
-
-                <div className="course-row-main">
-                  <div className="course-row-head">
-                    <h2>{track.title}</h2>
-                    {status !== "not_started" && (
-                      <span className={`trilha-status-tag is-${status}`}>
-                        {STATUS_LABELS[status]}
-                      </span>
-                    )}
-                  </div>
-                  <p className="course-row-sub">{track.subtitle}</p>
-                  <div className="course-row-meta tabular-num">
-                    <span>{track.modules.length} módulos</span>
-                    <span>{track.durationWeeks} semanas</span>
-                    <span>{track.levelLabel}</span>
-                    {status !== "not_started" && (
-                      <span>
-                        {completedSteps}/{totalSteps} etapas ({percent}%)
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <span className="course-row-cta">
-                  <span>{status === "not_started" ? "Abrir curso" : "Continuar"}</span>
-                  <LuArrowRight className="inline-icon" aria-hidden="true" />
-                </span>
-              </Link>
-            );
-          })}
+        <div className="showcase-grid">
+          {filteredTracks.map((stats) => (
+            <TrackShowcaseCard key={stats.track.id} stats={stats} />
+          ))}
         </div>
       )}
     </section>

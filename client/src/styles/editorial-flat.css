@@ -1,21 +1,44 @@
 /* ==========================================================================
-   PreparOlímpia — Layout Full-Screen Estilo Ada Tech LXP (Zero Cards)
-   Navbar superior fixa + Sidebar esquerda fixa de categorias + Conteúdo
-   full-width sem margens desperdiçadas, sem cards e sem botões decorativos.
+   PreparOlímpia — Layout LXP Centralizado, Alta Nitidez, Cards Vitrine
+   e Landing Page Mágica Inspirada no KokaSouls
    ========================================================================== */
 
 html,
 body {
-  background: #0b162c !important;
+  background: #081224 !important;
   background-image: none !important;
-  color: #edf2ff;
+  color: #edf3ff !important;
   margin: 0;
   padding: 0;
   overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Alta nitidez global para textos sobre fundo escuro */
+.lxp-workspace h1,
+.lxp-workspace h2,
+.lxp-workspace h3,
+.lxp-workspace h4 {
+  color: #ffffff;
+  letter-spacing: -0.015em;
+}
+
+.lxp-workspace p,
+.lxp-workspace li {
+  color: #e4edfc;
+}
+
+.page-intro p {
+  color: #dbe6fa !important;
+  font-size: 1rem !important;
+  line-height: 1.62 !important;
+  max-width: 68ch;
 }
 
 /* ==========================================================================
-   1. SHELL FULL-SCREEN LXP (Navbar Topo + Sidebar Esquerda + Área Principal)
+   1. SHELL LXP (Navbar Superior Fixa + Sidebar Esquerda + Área Centralizada)
    ========================================================================== */
 .lxp-shell {
   min-height: 100vh;
@@ -29,7 +52,7 @@ body {
   top: 0;
   z-index: 60;
   width: 100%;
-  background: #071124 !important;
+  background: #060f1f !important;
   background-image: none !important;
   border-bottom: 1px solid rgba(216, 228, 251, 0.16) !important;
   box-shadow: none !important;
@@ -47,7 +70,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1.5rem;
+  gap: 1.25rem;
   height: 58px;
   padding: 0 1.5rem;
   width: 100%;
@@ -81,9 +104,9 @@ body {
   align-items: center;
   height: 100%;
   padding: 0 0.85rem;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   font-weight: 600;
-  color: rgba(220, 232, 255, 0.8);
+  color: #dbe6fb;
   text-decoration: none;
   border-bottom: 2px solid transparent;
   transition: color 0.12s ease, border-color 0.12s ease;
@@ -91,12 +114,12 @@ body {
 
 .lxp-nav-link:hover {
   color: #ffffff;
-  border-bottom-color: rgba(242, 179, 24, 0.5);
+  border-bottom-color: rgba(242, 179, 24, 0.6);
 }
 
 .lxp-nav-link.active {
-  color: #f2b318;
-  border-bottom-color: #f2b318;
+  color: #ffd15c;
+  border-bottom-color: #ffd15c;
 }
 
 .lxp-topbar-account {
@@ -112,21 +135,21 @@ body {
   align-items: center;
   justify-content: center;
   min-height: 36px;
-  padding: 0 0.9rem;
-  font-size: 0.86rem;
+  padding: 0 0.95rem;
+  font-size: 0.88rem;
   font-weight: 600;
-  color: #f4f7ff !important;
+  color: #ffffff !important;
   background: transparent !important;
-  border: 1px solid rgba(216, 228, 251, 0.34) !important;
-  border-radius: 2px !important;
+  border: 1px solid rgba(216, 228, 251, 0.42) !important;
+  border-radius: 4px !important;
   text-decoration: none;
   cursor: pointer;
 }
 
 .lxp-topbar-auth:hover,
 .lxp-topbar .btn-chip-logout:hover {
-  background: rgba(255, 255, 255, 0.08) !important;
-  border-color: #f4f7ff !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: #ffffff !important;
 }
 
 .lxp-topbar .user-chip {
@@ -139,8 +162,8 @@ body {
 }
 
 .lxp-topbar .user-chip-link {
-  color: #f4f7ff !important;
-  font-size: 0.88rem;
+  color: #ffffff !important;
+  font-size: 0.9rem;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -153,7 +176,7 @@ body {
   justify-content: space-between;
   height: 56px;
   padding: 0 0.85rem;
-  background: #071124 !important;
+  background: #060f1f !important;
   border: 0 !important;
 }
 
@@ -164,23 +187,23 @@ body {
   align-items: center;
   justify-content: center;
   background: transparent !important;
-  border: 1px solid rgba(216, 228, 251, 0.25) !important;
-  border-radius: 2px !important;
-  color: #f4f7ff !important;
+  border: 1px solid rgba(216, 228, 251, 0.3) !important;
+  border-radius: 4px !important;
+  color: #ffffff !important;
   box-shadow: none !important;
 }
 
 .lxp-topbar .mobile-user-avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 2px !important;
+  width: 38px;
+  height: 38px;
+  border-radius: 4px !important;
   background: #f2b318 !important;
-  color: #071124 !important;
-  font-weight: 700;
+  color: #060f1f !important;
+  font-weight: 800;
   box-shadow: none !important;
 }
 
-/* Corpo Full-Bleed: Sidebar fixa à esquerda + Workspace 100% restante */
+/* Corpo: Sidebar fixa esquerda + Workspace com páginas internas centralizadas */
 .lxp-body {
   flex: 1 1 auto;
   display: flex;
@@ -192,8 +215,8 @@ body {
 .lxp-sidebar {
   flex: 0 0 248px;
   width: 248px;
-  background: #081329;
-  border-right: 1px solid rgba(216, 228, 251, 0.14);
+  background: #071124;
+  border-right: 1px solid rgba(216, 228, 251, 0.15);
   position: sticky;
   top: 58px;
   height: calc(100vh - 58px);
@@ -202,7 +225,7 @@ body {
 }
 
 .lxp-sidebar-inner {
-  padding: 1.15rem 0 2.5rem;
+  padding: 1.25rem 0 2.5rem;
   display: flex;
   flex-direction: column;
   gap: 1.35rem;
@@ -218,28 +241,28 @@ body {
   align-items: center;
   gap: 0.5rem;
   padding: 0.35rem 1.15rem;
-  font-size: 0.74rem;
+  font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(216, 228, 251, 0.62);
+  color: #9fb5db;
   text-decoration: none;
 }
 
 .lxp-sidebar-heading:hover,
 .lxp-sidebar-heading.is-active {
-  color: #f2b318;
+  color: #ffd15c;
 }
 
 .lxp-sidebar-icon {
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
   flex-shrink: 0;
 }
 
 .lxp-sidebar-list {
   list-style: none;
-  margin: 0.2rem 0 0;
+  margin: 0.25rem 0 0;
   padding: 0;
 }
 
@@ -248,48 +271,54 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.48rem 1.15rem 0.48rem 1.85rem;
-  font-size: 0.87rem;
+  padding: 0.52rem 1.15rem 0.52rem 1.85rem;
+  font-size: 0.9rem;
   font-weight: 500;
-  color: rgba(232, 240, 255, 0.84);
+  color: #dce7fc;
   text-decoration: none;
   border-left: 2px solid transparent;
   transition: background-color 0.1s ease, color 0.1s ease, border-color 0.1s ease;
 }
 
 .lxp-sidebar-link:hover {
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.05);
   color: #ffffff;
 }
 
 .lxp-sidebar-link.is-active {
-  background: rgba(242, 179, 24, 0.09);
-  color: #f2b318;
+  background: rgba(242, 179, 24, 0.11);
+  color: #ffd15c;
   font-weight: 700;
-  border-left-color: #f2b318;
+  border-left-color: #ffd15c;
 }
 
 .lxp-sidebar-link.is-soon {
-  color: rgba(216, 228, 251, 0.52);
+  color: #8ea4ca;
 }
 
-/* Área principal ocupando 100% da tela restante (sem padding externo desperdiçado) */
+/* Workspace + Centralização confortável de TODAS as páginas internas */
 .lxp-workspace {
   flex: 1 1 auto;
   min-width: 0;
   width: 100%;
   display: flex;
   flex-direction: column;
-  background: #0b162c;
+  background: #0a152b;
 }
 
 .content-area.lxp-main {
   flex: 1 1 auto;
   width: 100% !important;
-  max-width: none !important;
-  margin: 0 !important;
-  padding: 1.5rem 2.25rem 3rem !important;
+  max-width: 1180px !important;
+  margin: 0 auto !important;
+  padding: 2.25rem clamp(1.25rem, 3.8vw, 3.25rem) 4.25rem !important;
   box-sizing: border-box;
+}
+
+/* Exceção: Landing Page ocupa 100% do workspace para o hero/vitrine cinematográficos */
+.content-area.lxp-main.is-landing {
+  max-width: none !important;
+  padding: 0 !important;
 }
 
 .lxp-main > .view,
@@ -307,34 +336,45 @@ body {
   width: 100% !important;
   max-width: none !important;
   margin: 0 !important;
-  padding: 1.5rem 2.25rem 2.25rem !important;
-  border-top: 1px solid rgba(216, 228, 251, 0.14) !important;
-  background: #081329 !important;
+  padding: 1.75rem clamp(1.25rem, 3.8vw, 3.25rem) 2.25rem !important;
+  border-top: 1px solid rgba(216, 228, 251, 0.15) !important;
+  background: #071124 !important;
   box-sizing: border-box;
 }
 
-/* Drawer e BottomNav no mobile */
+.lxp-footer-inner {
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.footer-note {
+  color: #b7c8e8 !important;
+  font-size: 0.88rem !important;
+  line-height: 1.55 !important;
+}
+
 .category-drawer {
   border-radius: 0 !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  background: #081329 !important;
-  border-right: 1px solid rgba(216, 228, 251, 0.18) !important;
+  background: #071124 !important;
+  border-right: 1px solid rgba(216, 228, 251, 0.2) !important;
 }
 
 .bottom-nav {
-  background: #071124 !important;
+  background: #060f1f !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   box-shadow: none !important;
-  border-top: 1px solid rgba(216, 228, 251, 0.18) !important;
+  border-top: 1px solid rgba(216, 228, 251, 0.2) !important;
 }
 
 .bottom-nav-item,
 .bottom-nav a,
 .bottom-nav button {
-  color: rgba(216, 228, 251, 0.78) !important;
+  color: #c8d7f2 !important;
   background: transparent !important;
   border-radius: 0 !important;
   box-shadow: none !important;
@@ -343,10 +383,9 @@ body {
 .bottom-nav-item.active,
 .bottom-nav a.active,
 .bottom-nav button.active {
-  color: #f2b318 !important;
+  color: #ffd15c !important;
 }
 
-/* Breakpoint responsivo: < 1024px oculta sidebar fixa e ativa mobile topbar + bottom nav */
 @media (max-width: 1023px) {
   .lxp-topbar-desktop,
   .lxp-sidebar {
@@ -358,15 +397,18 @@ body {
   }
 
   .content-area.lxp-main {
-    padding: 1rem 1rem 5.5rem !important;
+    padding: 1.25rem 1rem 5.5rem !important;
+  }
+
+  .content-area.lxp-main.is-landing {
+    padding: 0 0 4.5rem !important;
   }
 
   .site-footer.lxp-footer {
-    padding: 1.25rem 1rem 5.5rem !important;
+    padding: 1.5rem 1rem 5.5rem !important;
   }
 }
 
-/* Breadcrumb plano, sem pílula */
 .breadcrumb,
 .breadcrumb-list,
 .breadcrumb-mobile-back {
@@ -375,18 +417,625 @@ body {
   border-radius: 0 !important;
   padding: 0 !important;
   box-shadow: none !important;
+  color: #c8d8f5 !important;
+}
+
+.breadcrumb-list a {
+  color: #dbe6fb !important;
 }
 
 /* ==========================================================================
-   2. ZERO CARDS — Achatamento universal de painéis e grids
+   2. LANDING PAGE MÁGICA INSPIRADA NO KOKASOULS (.koka-*)
+   ========================================================================== */
+.koka-landing {
+  width: 100%;
+  background: #070f20;
+  color: #edf3ff;
+  overflow-x: clip;
+}
+
+.koka-gold {
+  color: #ffd15c;
+  text-shadow: 0 0 24px rgba(242, 179, 24, 0.38);
+}
+
+.koka-container {
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 4vw, 3rem);
+  box-sizing: border-box;
+}
+
+/* Hero Full-Viewport com Logo Centralizada + Universo Matemático Mágico */
+.koka-hero {
+  position: relative;
+  min-height: calc(100vh - 58px);
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(3rem, 7vw, 5.5rem) clamp(1.25rem, 4vw, 3rem);
+  box-sizing: border-box;
+  overflow: hidden;
+  text-align: center;
+}
+
+.koka-hero-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transform: scale(1.02);
+  z-index: 0;
+}
+
+.koka-hero-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(7, 15, 34, 0.52) 0%, rgba(7, 15, 34, 0.78) 65%, rgba(7, 15, 34, 0.94) 100%),
+    linear-gradient(to bottom, rgba(6, 15, 31, 0.35) 0%, transparent 25%, transparent 78%, #070f20 100%);
+  z-index: 1;
+}
+
+.koka-floating-formulas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.koka-formula {
+  position: absolute;
+  font-family: "JetBrains Mono", monospace;
+  font-size: clamp(0.82rem, 1.35vw, 1.15rem);
+  font-weight: 600;
+  color: rgba(255, 215, 110, 0.56);
+  text-shadow: 0 0 18px rgba(242, 179, 24, 0.45);
+  animation: kokaFormulaFloat 7s ease-in-out infinite;
+  white-space: nowrap;
+}
+
+.koka-formula.f1 { top: 14%; left: 7%; animation-delay: 0s; }
+.koka-formula.f2 { top: 20%; right: 8%; animation-delay: 1.2s; }
+.koka-formula.f3 { top: 52%; left: 4%; animation-delay: 2.4s; }
+.koka-formula.f4 { top: 58%; right: 5%; animation-delay: 0.8s; }
+.koka-formula.f5 { bottom: 16%; left: 10%; animation-delay: 1.9s; }
+.koka-formula.f6 { bottom: 14%; right: 9%; animation-delay: 3.1s; }
+
+@keyframes kokaFormulaFloat {
+  0%, 100% {
+    transform: translateY(0px);
+    opacity: 0.48;
+  }
+  50% {
+    transform: translateY(-10px);
+    opacity: 0.85;
+  }
+}
+
+.koka-hero-content {
+  position: relative;
+  z-index: 3;
+  max-width: 820px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.koka-hero-logo {
+  width: clamp(230px, 34vw, 370px);
+  filter: drop-shadow(0 6px 28px rgba(242, 179, 24, 0.34));
+  margin-bottom: 0.25rem;
+}
+
+.koka-hero-logo .logo-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.koka-hero-title {
+  margin: 0;
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif;
+  font-size: clamp(2rem, 4.6vw, 3.65rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.72);
+}
+
+.koka-hero-subtitle {
+  margin: 0.25rem 0 0;
+  font-size: clamp(1rem, 1.45vw, 1.18rem);
+  line-height: 1.65;
+  color: #eaf1ff !important;
+  max-width: 64ch;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7);
+}
+
+.koka-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  margin-top: 0.85rem;
+}
+
+.koka-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 48px;
+  padding: 0 1.65rem;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-decoration: none;
+  background: linear-gradient(135deg, #ffd15c 0%, #e8a710 100%);
+  color: #071124 !important;
+  border: 1.5px solid #ffe08a;
+  box-shadow: 0 0 24px rgba(242, 179, 24, 0.34);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.koka-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 34px rgba(255, 209, 92, 0.55);
+}
+
+.koka-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 1.5rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  color: #f4f8ff !important;
+  background: rgba(7, 17, 36, 0.62);
+  border: 1.5px solid rgba(255, 209, 92, 0.5);
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.koka-btn-ghost:hover {
+  background: rgba(255, 209, 92, 0.14);
+  border-color: #ffd15c;
+}
+
+/* Divisor dourado estilo KokaSouls */
+.koka-divider-line {
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(242, 179, 24, 0.65) 50%,
+    transparent 100%
+  );
+}
+
+.koka-section {
+  position: relative;
+  padding: 0 0 clamp(3.5rem, 7vw, 5.5rem);
+}
+
+.koka-section-header {
+  text-align: center;
+  max-width: 760px;
+  margin: 0 auto clamp(2.25rem, 5vw, 3.25rem);
+  padding-top: clamp(3rem, 6vw, 4.5rem);
+}
+
+.koka-section-title {
+  margin: 0 0 0.8rem;
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif;
+  font-size: clamp(1.7rem, 3.4vw, 2.7rem);
+  font-weight: 800;
+  line-height: 1.15;
+  color: #ffffff;
+}
+
+.koka-section-lead {
+  margin: 0 auto;
+  font-size: 1.03rem;
+  line-height: 1.65;
+  color: #dce7fc !important;
+  max-width: 62ch;
+}
+
+/* Timeline vertical dourada estilo KokaSouls (#sobre) */
+.koka-about-section {
+  background: linear-gradient(180deg, #070f20 0%, #0a162e 55%, #070f20 100%);
+}
+
+.koka-timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 1rem 0;
+}
+
+.koka-timeline::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #f2b318 12%,
+    #f2b318 88%,
+    transparent 100%
+  );
+}
+
+.koka-timeline-card {
+  position: relative;
+  width: calc(50% - 2.25rem);
+  padding: 1.75rem 2rem;
+  background: linear-gradient(145deg, rgba(16, 29, 58, 0.94), rgba(9, 18, 38, 0.96));
+  border: 1.5px solid rgba(242, 179, 24, 0.42);
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+  box-sizing: border-box;
+}
+
+.koka-timeline-card::after {
+  content: "";
+  position: absolute;
+  top: 2rem;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #070f20;
+  border: 3px solid #ffd15c;
+  box-shadow: 0 0 14px rgba(255, 209, 92, 0.65);
+}
+
+.koka-timeline-card.is-left {
+  align-self: flex-start;
+}
+
+.koka-timeline-card.is-left::after {
+  right: calc(-2.25rem - 9px);
+}
+
+.koka-timeline-card.is-right {
+  align-self: flex-end;
+}
+
+.koka-timeline-card.is-right::after {
+  left: calc(-2.25rem - 9px);
+}
+
+.koka-timeline-index {
+  display: inline-block;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #ffd15c;
+  margin-bottom: 0.45rem;
+}
+
+.koka-timeline-card h3 {
+  margin: 0 0 0.65rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #ffd15c;
+}
+
+.koka-timeline-card p {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: #e6effe !important;
+}
+
+/* Vitrine Cósmica (#explorar) */
+.koka-showcase-section {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: clamp(4rem, 8vw, 6rem);
+}
+
+.koka-showcase-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  opacity: 0.42;
+  z-index: 0;
+}
+
+.koka-showcase-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    #070f20 0%,
+    rgba(7, 15, 32, 0.65) 18%,
+    rgba(7, 15, 32, 0.72) 82%,
+    #070f20 100%
+  );
+  z-index: 1;
+}
+
+.koka-showcase-inner {
+  position: relative;
+  z-index: 2;
+}
+
+/* Estatísticas & Chamada Final */
+.koka-closing-section {
+  background: #070f20;
+}
+
+.koka-stats-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+  padding: clamp(2.5rem, 5vw, 3.5rem) 0;
+  border-bottom: 1px solid rgba(242, 179, 24, 0.22);
+  text-align: center;
+}
+
+.koka-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.koka-stat strong {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: clamp(1.85rem, 3.2vw, 2.6rem);
+  font-weight: 800;
+  color: #ffd15c;
+  line-height: 1.05;
+}
+
+.koka-stat span {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: #d8e5fc;
+}
+
+.koka-closing-box {
+  text-align: center;
+  padding-top: clamp(2.5rem, 5vw, 4rem);
+  max-width: 740px;
+  margin: 0 auto;
+}
+
+/* ==========================================================================
+   3. CARDS VITRINE ESTILO IMAGEM 3 (Landing Page + Aba Trilhas)
+   Imagem no topo, título dourado, duração/subtítulo, caixa interna e botão
+   ========================================================================== */
+.showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.showcase-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(155deg, rgba(16, 27, 52, 0.96) 0%, rgba(9, 17, 35, 0.98) 100%);
+  border: 1.5px solid rgba(242, 179, 24, 0.32);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), inset 0 0 28px rgba(242, 179, 24, 0.06);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.showcase-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 209, 92, 0.78);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55), 0 0 24px rgba(242, 179, 24, 0.18);
+}
+
+.showcase-card-media {
+  position: relative;
+  width: 100%;
+  height: 176px;
+  overflow: hidden;
+  background: #060d1d;
+}
+
+.showcase-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.28s ease, filter 0.28s ease;
+}
+
+.showcase-card:hover .showcase-card-media img {
+  transform: scale(1.03);
+  filter: brightness(1.08);
+}
+
+.showcase-card-media::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 48px;
+  background: linear-gradient(to bottom, transparent, rgba(13, 22, 43, 0.95));
+  pointer-events: none;
+}
+
+.showcase-card-status {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border-radius: 999px;
+  background: rgba(6, 14, 30, 0.86);
+  color: #e4edfc;
+  border: 1px solid rgba(242, 179, 24, 0.42);
+}
+
+.showcase-card-status.is-active {
+  background: #f2b318;
+  color: #071124;
+  border-color: #ffd15c;
+}
+
+.showcase-card-status.is-completed {
+  background: #157347;
+  color: #ffffff;
+  border-color: #2fb375;
+}
+
+.showcase-card-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 1.15rem 1.25rem 1.25rem;
+  gap: 0.9rem;
+}
+
+.showcase-card-head {
+  text-align: center;
+}
+
+.showcase-card-head h2,
+.showcase-card-head h3 {
+  margin: 0;
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif;
+  font-size: 1.22rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #ffd15c !important;
+  text-shadow: 0 0 16px rgba(242, 179, 24, 0.22);
+}
+
+.showcase-card-kicker {
+  margin: 0.35rem 0 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #d6c396 !important;
+}
+
+/* Caixa interna escura de descrição (assinatura visual da Imagem 3) */
+.showcase-card-box {
+  flex: 1 1 auto;
+  background: rgba(5, 11, 24, 0.78);
+  border: 1px solid rgba(242, 179, 24, 0.22);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.showcase-card-box p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: #e6eefc !important;
+}
+
+.showcase-card-audience {
+  font-size: 0.83rem !important;
+  color: #b7c8e8 !important;
+}
+
+.showcase-card-progress {
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+
+.showcase-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: #dce7fc;
+  margin-bottom: 0.3rem;
+}
+
+.showcase-progress-meta strong {
+  color: #ffd15c;
+}
+
+.showcase-card-footer {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: auto;
+}
+
+.showcase-card-btn {
+  flex: 1 1 auto;
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #f6e0a2 !important;
+  background: linear-gradient(135deg, rgba(242, 179, 24, 0.18), rgba(20, 32, 60, 0.45));
+  border: 1.5px solid rgba(242, 179, 24, 0.55);
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.showcase-card-btn:hover {
+  background: #f2b318;
+  border-color: #ffd15c;
+  color: #071124 !important;
+}
+
+.showcase-card-icon-badge {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffd15c;
+  background: rgba(6, 13, 28, 0.82);
+  border: 1px solid rgba(242, 179, 24, 0.42);
+}
+
+/* ==========================================================================
+   4. SEÇÕES EDITORIAIS INTERNAS (Sem sopa de caixas, nitidez máxima)
    ========================================================================== */
 .glass-panel,
 .narrow-panel,
 .tips-panel-dark,
 .oba-subtopics-panel,
-.entry-card,
-.entry-card-featured,
-.entry-card-muted,
 .category-card,
 .category-card-light,
 .category-card-glass,
@@ -423,20 +1072,34 @@ body {
 .narrow-panel {
   border: 0 !important;
   border-top: 1px solid rgba(216, 228, 251, 0.18) !important;
-  padding: 1.35rem 0 !important;
-  margin-top: 1.15rem !important;
+  padding: 1.45rem 0 !important;
+  margin-top: 1.2rem !important;
 }
 
 .trilhas-hub-summary,
 .question-progress-strip {
   border: 0 !important;
-  border-top: 1px solid rgba(216, 228, 251, 0.18) !important;
-  border-bottom: 1px solid rgba(216, 228, 251, 0.18) !important;
-  padding: 0.85rem 0 !important;
+  border-top: 1px solid rgba(216, 228, 251, 0.2) !important;
+  border-bottom: 1px solid rgba(216, 228, 251, 0.2) !important;
+  padding: 0.95rem 0 !important;
+  gap: 1rem !important;
+}
+
+.progress-metric-label {
+  color: #b7c8e8 !important;
+  font-size: 0.8rem !important;
+}
+
+.progress-metric-value {
+  color: #ffd15c !important;
+}
+
+.progress-sync-note {
+  color: #cddbf5 !important;
 }
 
 .trilhas-strip-links a {
-  color: #f2b318 !important;
+  color: #ffd15c !important;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -462,7 +1125,7 @@ body {
 .auth-recovery-band {
   background: #f5f7fb !important;
   background-image: none !important;
-  color: #0e224d !important;
+  color: #0b1b3d !important;
   border: 0 !important;
   border-top: 2px solid #f2b318 !important;
   border-bottom: 1px solid rgba(14, 34, 77, 0.16) !important;
@@ -473,13 +1136,23 @@ body {
   transform: none !important;
 }
 
+.paper-band h1,
+.paper-band h2,
+.paper-band h3,
+.state-band h2,
+.simulado-config-panel h2,
 .simulado-config-panel label,
 .simulado-timer-checkbox,
 .simulado-timer-checkbox span,
-.paper-band label,
+.paper-band label {
+  color: #0b1b3d !important;
+}
+
+.paper-band p,
+.paper-band li,
 .state-band p,
-.state-band h2 {
-  color: #0e224d !important;
+.question-card-editorial p {
+  color: #1c315c !important;
 }
 
 .question-card-editorial.is-resolved-correct {
@@ -490,12 +1163,9 @@ body {
   border-left: 3px solid #b42318 !important;
 }
 
-/* ==========================================================================
-   3. LISTAS DE CATEGORIAS (CategoryCard — igual Imagem 7)
-   ========================================================================== */
+/* Listas de categorias (CategoryCard — linhas limpas) */
 .category-grid,
-.cards-grid,
-.entry-grid {
+.cards-grid {
   display: flex !important;
   flex-direction: column !important;
   gap: 0 !important;
@@ -504,38 +1174,35 @@ body {
 
 .category-card,
 .category-card-light,
-.category-card-glass,
-.entry-card {
+.category-card-glass {
   min-height: 0 !important;
   height: auto !important;
   display: grid !important;
   grid-template-columns: minmax(0, 1fr) auto !important;
   align-items: baseline !important;
   gap: 0.35rem 1.25rem !important;
-  padding: 1rem 0.25rem !important;
+  padding: 1.05rem 0.25rem !important;
   border: 0 !important;
   border-bottom: 1px solid rgba(216, 228, 251, 0.18) !important;
-  color: #f4f7ff !important;
+  color: #ffffff !important;
   text-decoration: none;
   transition: background-color 0.12s ease, border-color 0.12s ease;
 }
 
-.category-card:hover,
-.entry-card:hover {
+.category-card:hover {
   background: rgba(255, 255, 255, 0.04) !important;
-  border-bottom-color: rgba(242, 179, 24, 0.65) !important;
+  border-bottom-color: rgba(255, 209, 92, 0.7) !important;
 }
 
 .category-card-body {
   display: flex;
   flex-direction: column;
-  gap: 0.22rem;
+  gap: 0.25rem;
 }
 
-.category-card-body h3,
-.entry-card h3 {
+.category-card-body h3 {
   margin: 0 !important;
-  font-size: 1.06rem !important;
+  font-size: 1.08rem !important;
   font-weight: 700 !important;
   color: #ffffff !important;
   display: inline-flex;
@@ -544,23 +1211,21 @@ body {
   flex-wrap: wrap;
 }
 
-.category-card-body p,
-.entry-card p {
+.category-card-body p {
   margin: 0 !important;
-  font-size: 0.92rem !important;
-  line-height: 1.5 !important;
-  color: rgba(216, 228, 251, 0.8) !important;
+  font-size: 0.95rem !important;
+  line-height: 1.55 !important;
+  color: #dbe6fb !important;
   max-width: 72ch;
 }
 
-.category-card-arrow,
-.entry-link-cta {
+.category-card-arrow {
   display: inline-flex !important;
   align-items: center;
   gap: 0.35rem;
-  font-size: 0.88rem !important;
-  font-weight: 600 !important;
-  color: #f2b318 !important;
+  font-size: 0.9rem !important;
+  font-weight: 700 !important;
+  color: #ffd15c !important;
   white-space: nowrap;
   padding: 0 !important;
   margin: 0 !important;
@@ -568,23 +1233,23 @@ body {
   background: transparent !important;
 }
 
-.category-card:hover .category-card-arrow,
-.entry-card:hover .entry-link-cta {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+/* ==========================================================================
+   5. OLIMPÍADAS, LOGOS OFICIAIS E RESPONSIVIDADE MOBILE (Corrige Imagem 1!)
+   ========================================================================== */
+.olympiad-catalog-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)) !important;
+  gap: 1.25rem 1.75rem !important;
 }
 
-/* ==========================================================================
-   4. OLIMPÍADAS, LOGOS OFICIAIS E BARRA DE AÇÕES ALINHADA (Imagens 1, 2 e 3)
-   ========================================================================== */
 .olympiad-item-card,
 .catalog-card,
 .oba-category-card {
   min-height: 0 !important;
   border: 0 !important;
-  border-top: 1px solid rgba(216, 228, 251, 0.18) !important;
+  border-top: 1px solid rgba(216, 228, 251, 0.2) !important;
   padding: 1.15rem 0.25rem !important;
-  color: #f4f7ff !important;
+  color: #ffffff !important;
   align-items: flex-start !important;
 }
 
@@ -592,34 +1257,66 @@ body {
 .catalog-card h3,
 .oba-category-card h3 {
   color: #ffffff !important;
+  font-size: 1.14rem !important;
 }
 
 .olympiad-item-card p,
 .catalog-card p,
 .oba-category-card p {
-  color: rgba(216, 228, 251, 0.8) !important;
+  color: #dce7fc !important;
+  font-size: 0.94rem !important;
+  line-height: 1.55 !important;
 }
 
 .olympiad-item-cta,
 .upcoming-row-end {
-  color: #f2b318 !important;
-  font-weight: 600 !important;
+  color: #ffd15c !important;
+  font-weight: 700 !important;
 }
 
 .olympiad-item-card:hover,
 .catalog-card:hover,
 .oba-category-card:hover {
-  background: rgba(255, 255, 255, 0.035) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
 }
 
-/* Placa uniforme, nítida e proporcional para todas as 8 logos oficiais */
+/* Linhas OBA e OBAFOG em /olimpiadas */
+.upcoming-row {
+  display: grid !important;
+  grid-template-columns: 196px minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  gap: 0.75rem 1.35rem !important;
+  padding: 1.15rem 0.25rem !important;
+  border: 0 !important;
+  border-top: 1px solid rgba(216, 228, 251, 0.2) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.upcoming-row:last-child {
+  border-bottom: 1px solid rgba(216, 228, 251, 0.2) !important;
+}
+
+.upcoming-row-body strong {
+  color: #ffffff !important;
+  font-size: 1.12rem !important;
+}
+
+.upcoming-row-body p {
+  color: #dce7fc !important;
+  font-size: 0.94rem !important;
+  line-height: 1.55 !important;
+}
+
+/* Placa uniforme para todas as 8 logos oficiais */
 .olympiad-logo-tile,
 .catalog-emblem,
 .upcoming-row-logo {
   background: #ffffff !important;
   border: 0 !important;
   box-shadow: none !important;
-  border-radius: 2px !important;
+  border-radius: 4px !important;
   height: 68px !important;
   width: 196px !important;
   max-width: 100%;
@@ -647,7 +1344,6 @@ body {
   display: block;
 }
 
-/* Logo oficial branca da Associação Cactus convertida para azul-marinho profundo sobre fundo branco */
 .logo-cactus-tint {
   filter: brightness(0) saturate(100%) invert(11%) sepia(42%) saturate(2675%)
     hue-rotate(207deg) brightness(93%) contrast(99%);
@@ -659,31 +1355,30 @@ body {
 }
 
 .sublevel-grid {
-  border-top: 1px solid rgba(216, 228, 251, 0.18);
+  border-top: 1px solid rgba(216, 228, 251, 0.2);
   gap: 0 1.5rem !important;
 }
 
 .sublevel-card {
   border: 0 !important;
-  border-bottom: 1px solid rgba(216, 228, 251, 0.14) !important;
-  padding: 0.85rem 0 !important;
+  border-bottom: 1px solid rgba(216, 228, 251, 0.16) !important;
+  padding: 0.9rem 0 !important;
   text-align: left !important;
   align-items: flex-start !important;
-  color: #f4f7ff !important;
+  color: #ffffff !important;
 }
 
 .sublevel-card span {
-  color: rgba(216, 228, 251, 0.82) !important;
+  color: #dce7fc !important;
 }
 
-/* Barra de ações perfeitamente alinhada à esquerda (corrige Imagem 2) */
 .olympiad-actions-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-start;
   gap: 0.75rem;
-  margin-top: 0.9rem;
+  margin-top: 0.95rem;
 }
 
 .olympiad-actions-bar > a,
@@ -700,8 +1395,8 @@ body {
 
 .olympiad-copyright-note {
   margin: 0.85rem 0 0;
-  font-size: 0.84rem;
-  color: rgba(216, 228, 251, 0.68);
+  font-size: 0.88rem;
+  color: #b8c9e8 !important;
 }
 
 .back-wrap.left-aligned {
@@ -711,12 +1406,12 @@ body {
 }
 
 /* ==========================================================================
-   5. CATÁLOGO DE CURSOS E PLAYER ESTILO ADA TECH (Trilhas + OBAFOG, Imagens 4 e 5)
+   6. CURSOS DEDICADOS (TrilhaCoursePage + OBAFOG)
    ========================================================================== */
 .course-catalog-list {
   display: flex;
   flex-direction: column;
-  border-top: 1px solid rgba(216, 228, 251, 0.18);
+  border-top: 1px solid rgba(216, 228, 251, 0.2);
   margin-top: 1rem;
 }
 
@@ -726,22 +1421,22 @@ body {
   align-items: center;
   gap: 0.5rem 1.25rem;
   padding: 1.15rem 0.35rem;
-  border-bottom: 1px solid rgba(216, 228, 251, 0.16);
+  border-bottom: 1px solid rgba(216, 228, 251, 0.18);
   text-decoration: none;
-  color: #f4f7ff;
+  color: #ffffff;
   transition: background-color 0.12s ease, border-color 0.12s ease;
 }
 
 .course-catalog-row:hover {
   background: rgba(255, 255, 255, 0.04);
-  border-bottom-color: rgba(242, 179, 24, 0.65);
+  border-bottom-color: rgba(255, 209, 92, 0.7);
 }
 
 .course-row-num {
   font-family: "JetBrains Mono", monospace;
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   font-weight: 700;
-  color: #f2b318;
+  color: #ffd15c;
 }
 
 .course-row-main {
@@ -751,35 +1446,28 @@ body {
   gap: 0.25rem;
 }
 
-.course-row-head {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.65rem;
-}
-
 .course-row-head h2,
 .course-row-head h3 {
   margin: 0;
-  font-size: 1.08rem;
+  font-size: 1.1rem;
   font-weight: 700;
   color: #ffffff;
 }
 
 .course-row-sub {
   margin: 0;
-  font-size: 0.91rem;
-  color: rgba(216, 228, 251, 0.8);
-  line-height: 1.48;
-  max-width: 74ch;
+  font-size: 0.95rem;
+  color: #dbe6fb !important;
+  line-height: 1.55;
+  max-width: 72ch;
 }
 
 .course-row-meta {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem 1rem;
-  font-size: 0.8rem;
-  color: rgba(216, 228, 251, 0.62);
+  font-size: 0.84rem;
+  color: #b7c8e8 !important;
   margin-top: 0.15rem;
 }
 
@@ -787,18 +1475,12 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   font-weight: 700;
-  color: #f2b318;
+  color: #ffd15c;
   white-space: nowrap;
 }
 
-.course-catalog-row:hover .course-row-cta {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-/* Página dedicada de Curso (TrilhaCoursePage + ObafogCoursePage) */
 .lxp-course-header {
   display: flex;
   align-items: flex-start;
@@ -806,21 +1488,21 @@ body {
   gap: 1.5rem;
   flex-wrap: wrap;
   padding-bottom: 1.25rem;
-  border-bottom: 1px solid rgba(216, 228, 251, 0.16);
+  border-bottom: 1px solid rgba(216, 228, 251, 0.18);
 }
 
 .lxp-course-header-copy {
-  max-width: 76ch;
+  max-width: 74ch;
 }
 
 .lxp-course-header-copy h1 {
-  margin: 0 0 0.4rem;
+  margin: 0 0 0.45rem;
 }
 
 .lxp-course-header-copy p {
-  margin: 0 0 0.6rem;
-  color: rgba(216, 228, 251, 0.84);
-  line-height: 1.55;
+  margin: 0 0 0.65rem;
+  color: #e4edfc !important;
+  line-height: 1.6;
 }
 
 .lxp-course-header-actions {
@@ -830,29 +1512,29 @@ body {
 }
 
 .lxp-course-progress {
-  padding: 0.9rem 0 1.25rem;
-  border-bottom: 1px solid rgba(216, 228, 251, 0.16);
+  padding: 0.95rem 0 1.25rem;
+  border-bottom: 1px solid rgba(216, 228, 251, 0.18);
 }
 
 .lxp-course-layout {
   display: grid;
-  grid-template-columns: 290px minmax(0, 1fr);
+  grid-template-columns: 280px minmax(0, 1fr);
   gap: 2rem;
   margin-top: 1.5rem;
   align-items: start;
 }
 
 .lxp-course-modules-nav {
-  border-right: 1px solid rgba(216, 228, 251, 0.16);
+  border-right: 1px solid rgba(216, 228, 251, 0.18);
   padding-right: 1.25rem;
 }
 
 .lxp-course-nav-title {
   margin: 0 0 0.75rem;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: rgba(216, 228, 251, 0.62);
+  color: #b7c8e8;
 }
 
 .lxp-module-nav-list {
@@ -869,44 +1551,43 @@ body {
   background: transparent;
   border: 0;
   border-left: 2px solid transparent;
-  border-bottom: 1px solid rgba(216, 228, 251, 0.12);
-  padding: 0.8rem 0.75rem;
-  color: rgba(232, 240, 255, 0.84);
+  border-bottom: 1px solid rgba(216, 228, 251, 0.14);
+  padding: 0.85rem 0.75rem;
+  color: #dce7fc;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
-  transition: background-color 0.1s ease, border-color 0.1s ease;
 }
 
 .lxp-module-nav-btn:hover {
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.05);
   color: #ffffff;
 }
 
 .lxp-module-nav-btn.is-active {
-  background: rgba(242, 179, 24, 0.09);
-  border-left-color: #f2b318;
+  background: rgba(242, 179, 24, 0.11);
+  border-left-color: #ffd15c;
   color: #ffffff;
 }
 
 .lxp-module-nav-meta {
   display: flex;
   justify-content: space-between;
-  font-size: 0.74rem;
-  color: #f2b318;
-  font-weight: 600;
+  font-size: 0.78rem;
+  color: #ffd15c;
+  font-weight: 700;
 }
 
 .lxp-module-nav-btn strong {
-  font-size: 0.9rem;
+  font-size: 0.94rem;
   font-weight: 600;
   color: inherit;
 }
 
 .lxp-module-nav-weeks {
-  font-size: 0.76rem;
-  color: rgba(216, 228, 251, 0.58);
+  font-size: 0.8rem;
+  color: #b7c8e8;
 }
 
 .lxp-course-stage {
@@ -915,18 +1596,18 @@ body {
 
 .lxp-stage-head {
   padding-bottom: 1rem;
-  border-bottom: 1px solid rgba(216, 228, 251, 0.16);
+  border-bottom: 1px solid rgba(216, 228, 251, 0.18);
 }
 
 .lxp-stage-head h2 {
-  margin: 0.3rem 0 0.45rem;
-  font-size: 1.4rem;
+  margin: 0.35rem 0 0.45rem;
+  font-size: 1.42rem;
   color: #ffffff;
 }
 
 .lxp-stage-head p {
   margin: 0;
-  color: rgba(216, 228, 251, 0.82);
+  color: #e4edfc !important;
   max-width: 68ch;
 }
 
@@ -938,7 +1619,7 @@ body {
   gap: 0.75rem;
   margin-top: 1.5rem;
   padding-top: 1.25rem;
-  border-top: 1px solid rgba(216, 228, 251, 0.16);
+  border-top: 1px solid rgba(216, 228, 251, 0.18);
 }
 
 .lxp-stage-nav-pair {
@@ -946,33 +1627,31 @@ body {
   gap: 0.65rem;
 }
 
-/* OBAFOG Safety Strip + Aulas Práticas */
 .obafog-safety-strip {
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
-  padding: 0.9rem 1rem;
-  border-left: 3px solid #f2b318;
-  border-top: 1px solid rgba(216, 228, 251, 0.16);
-  border-bottom: 1px solid rgba(216, 228, 251, 0.16);
-  background: rgba(242, 179, 24, 0.06);
+  padding: 0.95rem 1.1rem;
+  border-left: 3px solid #ffd15c;
+  border-top: 1px solid rgba(216, 228, 251, 0.18);
+  border-bottom: 1px solid rgba(216, 228, 251, 0.18);
+  background: rgba(242, 179, 24, 0.08);
   margin: 1rem 0 1.5rem;
-  color: #f4f7ff;
 }
 
 .obafog-safety-strip svg {
   flex-shrink: 0;
   width: 20px;
   height: 20px;
-  color: #f2b318;
+  color: #ffd15c;
   margin-top: 2px;
 }
 
 .obafog-safety-strip p {
   margin: 0;
-  font-size: 0.92rem;
-  line-height: 1.5;
-  color: rgba(235, 242, 255, 0.9);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: #eef4ff !important;
 }
 
 .lxp-lesson-points {
@@ -981,14 +1660,14 @@ body {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: 0.9rem;
 }
 
 .lxp-lesson-points li {
   padding-left: 1.15rem;
   position: relative;
-  color: rgba(235, 242, 255, 0.92);
-  line-height: 1.6;
+  color: #ebf2ff !important;
+  line-height: 1.65;
   max-width: 72ch;
 }
 
@@ -999,30 +1678,29 @@ body {
   top: 0.62em;
   width: 6px;
   height: 6px;
-  background: #f2b318;
+  background: #ffd15c;
 }
 
 .lxp-lesson-tip {
-  padding: 0.9rem 1rem;
-  border-left: 3px solid #f2b318;
-  background: rgba(255, 255, 255, 0.04);
-  color: rgba(235, 242, 255, 0.9);
-  font-size: 0.92rem;
-  line-height: 1.55;
+  padding: 0.95rem 1.1rem;
+  border-left: 3px solid #ffd15c;
+  background: rgba(255, 255, 255, 0.05);
+  color: #eef4ff !important;
+  font-size: 0.95rem;
+  line-height: 1.6;
   max-width: 72ch;
 }
 
-/* Etapas de trilha com alto contraste sobre fundo escuro */
 .trilha-module-week {
-  color: #f2b318 !important;
-  font-size: 0.78rem;
+  color: #ffd15c !important;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
 .trilha-step-row {
-  border-top: 1px solid rgba(216, 228, 251, 0.14) !important;
+  border-top: 1px solid rgba(216, 228, 251, 0.16) !important;
   border-left: 0 !important;
   border-right: 0 !important;
   border-radius: 0 !important;
@@ -1035,27 +1713,27 @@ body {
 
 .trilha-step-desc,
 .trilha-step-meta {
-  color: rgba(216, 228, 251, 0.8) !important;
+  color: #dce7fc !important;
 }
 
 .trilha-step-kind {
-  color: #f2b318 !important;
+  color: #ffd15c !important;
   background: transparent !important;
-  border: 1px solid rgba(242, 179, 24, 0.35) !important;
-  border-radius: 2px !important;
+  border: 1px solid rgba(255, 209, 92, 0.42) !important;
+  border-radius: 3px !important;
 }
 
 .trilha-step-link {
-  color: #f2b318 !important;
+  color: #ffd15c !important;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 /* ==========================================================================
-   6. METAS E SELOS SIMPLIFICADOS (Imagem 8)
+   7. METAS E SELOS SIMPLIFICADOS
    ========================================================================== */
 .metas-flat-section {
-  border-top: 1px solid rgba(216, 228, 251, 0.18);
+  border-top: 1px solid rgba(216, 228, 251, 0.2);
   padding: 1.65rem 0;
   margin-top: 0.5rem;
 }
@@ -1071,8 +1749,8 @@ body {
 
 .metas-subtext {
   margin: 0.25rem 0 0;
-  font-size: 0.88rem;
-  color: rgba(216, 228, 251, 0.72);
+  font-size: 0.92rem;
+  color: #c5d5f2 !important;
 }
 
 .metas-kpi-row {
@@ -1087,22 +1765,22 @@ body {
 }
 
 .metas-kpi strong {
-  font-size: 1.65rem;
+  font-size: 1.7rem;
   line-height: 1.1;
-  color: #f2b318;
+  color: #ffd15c;
 }
 
 .metas-kpi span {
-  font-size: 0.78rem;
-  color: rgba(216, 228, 251, 0.72);
+  font-size: 0.84rem;
+  color: #cddbf5;
   margin-top: 0.15rem;
 }
 
 .metas-week-strip {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  border-top: 1px solid rgba(216, 228, 251, 0.14);
-  border-bottom: 1px solid rgba(216, 228, 251, 0.14);
+  border-top: 1px solid rgba(216, 228, 251, 0.16);
+  border-bottom: 1px solid rgba(216, 228, 251, 0.16);
 }
 
 .metas-day-item {
@@ -1110,8 +1788,8 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.75rem 0.25rem;
-  border-right: 1px solid rgba(216, 228, 251, 0.1);
+  padding: 0.75rem 0.2rem;
+  border-right: 1px solid rgba(216, 228, 251, 0.12);
 }
 
 .metas-day-item:last-child {
@@ -1119,14 +1797,14 @@ body {
 }
 
 .metas-day-item.is-today {
-  background: rgba(242, 179, 24, 0.08);
+  background: rgba(242, 179, 24, 0.1);
 }
 
 .metas-day-name {
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
-  color: rgba(216, 228, 251, 0.65);
+  letter-spacing: 0.04em;
+  color: #c2d2ee;
 }
 
 .metas-day-mark {
@@ -1136,18 +1814,18 @@ body {
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  color: rgba(216, 228, 251, 0.45);
+  color: #8ea4ca;
 }
 
 .metas-day-item.is-active .metas-day-mark {
-  color: #0b162c;
-  background: #f2b318;
-  border-radius: 2px;
+  color: #071124;
+  background: #ffd15c;
+  border-radius: 3px;
 }
 
 .metas-day-num {
   font-size: 0.76rem;
-  color: rgba(216, 228, 251, 0.72);
+  color: #dce7fc;
 }
 
 .metas-bars-stack {
@@ -1164,30 +1842,39 @@ body {
   gap: 1rem;
   padding: 1rem 0 1.4rem;
   margin-bottom: 1rem;
-  border-bottom: 1px solid rgba(216, 228, 251, 0.14);
+  border-bottom: 1px solid rgba(216, 228, 251, 0.16);
 }
 
 .metas-feedback-inline {
   margin: 0 0 1rem;
-  font-size: 0.88rem;
-  color: #f2b318;
+  font-size: 0.92rem;
+  color: #ffd15c !important;
 }
 
 .metas-selos-grid {
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   gap: 0 2.5rem !important;
-  border-top: 1px solid rgba(216, 228, 251, 0.14);
+  border-top: 1px solid rgba(216, 228, 251, 0.16);
 }
 
 .metas-selos-grid .selo-item {
   border: 0 !important;
-  border-bottom: 1px solid rgba(216, 228, 251, 0.14) !important;
-  padding: 1.1rem 0 !important;
+  border-bottom: 1px solid rgba(216, 228, 251, 0.16) !important;
+  padding: 1.15rem 0 !important;
+}
+
+.selo-body h3 {
+  color: #ffffff !important;
+}
+
+.selo-body p,
+.selo-status-label {
+  color: #cddbf5 !important;
 }
 
 /* ==========================================================================
-   7. ZERO BOTÕES "BONITINHOS" — Controles retos, planos e legíveis
+   8. CONTROLES UTILITÁRIOS SÓBRIOS E CONTRASTE NÍTIDO
    ========================================================================== */
 .btn-gold,
 .btn-cta-lg,
@@ -1220,7 +1907,7 @@ body {
 .auth-tabs {
   background-image: none !important;
   box-shadow: none !important;
-  border-radius: 2px !important;
+  border-radius: 4px !important;
   transform: none !important;
   transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease !important;
 }
@@ -1239,8 +1926,8 @@ body {
 .btn-cta-lg:hover,
 .btn-exam-primary:hover,
 .btn-topic-primary:hover {
-  background: #dfa210 !important;
-  border-color: #dfa210 !important;
+  background: #ffd15c !important;
+  border-color: #ffd15c !important;
 }
 
 .btn-gold:disabled,
@@ -1249,7 +1936,6 @@ body {
   cursor: not-allowed;
 }
 
-/* Botões secundários sobre fundo escuro */
 .btn-outline-light,
 .btn-back,
 .trilha-expand-btn,
@@ -1258,8 +1944,8 @@ body {
 .admin-tab-btn,
 .admin-subtab-btn {
   background: transparent !important;
-  color: #f4f7ff !important;
-  border: 1px solid rgba(216, 228, 251, 0.36) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(216, 228, 251, 0.42) !important;
   font-weight: 600 !important;
 }
 
@@ -1270,8 +1956,8 @@ body {
 .video-status-tab:hover,
 .admin-tab-btn:hover,
 .admin-subtab-btn:hover {
-  background: rgba(255, 255, 255, 0.08) !important;
-  border-color: #f4f7ff !important;
+  background: rgba(255, 255, 255, 0.09) !important;
+  border-color: #ffffff !important;
 }
 
 .video-status-tab.active,
@@ -1282,7 +1968,6 @@ body {
   border-color: #f2b318 !important;
 }
 
-/* Botões secundários dentro de faixas claras */
 .paper-band .btn-outline-light,
 .paper-band .btn-back,
 .simulado-config-panel .btn-outline-light,
@@ -1296,19 +1981,18 @@ body {
 .btn-self-assess,
 .btn-admin-action {
   background: transparent !important;
-  color: #0e224d !important;
-  border: 1px solid rgba(14, 34, 77, 0.32) !important;
+  color: #0b1b3d !important;
+  border: 1px solid rgba(14, 34, 77, 0.35) !important;
 }
 
-/* Exceção: quando trilha-secondary-btn aparece no fundo escuro (MinhasTrilhasPage) */
 .lxp-workspace .trilha-secondary-btn {
-  color: #f4f7ff !important;
-  border-color: rgba(216, 228, 251, 0.36) !important;
+  color: #ffffff !important;
+  border-color: rgba(216, 228, 251, 0.42) !important;
 }
 
 .lxp-workspace .paper-band .trilha-secondary-btn {
-  color: #0e224d !important;
-  border-color: rgba(14, 34, 77, 0.32) !important;
+  color: #0b1b3d !important;
+  border-color: rgba(14, 34, 77, 0.35) !important;
 }
 
 .btn-video-toggle.is-active-watched,
@@ -1331,35 +2015,19 @@ body {
   border-color: #b42318 !important;
 }
 
-/* Badges / indicadores discretos */
 .coming-soon-badge,
 .coming-soon-badge.compact {
   background: transparent !important;
   border: 0 !important;
   border-radius: 0 !important;
   padding: 0 !important;
-  font-size: 0.76rem !important;
+  font-size: 0.78rem !important;
   font-weight: 500 !important;
-  color: rgba(216, 228, 251, 0.58) !important;
+  color: #9cb2d8 !important;
 }
 
 .coming-soon-badge .soon-dot {
   display: none !important;
-}
-
-.mini-pill,
-.level-pill,
-.topic-chip,
-.facet-chip,
-.question-status-pill,
-.simulado-score-pill,
-.trilha-completed-pill,
-.trilha-status-tag,
-.admin-row-badge,
-.admin-status-tag {
-  border-radius: 2px !important;
-  box-shadow: none !important;
-  background-image: none !important;
 }
 
 input[type="text"],
@@ -1370,13 +2038,19 @@ input[type="number"],
 input[type="search"],
 select,
 textarea {
-  border-radius: 2px !important;
+  border-radius: 4px !important;
   box-shadow: none !important;
 }
 
 /* ==========================================================================
-   8. RESPONSIVIDADE (Mobile <= 820px e 360px)
+   9. RESPONSIVIDADE COMPLETA (Tablet, Mobile 390px e 360px — Zero Quebras)
    ========================================================================== */
+@media (max-width: 1180px) {
+  .showcase-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 900px) {
   .lxp-course-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -1385,9 +2059,32 @@ textarea {
 
   .lxp-course-modules-nav {
     border-right: 0;
-    border-bottom: 1px solid rgba(216, 228, 251, 0.16);
+    border-bottom: 1px solid rgba(216, 228, 251, 0.18);
     padding-right: 0;
     padding-bottom: 1rem;
+  }
+
+  .koka-timeline::before {
+    left: 14px;
+    transform: none;
+  }
+
+  .koka-timeline-card,
+  .koka-timeline-card.is-left,
+  .koka-timeline-card.is-right {
+    width: calc(100% - 2.25rem);
+    align-self: flex-end;
+    padding: 1.35rem 1.35rem;
+  }
+
+  .koka-timeline-card.is-left::after,
+  .koka-timeline-card.is-right::after {
+    left: calc(-2.25rem + 5px);
+    right: auto;
+  }
+
+  .koka-stats-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .metas-inline-editor {
@@ -1399,18 +2096,46 @@ textarea {
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 680px) {
+  .showcase-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .koka-floating-formulas {
+    display: none;
+  }
+
+  /* Corrige Imagem 1: OBA e OBAFOG empilham limpo sem espremer texto */
+  .upcoming-row {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0.7rem !important;
+    align-items: flex-start !important;
+  }
+
+  .olympiad-hero {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 0.9rem !important;
+  }
+
+  .olympiad-hero .vertical-divider {
+    display: none !important;
+  }
+
   .category-card,
-  .entry-card,
   .course-catalog-row {
     grid-template-columns: minmax(0, 1fr) !important;
-    gap: 0.4rem !important;
+    gap: 0.45rem !important;
   }
 
   .category-card-arrow,
-  .entry-link-cta,
   .course-row-cta {
     justify-self: start;
+  }
+
+  .editorial-filter-bar,
+  .editorial-filter-bar.cols-3 {
+    grid-template-columns: minmax(0, 1fr) !important;
   }
 
   .metas-inline-editor {
@@ -1420,5 +2145,43 @@ textarea {
   .olympiad-actions-bar {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .metas-day-name {
+    font-size: 0.66rem;
+  }
+
+  .metas-day-num {
+    font-size: 0.66rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .olympiad-catalog-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .koka-hero-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .koka-btn-primary,
+  .koka-btn-ghost {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .koka-formula {
+    animation: none !important;
+  }
+
+  .showcase-card,
+  .showcase-card-media img,
+  .koka-btn-primary {
+    transition: none !important;
+    transform: none !important;
   }
 }
