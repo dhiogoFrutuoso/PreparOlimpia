@@ -7,8 +7,7 @@ export function ComingSoonBadge({
 }) {
   return (
     <span className={`coming-soon-badge${compact ? " compact" : ""}`}>
-      <span className="soon-dot" aria-hidden="true" />
-      <span>{label}</span>
+      ({label.toLowerCase()})
     </span>
   );
 }

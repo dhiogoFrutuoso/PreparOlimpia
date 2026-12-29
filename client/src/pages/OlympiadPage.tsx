@@ -79,9 +79,8 @@ export function OlympiadPage({ slug }: { slug: OlympiadSlug }) {
         {slug !== "obm" && <div className="vertical-divider" aria-hidden="true" />}
 
         <div>
-          <span className="eyebrow">— {subjectLabel} —</span>
           <h1 id={`title-${slug}`}>{data.title}</h1>
-          <p className="hero-subline">{data.subtitle}</p>
+          <p className="hero-subline">{subjectLabel} · {data.subtitle}</p>
         </div>
 
         {slug === "obm" && (
@@ -213,7 +212,7 @@ export function OlympiadPage({ slug }: { slug: OlympiadSlug }) {
         <p className="checklist-hint">
           {user
             ? "Seu progresso está sincronizado com sua conta PreparOlímpia."
-            : "Seu progresso fica salvo neste navegador. Faça login para sincronizar no MongoDB."}
+            : "Seu progresso fica salvo neste navegador. Faça login para sincronizar na sua conta."}
         </p>
       </div>
 

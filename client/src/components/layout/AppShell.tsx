@@ -11,7 +11,10 @@ export function AppShell() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion ? "auto" : "smooth" });
   }, [location.pathname]);
 
   return (
@@ -47,7 +50,7 @@ export function AppShell() {
             </nav>
           </div>
           <p className="footer-note">
-            Plataforma gratuita de estudo. Links diretos para portais oficiais: Mandacaru, Canguru de Matemática Brasil, OBMEP/IMPA, OBM, OBA e OBAFOG.
+            Plataforma gratuita de estudo. Links diretos para portais oficiais: Mandacaru, Canguru de Matemática Brasil, OBMEP/IMPA, OBM, Cactus, OMIF, OBA e OBAFOG.
           </p>
         </footer>
       </div>

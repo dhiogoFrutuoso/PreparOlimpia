@@ -1,18 +1,11 @@
 import { LuArrowRight } from "react-icons/lu";
 import { Link } from "react-router-dom";
-import { ComingSoonBadge } from "../../components/common/ComingSoonBadge";
-import {
-  CanguruEmblem,
-  MandacaruEmblem,
-  ObmepObmBadge,
-} from "../../components/Emblems";
 
 function GeometryDiagram() {
   return (
     <svg
       viewBox="0 0 320 260"
       className="hero-geometry-svg"
-      role="img"
       aria-hidden="true"
     >
       {/* Coordinate axes */}
@@ -186,14 +179,14 @@ export function LandingPage() {
             <h3>Olimpíadas de Matemática</h3>
             <p>
               Guias objetivos, níveis internos oficiais e provas anteriores de
-              Mandacaru, Canguru, OBMEP e OBM.
+              Mandacaru, Canguru, OBMEP, OBM, Cactus e OMIF.
             </p>
           </div>
           <div className="paper-cell">
             <h3>ENEM, Vestibulares e Concursos</h3>
             <p>
-              Expansão organizada dentro de Atividades de Matemática para quem
-              quer aproveitar a mesma base em outras provas.
+              Questões autorais comentadas dentro de Atividades de Matemática
+              para quem quer aproveitar a mesma base em outras provas.
             </p>
           </div>
           <div className="paper-cell">
@@ -204,10 +197,10 @@ export function LandingPage() {
             </p>
           </div>
           <div className="paper-cell">
-            <h3>Evolução contínua</h3>
+            <h3>Trilhas, Simulados e Videoaulas</h3>
             <p>
-              Checklists salvos na conta hoje e, nas próximas etapas, trilhas
-              guiadas, conteúdos por tema, simulados e videoaulas gratuitas.
+              Roteiros semanais de estudo, simulados cronometrados com revisão
+              em KaTeX, curadoria de videoaulas gratuitas e progresso salvo.
             </p>
           </div>
         </div>
@@ -226,17 +219,14 @@ export function LandingPage() {
         </div>
 
         <div className="entry-grid">
-          <Link to="/olimpiadas" className="entry-card entry-card-featured">
-            <div className="entry-emblems" aria-hidden="true">
-              <MandacaruEmblem className="mini-emblem" />
-              <CanguruEmblem className="mini-emblem" />
-              <ObmepObmBadge />
+          <Link to="/olimpiadas" className="entry-card">
+            <div className="category-card-body">
+              <h3>Olimpíadas</h3>
+              <p>
+                Mandacaru, Canguru, OBMEP, OBM, Cactus, OMIF, OBA e OBAFOG com
+                guias, níveis e links oficiais.
+              </p>
             </div>
-            <h3>Olimpíadas</h3>
-            <p>
-              Mandacaru, Canguru, OBMEP, OBM, OBA e OBAFOG com guias, níveis e
-              links oficiais.
-            </p>
             <span className="entry-link-cta">
               <span>Explorar olimpíadas</span>
               <LuArrowRight className="inline-icon" aria-hidden="true" />
@@ -244,30 +234,29 @@ export function LandingPage() {
           </Link>
 
           <Link to="/atividades" className="entry-card">
-            <span className="mono-index dark">A</span>
-            <h3>Atividades</h3>
-            <p>
-              Matemática (conteúdos, mistos, olimpíadas, ENEM, vestibulares e
-              concursos) e Astronomia/Foguetes.
-            </p>
+            <div className="category-card-body">
+              <h3>Atividades</h3>
+              <p>
+                Matemática (conteúdos, mistos, olimpíadas, ENEM, vestibulares e
+                concursos), simulados, videoaulas e Astronomia/Foguetes.
+              </p>
+            </div>
             <span className="entry-link-cta">
               <span>Abrir atividades</span>
               <LuArrowRight className="inline-icon" aria-hidden="true" />
             </span>
           </Link>
 
-          <Link to="/trilhas" className="entry-card entry-card-muted">
-            <div className="entry-card-meta">
-              <span className="mono-index dark">T</span>
-              <ComingSoonBadge compact />
+          <Link to="/trilhas" className="entry-card">
+            <div className="category-card-body">
+              <h3>Trilhas de Estudo</h3>
+              <p>
+                Trilhas anuais por prova, acompanhamento pessoal, metas semanais
+                e revisão de pontos fracos.
+              </p>
             </div>
-            <h3>Trilhas de Estudo</h3>
-            <p>
-              Todas as trilhas, minhas trilhas e metas semanais organizadas por
-              prova.
-            </p>
             <span className="entry-link-cta">
-              <span>Ver prévia</span>
+              <span>Abrir trilhas</span>
               <LuArrowRight className="inline-icon" aria-hidden="true" />
             </span>
           </Link>

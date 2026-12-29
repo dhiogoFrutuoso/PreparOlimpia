@@ -641,12 +641,10 @@ export function QuestionsPage({
 
       {status === "error" && (
         <div className="state-band">
-          <h2 className="state-heading">Banco de dados ainda não conectado</h2>
+          <h2 className="state-heading">Não foi possível carregar as questões agora</h2>
           <p>{errorMessage}</p>
           <p className="state-hint">
-            Assim que você configurar <code>MONGODB_URI</code> no arquivo{" "}
-            <code>server/.env</code>, as questões autorais cadastradas aparecerão
-            aqui automaticamente.
+            Tente atualizar a página em alguns instantes ou continue estudando pelos conteúdos mapeados e provas oficiais.
           </p>
           <div className="state-actions">
             {errorFallbackLinks || (

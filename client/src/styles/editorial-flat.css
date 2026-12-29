@@ -1,0 +1,666 @@
+/* ==========================================================================
+   PreparOlímpia — Editorial Flat Layer (Zero Cards, Zero Botões Decorativos)
+   Regra do projeto: sem cards, sem glassmorphism, sem sombras, sem pílulas
+   chamativas, sem gradientes ou hover com elevação.
+   ========================================================================== */
+
+/* 1. Fundo calmo e plano — sem blobs/gradientes chamativos de IA */
+body {
+  background: #0b1d45 !important;
+  background-image: none !important;
+}
+
+.bg-decor .bg-grid-pattern {
+  opacity: 0.16;
+}
+
+.bg-decor .math-glyph {
+  opacity: 0.045;
+  filter: none;
+}
+
+/* 2. Cabeçalho e navegação planos (sem cápsula/pill-nav flutuante) */
+.pill-nav,
+.desktop-pill-nav {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-top: 1px solid rgba(216, 228, 251, 0.2) !important;
+  border-bottom: 1px solid rgba(216, 228, 251, 0.2) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 0 !important;
+  gap: 0.25rem;
+}
+
+.pill-nav .nav-sep {
+  display: none;
+}
+
+.pill-nav .nav-link,
+.pill-nav .nav-menu-trigger {
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+  border-bottom: 2px solid transparent;
+  padding: 0.72rem 0.9rem;
+  font-weight: 600;
+  color: rgba(235, 242, 255, 0.86);
+}
+
+.pill-nav .nav-link:hover,
+.pill-nav .nav-menu-trigger:hover,
+.pill-nav .nav-menu-trigger.open {
+  background: transparent !important;
+  color: #ffffff;
+  border-bottom-color: rgba(242, 179, 24, 0.55);
+}
+
+.pill-nav .nav-link.active {
+  background: transparent !important;
+  color: #f2b318 !important;
+  border-bottom-color: #f2b318;
+}
+
+.grouped-dropdown {
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: #0d2250 !important;
+  border: 1px solid rgba(216, 228, 251, 0.28) !important;
+}
+
+.dropdown-subitem {
+  border-radius: 0 !important;
+}
+
+.dropdown-subitem:hover {
+  background: rgba(216, 228, 251, 0.08) !important;
+}
+
+.user-chip {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  gap: 0.75rem;
+}
+
+.user-chip-link {
+  padding: 0.35rem 0 !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.mobile-user-avatar {
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  background: #f2b318 !important;
+  color: #0b1d45 !important;
+}
+
+.category-drawer {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: #0b1d45 !important;
+  border-right: 1px solid rgba(216, 228, 251, 0.22) !important;
+}
+
+.bottom-nav {
+  background: #091738 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  border-top: 1px solid rgba(216, 228, 251, 0.2) !important;
+}
+
+/* 3. ZERO CARDS — Achatamento universal de painéis, caixas e grids de cards */
+.glass-panel,
+.narrow-panel,
+.tips-panel-dark,
+.oba-subtopics-panel,
+.entry-card,
+.entry-card-featured,
+.entry-card-muted,
+.category-card,
+.category-card-light,
+.category-card-glass,
+.catalog-card,
+.choice-card,
+.featured-action-card,
+.goal-card,
+.landing-category-card,
+.level-card,
+.oba-category-card,
+.obm-badge-card,
+.olympiad-item-card,
+.sublevel-card,
+.selo-item,
+.trilha-item,
+.trilha-module,
+.prep-step,
+.feature-item,
+.contrast-item {
+  background: transparent !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  transform: none !important;
+}
+
+/* Seções editoriais sobre o fundo escuro: apenas divisória fina 1px */
+.glass-panel,
+.tips-panel-dark,
+.oba-subtopics-panel {
+  border: 0 !important;
+  border-top: 1px solid rgba(216, 228, 251, 0.2) !important;
+  padding: 1.75rem 0 !important;
+  margin-top: 1.5rem !important;
+}
+
+.narrow-panel {
+  border: 0 !important;
+  border-top: 1px solid rgba(216, 228, 251, 0.2) !important;
+  padding: 1.75rem 0 !important;
+}
+
+/* Faixas claras de leitura/estudo: folha plana de papel, sem borda arredondada nem sombra */
+.paper-band,
+.light-card,
+.tips-card,
+.question-card,
+.question-card-editorial,
+.simulado-config-panel,
+.simulado-summary-band,
+.simulado-confirm-band,
+.simulado-pause-band,
+.simulado-error-band,
+.state-band,
+.streak-band,
+.topic-guide-band,
+.trilhas-empty-band,
+.trilhas-personal-band,
+.profile-guest-band,
+.profile-progress-band,
+.admin-overview-band,
+.admin-editor-band,
+.auth-recovery-band {
+  background: #f5f7fb !important;
+  background-image: none !important;
+  color: #0e224d;
+  border: 0 !important;
+  border-top: 2px solid #f2b318 !important;
+  border-bottom: 1px solid rgba(14, 34, 77, 0.16) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transform: none !important;
+}
+
+/* Dentro de faixas claras, remover sub-caixas arredondadas */
+.paper-band .question-card-editorial,
+.paper-band .trilha-item,
+.paper-band .trilha-module,
+.paper-band .selo-item,
+.paper-band .profile-stat,
+.paper-band .progress-metric,
+.paper-band .streak-stat,
+.paper-band .goal-card,
+.question-card-editorial {
+  border-top: 1px solid rgba(14, 34, 77, 0.16) !important;
+  border-bottom: 0 !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: #f5f7fb !important;
+}
+
+.question-card-editorial.is-resolved-correct {
+  border-left: 3px solid #157347 !important;
+}
+
+.question-card-editorial.is-resolved-wrong {
+  border-left: 3px solid #b42318 !important;
+}
+
+/* Listas de categorias (CategoryCard) — linha editorial corrida, sem card */
+.category-grid,
+.cards-grid,
+.entry-grid {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  border-top: 1px solid rgba(216, 228, 251, 0.22);
+}
+
+.paper-band .category-grid,
+.paper-band .cards-grid {
+  border-top-color: rgba(14, 34, 77, 0.18);
+}
+
+.category-card,
+.category-card-light,
+.category-card-glass,
+.entry-card,
+.entry-card-featured,
+.entry-card-muted {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  align-items: baseline !important;
+  gap: 0.35rem 1.25rem !important;
+  padding: 1.15rem 0.25rem !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(216, 228, 251, 0.2) !important;
+  color: #f4f7ff !important;
+  text-decoration: none;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.category-card:hover,
+.entry-card:hover {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-bottom-color: rgba(242, 179, 24, 0.65) !important;
+}
+
+.paper-band .category-card,
+.paper-band .category-card-light {
+  color: #0e224d !important;
+  border-bottom-color: rgba(14, 34, 77, 0.16) !important;
+}
+
+.paper-band .category-card:hover {
+  background: rgba(14, 34, 77, 0.04) !important;
+  border-bottom-color: #0e224d !important;
+}
+
+.category-card-top {
+  display: contents !important;
+}
+
+.category-icon-inline {
+  display: none !important;
+}
+
+.category-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.category-card-body h3,
+.entry-card h3 {
+  margin: 0 !important;
+  font-size: 1.12rem !important;
+  font-weight: 700 !important;
+  color: inherit !important;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.category-card-body p,
+.entry-card p {
+  margin: 0 !important;
+  font-size: 0.94rem !important;
+  line-height: 1.5 !important;
+  color: rgba(216, 228, 251, 0.8) !important;
+  max-width: 66ch;
+}
+
+.paper-band .category-card-body p {
+  color: #364b75 !important;
+}
+
+.category-card-arrow,
+.entry-link-cta {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.88rem !important;
+  font-weight: 600 !important;
+  color: #f2b318 !important;
+  white-space: nowrap;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+.paper-band .category-card-arrow {
+  color: #0e224d !important;
+}
+
+.category-card:hover .category-card-arrow,
+.entry-card:hover .entry-link-cta {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.category-eyebrow {
+  display: none !important;
+}
+
+/* Olimpíadas, níveis, OBA e itens de catálogo — estrutura tabular/lista limpa */
+.olympiad-item-card,
+.catalog-card,
+.oba-category-card,
+.sublevel-card,
+.level-card {
+  border: 0 !important;
+  border-top: 1px solid rgba(216, 228, 251, 0.2) !important;
+  padding: 1rem 0.25rem !important;
+}
+
+.olympiad-item-card:hover,
+.catalog-card:hover,
+.oba-category-card:hover {
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+
+.olympiad-logo-tile {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+.sublevel-grid {
+  border-top: 1px solid rgba(216, 228, 251, 0.2);
+  gap: 0 1.5rem !important;
+}
+
+.sublevel-card {
+  border-top: 0 !important;
+  border-bottom: 1px solid rgba(216, 228, 251, 0.16) !important;
+  padding: 0.85rem 0 !important;
+  text-align: left !important;
+  align-items: flex-start !important;
+}
+
+.prep-grid {
+  border-top: 1px solid rgba(216, 228, 251, 0.18);
+  gap: 0 1.5rem !important;
+}
+
+.prep-step {
+  border: 0 !important;
+  border-bottom: 1px solid rgba(216, 228, 251, 0.14) !important;
+  padding: 0.85rem 0 !important;
+  flex-direction: row !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  gap: 0.75rem !important;
+}
+
+/* Linhas de provas, videoaulas, questões mapeadas, trilhas e histórico */
+.exam-row,
+.video-lesson-row,
+.mapped-question-row,
+.olympiad-practice-row,
+.obafog-model-row,
+.topic-index-row,
+.simulado-history-row,
+.trilha-my-row,
+.trilha-weak-row,
+.trilha-step-row,
+.admin-contact-row,
+.upcoming-row {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  transform: none !important;
+  background: transparent !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+}
+
+.question-option-item {
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.profile-stat,
+.progress-metric,
+.streak-stat,
+.goal-card {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  border-top: 1px solid rgba(14, 34, 77, 0.18) !important;
+  padding: 0.9rem 0.25rem !important;
+  background: transparent !important;
+}
+
+/* 4. ZERO BOTÕES "BONITINHOS" — Controles planos, retos e utilitários */
+.btn-gold,
+.btn-cta-lg,
+.btn-outline-light,
+.btn-auth-pill,
+.btn-back,
+.btn-exam-link,
+.btn-exam-primary,
+.btn-exam-secondary,
+.btn-topic-primary,
+.btn-topic-secondary,
+.btn-filter-clear,
+.btn-pagination,
+.btn-question-toggle,
+.btn-video-toggle,
+.btn-self-assess,
+.btn-admin-action,
+.btn-progress-reset,
+.btn-history-delete,
+.btn-danger-outline,
+.btn-danger-solid,
+.trilha-expand-btn,
+.trilha-secondary-btn,
+.admin-tab-btn,
+.admin-subtab-btn,
+.admin-upload-btn,
+.video-status-tab,
+.btn-chip-logout,
+.drawer-close-btn,
+.drawer-logout-btn {
+  background-image: none !important;
+  box-shadow: none !important;
+  border-radius: 2px !important;
+  transform: none !important;
+  transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease !important;
+}
+
+/* Ação primária: chapada, sóbria, sem brilho/gradiente */
+.btn-gold,
+.btn-cta-lg,
+.btn-exam-primary,
+.btn-topic-primary {
+  background: #f2b318 !important;
+  color: #0b1d45 !important;
+  border: 1px solid #f2b318 !important;
+  font-weight: 700 !important;
+}
+
+.btn-gold:hover,
+.btn-cta-lg:hover,
+.btn-exam-primary:hover,
+.btn-topic-primary:hover {
+  background: #dfa210 !important;
+  border-color: #dfa210 !important;
+}
+
+/* Ações secundárias e links sobre fundo escuro: linha simples ou texto limpo */
+.btn-outline-light,
+.btn-auth-pill,
+.btn-back,
+.btn-chip-logout {
+  background: transparent !important;
+  color: #f4f7ff !important;
+  border: 1px solid rgba(216, 228, 251, 0.35) !important;
+  font-weight: 600 !important;
+}
+
+.btn-outline-light:hover,
+.btn-auth-pill:hover,
+.btn-back:hover,
+.btn-chip-logout:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: #f4f7ff !important;
+}
+
+/* Ações secundárias sobre papel claro */
+.paper-band .btn-outline-light,
+.paper-band .btn-back,
+.btn-exam-secondary,
+.btn-topic-secondary,
+.btn-filter-clear,
+.btn-pagination,
+.btn-question-toggle,
+.btn-video-toggle,
+.btn-self-assess,
+.btn-admin-action,
+.trilha-expand-btn,
+.trilha-secondary-btn,
+.admin-tab-btn,
+.admin-subtab-btn,
+.video-status-tab {
+  background: transparent !important;
+  color: #0e224d !important;
+  border: 1px solid rgba(14, 34, 77, 0.28) !important;
+}
+
+.btn-exam-secondary:hover,
+.btn-topic-secondary:hover,
+.btn-filter-clear:hover,
+.btn-pagination:hover,
+.btn-question-toggle:hover,
+.btn-video-toggle:hover,
+.btn-self-assess:hover,
+.btn-admin-action:hover,
+.trilha-expand-btn:hover,
+.trilha-secondary-btn:hover,
+.admin-tab-btn:hover,
+.admin-subtab-btn:hover,
+.video-status-tab:hover {
+  background: rgba(14, 34, 77, 0.06) !important;
+  border-color: #0e224d !important;
+}
+
+.admin-tab-btn.active,
+.admin-subtab-btn.active,
+.video-status-tab.active,
+.btn-video-toggle.is-active-watched,
+.btn-video-toggle.is-active-saved {
+  background: #0e224d !important;
+  color: #ffffff !important;
+  border-color: #0e224d !important;
+}
+
+.btn-self-assess.is-correct.active {
+  background: #157347 !important;
+  color: #ffffff !important;
+  border-color: #157347 !important;
+}
+
+.btn-self-assess.is-wrong.active,
+.btn-danger-solid {
+  background: #b42318 !important;
+  color: #ffffff !important;
+  border-color: #b42318 !important;
+}
+
+.btn-danger-outline,
+.btn-admin-action.is-danger,
+.btn-progress-reset.danger {
+  background: transparent !important;
+  color: #b42318 !important;
+  border: 1px solid rgba(180, 35, 24, 0.45) !important;
+}
+
+/* 5. ZERO BADGES / PÍLULAS CHAMATIVAS / EYEBROWS */
+.coming-soon-badge,
+.coming-soon-badge.compact {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  font-size: 0.78rem !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: rgba(216, 228, 251, 0.65) !important;
+  display: inline-flex;
+  align-items: center;
+}
+
+.paper-band .coming-soon-badge,
+.paper-band .coming-soon-badge.compact {
+  color: #5b6e94 !important;
+}
+
+.coming-soon-badge .soon-dot {
+  display: none !important;
+}
+
+.mini-pill,
+.level-pill,
+.topic-chip,
+.facet-chip,
+.question-status-pill,
+.simulado-score-pill,
+.trilha-completed-pill,
+.trilha-status-tag,
+.admin-row-badge,
+.admin-status-tag {
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}
+
+.eyebrow {
+  display: block;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  font-size: 0.8rem !important;
+  letter-spacing: 0.04em !important;
+  color: rgba(216, 228, 251, 0.72) !important;
+  margin-bottom: 0.35rem;
+}
+
+/* Inputs e selects planos e nítidos */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="url"],
+input[type="number"],
+input[type="search"],
+select,
+textarea {
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+
+/* Responsivo: manter linhas limpas no mobile sem overflow */
+@media (max-width: 640px) {
+  .category-card,
+  .entry-card {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0.4rem !important;
+  }
+
+  .category-card-arrow,
+  .entry-link-cta {
+    justify-self: start;
+  }
+}
