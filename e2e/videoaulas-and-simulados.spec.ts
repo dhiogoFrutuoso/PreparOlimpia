@@ -52,8 +52,6 @@ const MOCK_SIMULADO_QUESTIONS = [
       { label: "B", text: "$29$" },
       { label: "C", text: "$39$" },
     ],
-    correctOption: "B",
-    authorSolution: "Temos $x^2 + y^2 = (x+y)^2 - 2xy = 49 - 20 = 29$.",
     isOriginal: true,
     sourceNote: "Questão autoral PreparOlímpia.",
   },
@@ -71,12 +69,26 @@ const MOCK_SIMULADO_QUESTIONS = [
       { label: "B", text: "$24$" },
       { label: "C", text: "$48$" },
     ],
-    correctOption: "B",
-    authorSolution: "Calculamos $A = \\frac{6 \\cdot 8}{2} = 24$.",
     isOriginal: true,
     sourceNote: "Questão autoral PreparOlímpia.",
   },
 ];
+
+const MOCK_SIMULADO_ANSWER_KEYS: Record<
+  string,
+  { correctOption: string; hint: string; authorSolution: string }
+> = {
+  "507f1f77bcf86cd799439101": {
+    correctOption: "B",
+    hint: "Use o quadrado da soma.",
+    authorSolution: "Temos $x^2 + y^2 = (x+y)^2 - 2xy = 49 - 20 = 29$.",
+  },
+  "507f1f77bcf86cd799439102": {
+    correctOption: "B",
+    hint: "Metade do produto dos catetos.",
+    authorSolution: "Calculamos $A = \\frac{6 \\cdot 8}{2} = 24$.",
+  },
+};
 
 test.describe("Etapa 5 — Videoaulas e Simulados", () => {
   test.beforeEach(async ({ page }) => {
@@ -135,6 +147,68 @@ test.describe("Etapa 5 — Videoaulas e Simulados", () => {
           items: MOCK_SIMULADO_QUESTIONS,
           totalAvailable: MOCK_SIMULADO_QUESTIONS.length,
           requested: 5,
+        }),
+      });
+    });
+
+    await page.route("**/api/simulados/grade", async (route) => {
+      const payload = route.request().postDataJSON() as {
+        title: string;
+        olympiad: string;
+        difficulty?: string;
+        questionIds: string[];
+        answers: Array<{ questionId: string; selectedOption: string }>;
+        timerEnabled?: boolean;
+        timeLimitSeconds?: number | null;
+        elapsedSeconds?: number;
+      };
+      const answerMap = new Map(
+        (payload.answers || []).map((a) => [a.questionId, a.selectedOption.toUpperCase()])
+      );
+      const answers = MOCK_SIMULADO_QUESTIONS.map((q) => {
+        const chosen = answerMap.get(q._id) || "";
+        const expected = MOCK_SIMULADO_ANSWER_KEYS[q._id].correctOption;
+        return {
+          questionId: q._id,
+          selectedOption: chosen,
+          correct: chosen === expected,
+          topic: q.topic,
+          difficulty: q.difficulty,
+        };
+      });
+      const correctCount = answers.filter((a) => a.correct).length;
+      const totalQuestions = answers.length;
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          attempt: {
+            _id: "local-mock-grade-1",
+            title: payload.title,
+            olympiad: payload.olympiad,
+            difficulty: payload.difficulty || "todas",
+            questionIds: payload.questionIds,
+            answers,
+            totalQuestions,
+            correctCount,
+            accuracyPercent: Math.round((correctCount / totalQuestions) * 100),
+            timerEnabled: Boolean(payload.timerEnabled),
+            timeLimitSeconds: payload.timeLimitSeconds ?? null,
+            elapsedSeconds: payload.elapsedSeconds ?? 0,
+            byTopic: [
+              { topic: "algebra", total: 1, correct: answers[0].correct ? 1 : 0, accuracyPercent: answers[0].correct ? 100 : 0 },
+              { topic: "geometria", total: 1, correct: answers[1].correct ? 1 : 0, accuracyPercent: answers[1].correct ? 100 : 0 },
+            ],
+            byDifficulty: [
+              { difficulty: "facil", total: 1, correct: answers[0].correct ? 1 : 0, accuracyPercent: answers[0].correct ? 100 : 0 },
+              { difficulty: "medio", total: 1, correct: answers[1].correct ? 1 : 0, accuracyPercent: answers[1].correct ? 100 : 0 },
+            ],
+            completedAt: new Date().toISOString(),
+          },
+          review: MOCK_SIMULADO_QUESTIONS.map((q) => ({
+            questionId: q._id,
+            ...MOCK_SIMULADO_ANSWER_KEYS[q._id],
+          })),
         }),
       });
     });
@@ -238,12 +312,22 @@ test.describe("Etapa 5 — Videoaulas e Simulados", () => {
       page.getByRole("heading", { name: "Desempenho por dificuldade" })
     ).toBeVisible();
     await expect(page.locator(".katex").first()).toBeVisible();
+    await expect(page.getByText("Solução comentada").first()).toBeVisible();
 
     // Sem overflow horizontal
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth + 1
     );
     expect(overflow).toBe(false);
+  });
+
+  test("Simulados: respeita filtro ?olympiad= para enem, vestibulares, concursos, cactus, omif e oba", async ({
+    page,
+  }) => {
+    for (const mode of ["enem", "vestibulares", "concursos", "cactus", "omif", "oba"]) {
+      await page.goto(`/atividades/simulados?olympiad=${mode}`);
+      await expect(page.locator("#simulado-olympiad")).toHaveValue(mode);
+    }
   });
 
   test("Responsividade em 360px para /atividades/videoaulas e /atividades/simulados", async ({

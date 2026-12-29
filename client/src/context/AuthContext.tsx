@@ -12,9 +12,13 @@ import {
   DEFAULT_STUDY_GOALS,
   STUDY_TIMEZONE,
   getStudyDateKey,
+  loadLocalSimuladoHistory,
+  mergeSimuladoHistory,
+  saveLocalSimuladoHistory,
 } from "../lib/studyMetrics";
 import type {
   QuestionProgressEntry,
+  SimuladoAttemptItem,
   StudyGoals,
   TrackProgressEntry,
   UserProfile,
@@ -60,6 +64,14 @@ interface AuthContextValue {
   toggleTrackStep: (trackId: string, stepId: string, totalStepIds: string[]) => void;
   getTrackProgress: (trackId: string) => TrackProgressEntry | undefined;
   updateStudyGoals: (goals: Pick<StudyGoals, "weeklyQuestionsTarget" | "weeklyVideosTarget" | "weeklyModulesTarget">) => void;
+  simuladoHistory: SimuladoAttemptItem[];
+  simuladoHistoryLoading: boolean;
+  refreshSimuladoHistory: () => Promise<void>;
+  addSimuladoAttempt: (
+    attempt: SimuladoAttemptItem,
+    options?: { localOnly?: boolean }
+  ) => void;
+  removeSimuladoAttempt: (attemptId: string) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -80,10 +92,214 @@ function loadLocalChecklist(): string[] {
   try {
     const raw = localStorage.getItem(LOCAL_CHECKLIST_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
+    return Array.isArray(parsed)
+      ? parsed.filter((item): item is string => typeof item === "string")
+      : [];
   } catch {
     return [];
   }
+}
+
+function saveLocalChecklist(keys: string[]): void {
+  try {
+    localStorage.setItem(LOCAL_CHECKLIST_KEY, JSON.stringify(keys));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function hasStoredLocalStudyGoals(): boolean {
+  try {
+    return Boolean(localStorage.getItem(LOCAL_STUDY_GOALS_KEY));
+  } catch {
+    return false;
+  }
+}
+
+function isSameStudyGoals(a: StudyGoals, b: StudyGoals): boolean {
+  return (
+    a.weeklyQuestionsTarget === b.weeklyQuestionsTarget &&
+    a.weeklyVideosTarget === b.weeklyVideosTarget &&
+    a.weeklyModulesTarget === b.weeklyModulesTarget
+  );
+}
+
+function parseIsoMs(value?: string | null): number {
+  if (!value) return 0;
+  const parsed = Date.parse(value);
+  return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+function mergeChecklists(remote: string[], local: string[]): {
+  merged: string[];
+  changed: boolean;
+} {
+  const remoteSet = new Set(remote);
+  const merged = Array.from(new Set([...remote, ...local])).slice(0, 200);
+  const changed = merged.some((key) => !remoteSet.has(key));
+  return { merged, changed };
+}
+
+function mergeQuestionProgressLists(
+  remote: QuestionProgressEntry[],
+  local: QuestionProgressEntry[]
+): { merged: QuestionProgressEntry[]; changed: boolean } {
+  const byId = new Map<string, QuestionProgressEntry>();
+  for (const item of remote) {
+    byId.set(item.questionId, item);
+  }
+  let changed = false;
+  for (const item of local) {
+    const existing = byId.get(item.questionId);
+    if (!existing) {
+      byId.set(item.questionId, item);
+      changed = true;
+    } else if (parseIsoMs(item.answeredAt) > parseIsoMs(existing.answeredAt)) {
+      byId.set(item.questionId, item);
+      changed = true;
+    }
+  }
+  return {
+    merged: Array.from(byId.values()).slice(-MAX_LOCAL_PROGRESS),
+    changed,
+  };
+}
+
+function mergeVideoProgressLists(
+  remote: VideoProgressEntry[],
+  local: VideoProgressEntry[]
+): { merged: VideoProgressEntry[]; changed: boolean } {
+  const byId = new Map<string, VideoProgressEntry>();
+  for (const item of remote) {
+    if (item.watched || item.saved) {
+      byId.set(item.videoId, item);
+    }
+  }
+  let changed = false;
+  for (const item of local) {
+    if (!item.watched && !item.saved) continue;
+    const existing = byId.get(item.videoId);
+    if (!existing) {
+      byId.set(item.videoId, item);
+      changed = true;
+    } else {
+      const watched = existing.watched || item.watched;
+      const saved = existing.saved || item.saved;
+      const updatedAt =
+        parseIsoMs(item.updatedAt) > parseIsoMs(existing.updatedAt)
+          ? item.updatedAt
+          : existing.updatedAt;
+      if (watched !== existing.watched || saved !== existing.saved) {
+        byId.set(item.videoId, {
+          videoId: item.videoId,
+          watched,
+          saved,
+          updatedAt,
+        });
+        changed = true;
+      }
+    }
+  }
+  return {
+    merged: Array.from(byId.values()).slice(-MAX_LOCAL_VIDEOS),
+    changed,
+  };
+}
+
+function mergeTrackProgressLists(
+  remote: TrackProgressEntry[],
+  local: TrackProgressEntry[]
+): { merged: TrackProgressEntry[]; changed: boolean } {
+  const byId = new Map<string, TrackProgressEntry>();
+  for (const item of remote) {
+    byId.set(item.trackId, item);
+  }
+  let changed = false;
+  for (const item of local) {
+    const existing = byId.get(item.trackId);
+    if (!existing) {
+      byId.set(item.trackId, item);
+      changed = true;
+      continue;
+    }
+    const mergedSteps = Array.from(
+      new Set([...existing.completedStepIds, ...item.completedStepIds])
+    );
+    const localNewer = parseIsoMs(item.updatedAt) > parseIsoMs(existing.updatedAt);
+    const mergedStatus =
+      existing.status === "completed" || item.status === "completed"
+        ? "completed"
+        : localNewer
+          ? item.status
+          : existing.status;
+    const startedAt =
+      parseIsoMs(item.startedAt) > 0 &&
+      (parseIsoMs(existing.startedAt) === 0 ||
+        parseIsoMs(item.startedAt) < parseIsoMs(existing.startedAt))
+        ? item.startedAt
+        : existing.startedAt;
+    const updatedAt = localNewer ? item.updatedAt : existing.updatedAt;
+    const lastActivityAt =
+      parseIsoMs(item.lastActivityAt) > parseIsoMs(existing.lastActivityAt)
+        ? item.lastActivityAt || null
+        : existing.lastActivityAt || null;
+
+    if (
+      mergedSteps.length !== existing.completedStepIds.length ||
+      mergedStatus !== existing.status ||
+      startedAt !== existing.startedAt ||
+      updatedAt !== existing.updatedAt ||
+      lastActivityAt !== (existing.lastActivityAt || null)
+    ) {
+      byId.set(item.trackId, {
+        trackId: item.trackId,
+        status: mergedStatus,
+        completedStepIds: mergedSteps,
+        startedAt,
+        updatedAt,
+        lastActivityAt,
+      });
+      changed = true;
+    }
+  }
+  return {
+    merged: Array.from(byId.values()).slice(-MAX_LOCAL_TRACKS),
+    changed,
+  };
+}
+
+function mergeStudyDates(remote: string[], local: string[]): {
+  merged: string[];
+  changed: boolean;
+} {
+  const remoteSet = new Set(remote);
+  const merged = Array.from(new Set([...remote, ...local]))
+    .sort()
+    .slice(-MAX_LOCAL_STUDY_DATES);
+  const changed = merged.some((d) => !remoteSet.has(d));
+  return { merged, changed };
+}
+
+interface SyncQueueState<T> {
+  version: number;
+  inFlight: boolean;
+  hasPending: boolean;
+  pendingPayload: T | null;
+}
+
+function createSyncQueue<T>(): SyncQueueState<T> {
+  return {
+    version: 0,
+    inFlight: false,
+    hasPending: false,
+    pendingPayload: null,
+  };
+}
+
+function invalidateQueue<T>(queue: SyncQueueState<T>): void {
+  queue.version += 1;
+  queue.hasPending = false;
+  queue.pendingPayload = null;
 }
 
 function isValidProgressEntry(item: unknown): item is QuestionProgressEntry {
@@ -273,11 +489,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [trackSyncStatus, setTrackSyncStatus] = useState<
     "idle" | "saving" | "saved" | "error"
   >("idle");
+  const [simuladoHistory, setSimuladoHistory] = useState<SimuladoAttemptItem[]>(
+    loadLocalSimuladoHistory
+  );
+  const [simuladoHistoryLoading, setSimuladoHistoryLoading] = useState<boolean>(false);
+
+  const checkedKeysRef = useRef<string[]>(checkedKeys);
   const progressRef = useRef<QuestionProgressEntry[]>(questionProgress);
   const videoProgressRef = useRef<VideoProgressEntry[]>(videoProgress);
   const trackProgressRef = useRef<TrackProgressEntry[]>(trackProgress);
   const studyGoalsRef = useRef<StudyGoals>(studyGoals);
   const studyDatesRef = useRef<string[]>(studyActivityDates);
+
+  const checklistQueueRef = useRef(createSyncQueue<string[]>());
+  const progressQueueRef = useRef(createSyncQueue<QuestionProgressEntry[]>());
+  const videoQueueRef = useRef(createSyncQueue<VideoProgressEntry[]>());
+  const studyQueueRef = useRef(
+    createSyncQueue<{
+      tracks: TrackProgressEntry[];
+      goals: StudyGoals;
+      activityDates: string[];
+    }>()
+  );
+
+  useEffect(() => {
+    checkedKeysRef.current = checkedKeys;
+  }, [checkedKeys]);
 
   useEffect(() => {
     progressRef.current = questionProgress;
@@ -299,7 +536,234 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     studyDatesRef.current = studyActivityDates;
   }, [studyActivityDates]);
 
+  const invalidateAllSyncQueues = useCallback(() => {
+    invalidateQueue(checklistQueueRef.current);
+    invalidateQueue(progressQueueRef.current);
+    invalidateQueue(videoQueueRef.current);
+    invalidateQueue(studyQueueRef.current);
+  }, []);
+
+  const enqueueChecklistSync = useCallback(
+    (keys: string[], options?: { clearLocalOnSuccess?: boolean }) => {
+      const queue = checklistQueueRef.current;
+      queue.version += 1;
+      queue.pendingPayload = keys;
+      queue.hasPending = true;
+
+      if (queue.inFlight) return;
+      queue.inFlight = true;
+
+      const clearOnSuccess = Boolean(options?.clearLocalOnSuccess);
+      void (async () => {
+        try {
+          while (queue.hasPending) {
+            const payload = queue.pendingPayload!;
+            const sentVersion = queue.version;
+            queue.hasPending = false;
+            queue.pendingPayload = null;
+            try {
+              const res = await api.saveChecklist(payload);
+              if (clearOnSuccess) {
+                try {
+                  localStorage.removeItem(LOCAL_CHECKLIST_KEY);
+                } catch {
+                  // ignore storage errors
+                }
+              }
+              if (
+                sentVersion === queue.version &&
+                Array.isArray(res.completedChecklistKeys)
+              ) {
+                checkedKeysRef.current = res.completedChecklistKeys;
+                setCheckedKeys(res.completedChecklistKeys);
+              }
+            } catch {
+              if (sentVersion === queue.version) {
+                saveLocalChecklist(payload);
+              }
+            }
+          }
+        } finally {
+          queue.inFlight = false;
+        }
+      })();
+    },
+    []
+  );
+
+  const enqueueQuestionProgressSync = useCallback(
+    (entries: QuestionProgressEntry[], options?: { clearLocalOnSuccess?: boolean }) => {
+      const queue = progressQueueRef.current;
+      queue.version += 1;
+      queue.pendingPayload = entries;
+      queue.hasPending = true;
+      setProgressSyncStatus("saving");
+
+      if (queue.inFlight) return;
+      queue.inFlight = true;
+
+      const clearOnSuccess = Boolean(options?.clearLocalOnSuccess);
+      void (async () => {
+        try {
+          while (queue.hasPending) {
+            const payload = queue.pendingPayload!;
+            const sentVersion = queue.version;
+            queue.hasPending = false;
+            queue.pendingPayload = null;
+            try {
+              const res = await api.saveQuestionProgress(payload);
+              if (clearOnSuccess) {
+                try {
+                  localStorage.removeItem(LOCAL_PROGRESS_KEY);
+                } catch {
+                  // ignore storage errors
+                }
+              }
+              if (sentVersion === queue.version) {
+                setProgressSyncStatus("saved");
+                if (Array.isArray(res.questionProgress)) {
+                  progressRef.current = res.questionProgress;
+                  setQuestionProgress(res.questionProgress);
+                }
+              }
+            } catch {
+              if (sentVersion === queue.version) {
+                saveLocalProgress(payload);
+                setProgressSyncStatus("error");
+              }
+            }
+          }
+        } finally {
+          queue.inFlight = false;
+        }
+      })();
+    },
+    []
+  );
+
+  const enqueueVideoProgressSync = useCallback(
+    (entries: VideoProgressEntry[], options?: { clearLocalOnSuccess?: boolean }) => {
+      const queue = videoQueueRef.current;
+      queue.version += 1;
+      queue.pendingPayload = entries;
+      queue.hasPending = true;
+      setVideoSyncStatus("saving");
+
+      if (queue.inFlight) return;
+      queue.inFlight = true;
+
+      const clearOnSuccess = Boolean(options?.clearLocalOnSuccess);
+      void (async () => {
+        try {
+          while (queue.hasPending) {
+            const payload = queue.pendingPayload!;
+            const sentVersion = queue.version;
+            queue.hasPending = false;
+            queue.pendingPayload = null;
+            try {
+              const res = await api.saveVideoProgress(payload);
+              if (clearOnSuccess) {
+                try {
+                  localStorage.removeItem(LOCAL_VIDEO_PROGRESS_KEY);
+                } catch {
+                  // ignore storage errors
+                }
+              }
+              if (sentVersion === queue.version) {
+                setVideoSyncStatus("saved");
+                if (Array.isArray(res.videoProgress)) {
+                  videoProgressRef.current = res.videoProgress;
+                  setVideoProgress(res.videoProgress);
+                }
+              }
+            } catch {
+              if (sentVersion === queue.version) {
+                saveLocalVideoProgress(payload);
+                setVideoSyncStatus("error");
+              }
+            }
+          }
+        } finally {
+          queue.inFlight = false;
+        }
+      })();
+    },
+    []
+  );
+
+  const enqueueStudyStateSync = useCallback(
+    (
+      payloadInput: {
+        tracks: TrackProgressEntry[];
+        goals: StudyGoals;
+        activityDates: string[];
+      },
+      options?: { clearLocalOnSuccess?: boolean }
+    ) => {
+      const queue = studyQueueRef.current;
+      queue.version += 1;
+      queue.pendingPayload = payloadInput;
+      queue.hasPending = true;
+      setTrackSyncStatus("saving");
+
+      if (queue.inFlight) return;
+      queue.inFlight = true;
+
+      const clearOnSuccess = Boolean(options?.clearLocalOnSuccess);
+      void (async () => {
+        try {
+          while (queue.hasPending) {
+            const payload = queue.pendingPayload!;
+            const sentVersion = queue.version;
+            queue.hasPending = false;
+            queue.pendingPayload = null;
+            try {
+              const res = await api.saveStudyTracks(payload);
+              if (clearOnSuccess) {
+                try {
+                  localStorage.removeItem(LOCAL_TRACK_PROGRESS_KEY);
+                  localStorage.removeItem(LOCAL_STUDY_GOALS_KEY);
+                  localStorage.removeItem(LOCAL_STUDY_DATES_KEY);
+                } catch {
+                  // ignore storage errors
+                }
+              }
+              if (sentVersion === queue.version) {
+                setTrackSyncStatus("saved");
+                if (Array.isArray(res.trackProgress)) {
+                  trackProgressRef.current = res.trackProgress;
+                  setTrackProgress(res.trackProgress);
+                }
+                if (res.studyGoals) {
+                  studyGoalsRef.current = res.studyGoals;
+                  setStudyGoals(res.studyGoals);
+                }
+                if (Array.isArray(res.studyActivityDates)) {
+                  studyDatesRef.current = res.studyActivityDates;
+                  setStudyActivityDates(res.studyActivityDates);
+                }
+              }
+            } catch {
+              if (sentVersion === queue.version) {
+                saveLocalTrackProgress(payload.tracks);
+                saveLocalStudyGoals(payload.goals);
+                saveLocalStudyDates(payload.activityDates);
+                setTrackSyncStatus("error");
+              }
+            }
+          }
+        } finally {
+          queue.inFlight = false;
+        }
+      })();
+    },
+    []
+  );
+
   const applyRemoteUserState = useCallback((remoteUser: UserProfile) => {
+    const remoteChecklist = Array.isArray(remoteUser.completedChecklistKeys)
+      ? remoteUser.completedChecklistKeys
+      : [];
     const remoteProgress = Array.isArray(remoteUser.questionProgress)
       ? remoteUser.questionProgress
       : [];
@@ -315,7 +779,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       : [];
 
     setUser(remoteUser);
-    setCheckedKeys(remoteUser.completedChecklistKeys || []);
+    checkedKeysRef.current = remoteChecklist;
+    setCheckedKeys(remoteChecklist);
     progressRef.current = remoteProgress;
     setQuestionProgress(remoteProgress);
     videoProgressRef.current = remoteVideos;
@@ -326,6 +791,170 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setStudyGoals(remoteGoals);
     studyDatesRef.current = remoteDates;
     setStudyActivityDates(remoteDates);
+  }, []);
+
+  const mergeGuestStateIntoRemoteUser = useCallback(
+    (remoteUser: UserProfile) => {
+      invalidateAllSyncQueues();
+
+      const remoteChecklist = Array.isArray(remoteUser.completedChecklistKeys)
+        ? remoteUser.completedChecklistKeys
+        : [];
+      const remoteProgress = Array.isArray(remoteUser.questionProgress)
+        ? remoteUser.questionProgress
+        : [];
+      const remoteVideos = Array.isArray(remoteUser.videoProgress)
+        ? remoteUser.videoProgress
+        : [];
+      const remoteTracks = Array.isArray(remoteUser.trackProgress)
+        ? remoteUser.trackProgress
+        : [];
+      const remoteGoals = remoteUser.studyGoals || DEFAULT_STUDY_GOALS;
+      const remoteDates = Array.isArray(remoteUser.studyActivityDates)
+        ? remoteUser.studyActivityDates
+        : [];
+
+      const localChecklist = loadLocalChecklist();
+      const localProgress = loadLocalProgress();
+      const localVideos = loadLocalVideoProgress();
+      const localTracks = loadLocalTrackProgress();
+      const localDates = loadLocalStudyDates();
+      const localGoals = loadLocalStudyGoals();
+      const hasCustomLocalGoals =
+        hasStoredLocalStudyGoals() && !isSameStudyGoals(localGoals, DEFAULT_STUDY_GOALS);
+
+      const checklistMerge = mergeChecklists(remoteChecklist, localChecklist);
+      const progressMerge = mergeQuestionProgressLists(remoteProgress, localProgress);
+      const videoMerge = mergeVideoProgressLists(remoteVideos, localVideos);
+      const trackMerge = mergeTrackProgressLists(remoteTracks, localTracks);
+      const datesMerge = mergeStudyDates(remoteDates, localDates);
+
+      const shouldAdoptLocalGoals =
+        hasCustomLocalGoals && isSameStudyGoals(remoteGoals, DEFAULT_STUDY_GOALS);
+      const mergedGoals = shouldAdoptLocalGoals ? localGoals : remoteGoals;
+
+      setUser(remoteUser);
+      checkedKeysRef.current = checklistMerge.merged;
+      setCheckedKeys(checklistMerge.merged);
+      progressRef.current = progressMerge.merged;
+      setQuestionProgress(progressMerge.merged);
+      videoProgressRef.current = videoMerge.merged;
+      setVideoProgress(videoMerge.merged);
+      trackProgressRef.current = trackMerge.merged;
+      setTrackProgress(trackMerge.merged);
+      studyGoalsRef.current = mergedGoals;
+      setStudyGoals(mergedGoals);
+      studyDatesRef.current = datesMerge.merged;
+      setStudyActivityDates(datesMerge.merged);
+
+      setProgressSyncStatus("idle");
+      setVideoSyncStatus("idle");
+      setTrackSyncStatus("idle");
+
+      if (checklistMerge.changed) {
+        enqueueChecklistSync(checklistMerge.merged, { clearLocalOnSuccess: true });
+      }
+      if (progressMerge.changed) {
+        enqueueQuestionProgressSync(progressMerge.merged, { clearLocalOnSuccess: true });
+      }
+      if (videoMerge.changed) {
+        enqueueVideoProgressSync(videoMerge.merged, { clearLocalOnSuccess: true });
+      }
+      if (trackMerge.changed || datesMerge.changed || shouldAdoptLocalGoals) {
+        enqueueStudyStateSync(
+          {
+            tracks: trackMerge.merged,
+            goals: mergedGoals,
+            activityDates: datesMerge.merged,
+          },
+          { clearLocalOnSuccess: true }
+        );
+      }
+    },
+    [
+      enqueueChecklistSync,
+      enqueueQuestionProgressSync,
+      enqueueStudyStateSync,
+      enqueueVideoProgressSync,
+      invalidateAllSyncQueues,
+    ]
+  );
+
+  const refreshSimuladoHistory = useCallback(async () => {
+    if (!user) {
+      setSimuladoHistory(loadLocalSimuladoHistory());
+      return;
+    }
+
+    setSimuladoHistoryLoading(true);
+    try {
+      const res = await api.getSimuladoAttempts();
+      setSimuladoHistory(
+        mergeSimuladoHistory(res.items || [], loadLocalSimuladoHistory())
+      );
+    } catch {
+      setSimuladoHistory(loadLocalSimuladoHistory());
+    } finally {
+      setSimuladoHistoryLoading(false);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!user) {
+      setSimuladoHistory(loadLocalSimuladoHistory());
+      setSimuladoHistoryLoading(false);
+      return;
+    }
+
+    setSimuladoHistoryLoading(true);
+    api
+      .getSimuladoAttempts()
+      .then((res) => {
+        if (!cancelled) {
+          setSimuladoHistory(
+            mergeSimuladoHistory(res.items || [], loadLocalSimuladoHistory())
+          );
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setSimuladoHistory(loadLocalSimuladoHistory());
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setSimuladoHistoryLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id]);
+
+  const addSimuladoAttempt = useCallback(
+    (attempt: SimuladoAttemptItem, options?: { localOnly?: boolean }) => {
+      if (options?.localOnly) {
+        const nextLocal = [
+          attempt,
+          ...loadLocalSimuladoHistory().filter((item) => item._id !== attempt._id),
+        ];
+        saveLocalSimuladoHistory(nextLocal);
+      }
+      setSimuladoHistory((prev) =>
+        mergeSimuladoHistory([attempt], prev, 50)
+      );
+    },
+    []
+  );
+
+  const removeSimuladoAttempt = useCallback((attemptId: string) => {
+    const localItems = loadLocalSimuladoHistory();
+    if (localItems.some((item) => item._id === attemptId)) {
+      saveLocalSimuladoHistory(localItems.filter((item) => item._id !== attemptId));
+    }
+    setSimuladoHistory((prev) => prev.filter((item) => item._id !== attemptId));
   }, []);
 
   useEffect(() => {
@@ -357,17 +986,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [applyRemoteUserState]);
 
   const login = useCallback(
     async (email: string, password: string, turnstileToken?: string) => {
       const res = await api.login({ email, password, turnstileToken });
-      applyRemoteUserState(res.user);
-      setProgressSyncStatus("idle");
-      setVideoSyncStatus("idle");
-      setTrackSyncStatus("idle");
+      mergeGuestStateIntoRemoteUser(res.user);
     },
-    [applyRemoteUserState]
+    [mergeGuestStateIntoRemoteUser]
   );
 
   const register = useCallback(
@@ -385,12 +1011,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         turnstileToken,
         ...(nickname ? { nickname } : {}),
       });
-      applyRemoteUserState(res.user);
-      setProgressSyncStatus("idle");
-      setVideoSyncStatus("idle");
-      setTrackSyncStatus("idle");
+      mergeGuestStateIntoRemoteUser(res.user);
     },
-    [applyRemoteUserState]
+    [mergeGuestStateIntoRemoteUser]
   );
 
   const refreshUser = useCallback(async () => {
@@ -410,6 +1033,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const deleteAccount = useCallback(
     async (password: string, confirmation: string) => {
       const res = await api.deleteAccount({ password, confirmation });
+      invalidateAllSyncQueues();
       try {
         localStorage.removeItem(LOCAL_CHECKLIST_KEY);
         localStorage.removeItem(LOCAL_PROGRESS_KEY);
@@ -422,6 +1046,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // ignore storage errors
       }
       setUser(null);
+      checkedKeysRef.current = [];
       setCheckedKeys([]);
       progressRef.current = [];
       setQuestionProgress([]);
@@ -436,9 +1061,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       studyDatesRef.current = [];
       setStudyActivityDates([]);
       setTrackSyncStatus("idle");
+      setSimuladoHistory([]);
       return res.message;
     },
-    []
+    [invalidateAllSyncQueues]
   );
 
   const logout = useCallback(async () => {
@@ -447,7 +1073,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       // Clear local session state even if network request fails
     } finally {
+      invalidateAllSyncQueues();
       setUser(null);
+      const localChecklist = loadLocalChecklist();
+      checkedKeysRef.current = localChecklist;
+      setCheckedKeys(localChecklist);
       const localProgress = loadLocalProgress();
       progressRef.current = localProgress;
       setQuestionProgress(localProgress);
@@ -466,32 +1096,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       studyDatesRef.current = localDates;
       setStudyActivityDates(localDates);
       setTrackSyncStatus("idle");
+      setSimuladoHistory(loadLocalSimuladoHistory());
     }
-  }, []);
+  }, [invalidateAllSyncQueues]);
 
   const toggleChecklistKey = useCallback(
     (key: string) => {
-      setCheckedKeys((prev) => {
-        const next = prev.includes(key)
-          ? prev.filter((item) => item !== key)
-          : [...prev, key];
+      const prev = checkedKeysRef.current;
+      const next = prev.includes(key)
+        ? prev.filter((item) => item !== key)
+        : [...prev, key];
 
-        try {
-          localStorage.setItem(LOCAL_CHECKLIST_KEY, JSON.stringify(next));
-        } catch {
-          // ignore
-        }
+      checkedKeysRef.current = next;
+      setCheckedKeys(next);
 
-        if (user) {
-          api.saveChecklist(next).catch(() => {
-            // keep local state if API is temporarily unavailable
-          });
-        }
+      if (!user) {
+        saveLocalChecklist(next);
+        return;
+      }
 
-        return next;
-      });
+      enqueueChecklistSync(next);
     },
-    [user]
+    [user, enqueueChecklistSync]
   );
 
   const isKeyChecked = useCallback(
@@ -510,22 +1136,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      setProgressSyncStatus("saving");
-      api
-        .saveQuestionProgress(next)
-        .then((res) => {
-          setProgressSyncStatus("saved");
-          if (Array.isArray(res.questionProgress)) {
-            progressRef.current = res.questionProgress;
-            setQuestionProgress(res.questionProgress);
-          }
-        })
-        .catch(() => {
-          saveLocalProgress(next);
-          setProgressSyncStatus("error");
-        });
+      enqueueQuestionProgressSync(next);
     },
-    [user]
+    [user, enqueueQuestionProgressSync]
   );
 
   const recordQuestionProgress = useCallback(
@@ -573,22 +1186,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      setVideoSyncStatus("saving");
-      api
-        .saveVideoProgress(next)
-        .then((res) => {
-          setVideoSyncStatus("saved");
-          if (Array.isArray(res.videoProgress)) {
-            videoProgressRef.current = res.videoProgress;
-            setVideoProgress(res.videoProgress);
-          }
-        })
-        .catch(() => {
-          saveLocalVideoProgress(next);
-          setVideoSyncStatus("error");
-        });
+      enqueueVideoProgressSync(next);
     },
-    [user]
+    [user, enqueueVideoProgressSync]
   );
 
   const updateVideoFlag = useCallback(
@@ -650,36 +1250,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      setTrackSyncStatus("saving");
-      api
-        .saveStudyTracks({
-          tracks: nextTracks,
-          goals: nextGoals,
-          activityDates: nextDates,
-        })
-        .then((res) => {
-          setTrackSyncStatus("saved");
-          if (Array.isArray(res.trackProgress)) {
-            trackProgressRef.current = res.trackProgress;
-            setTrackProgress(res.trackProgress);
-          }
-          if (res.studyGoals) {
-            studyGoalsRef.current = res.studyGoals;
-            setStudyGoals(res.studyGoals);
-          }
-          if (Array.isArray(res.studyActivityDates)) {
-            studyDatesRef.current = res.studyActivityDates;
-            setStudyActivityDates(res.studyActivityDates);
-          }
-        })
-        .catch(() => {
-          saveLocalTrackProgress(nextTracks);
-          saveLocalStudyGoals(nextGoals);
-          saveLocalStudyDates(nextDates);
-          setTrackSyncStatus("error");
-        });
+      enqueueStudyStateSync({
+        tracks: nextTracks,
+        goals: nextGoals,
+        activityDates: nextDates,
+      });
     },
-    [user]
+    [user, enqueueStudyStateSync]
   );
 
   const withTodayActivityDate = useCallback((current: string[]): string[] => {
@@ -823,6 +1400,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         toggleTrackStep,
         getTrackProgress,
         updateStudyGoals,
+        simuladoHistory,
+        simuladoHistoryLoading,
+        refreshSimuladoHistory,
+        addSimuladoAttempt,
+        removeSimuladoAttempt,
       }}
     >
       {children}

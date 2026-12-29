@@ -6,3 +6,6 @@ dist/
 test-results/
 playwright-report/
 blob-report/
+README*.md
+readme*.md
+*.tsbuildinfo

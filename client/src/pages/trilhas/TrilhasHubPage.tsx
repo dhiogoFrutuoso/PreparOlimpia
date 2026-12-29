@@ -9,7 +9,6 @@ import {
   collectStudyActivityDates,
   computeStreak,
   computeTrackStats,
-  loadLocalSimuladoHistory,
 } from "../../lib/studyMetrics";
 
 export function TrilhasHubPage() {
@@ -18,11 +17,11 @@ export function TrilhasHubPage() {
     videoProgress,
     trackProgress,
     studyActivityDates,
+    simuladoHistory,
     getTrackProgress,
   } = useAuth();
 
   const { summary, enrichedTracks } = useMemo(() => {
-    const simuladoHistory = loadLocalSimuladoHistory();
     const dates = collectStudyActivityDates({
       questionProgress,
       videoProgress,
@@ -47,7 +46,14 @@ export function TrilhasHubPage() {
         currentStreak: streak.currentStreak,
       },
     };
-  }, [questionProgress, videoProgress, trackProgress, studyActivityDates, getTrackProgress]);
+  }, [
+    questionProgress,
+    videoProgress,
+    trackProgress,
+    studyActivityDates,
+    simuladoHistory,
+    getTrackProgress,
+  ]);
 
   return (
     <section className="view active" aria-labelledby="trilhas-title">

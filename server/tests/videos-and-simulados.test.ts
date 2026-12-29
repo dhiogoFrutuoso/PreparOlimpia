@@ -62,13 +62,15 @@ const originals = {
 };
 
 let lastVideoFilter: Record<string, unknown> | null = null;
+let lastQuestionSelect: string | null = null;
 let lastUserUpdate: Record<string, unknown> | null = null;
 let lastAttemptCreated: Record<string, unknown> | null = null;
 let lastAttemptDeleteQuery: Record<string, unknown> | null = null;
 
-function mockQuery<T>(result: T) {
+function mockQuery<T>(result: T, onSelect?: (projection: string) => void) {
   const query = {
-    select() {
+    select(projection: string) {
+      if (onSelect) onSelect(projection);
       return query;
     },
     sort() {
@@ -131,6 +133,7 @@ after(async () => {
 
 beforeEach(() => {
   lastVideoFilter = null;
+  lastQuestionSelect = null;
   lastUserUpdate = null;
   lastAttemptCreated = null;
   lastAttemptDeleteQuery = null;
@@ -189,42 +192,51 @@ beforeEach(() => {
     mockQuery({ _id: VIDEO_ID, title: "Equações e produtos notáveis" })) as unknown as typeof VideoLesson.findOne;
 
   Question.find = (() =>
-    mockQuery([
-      {
-        _id: Q1_ID,
-        title: "Questão 1",
-        statement: "Quanto é $2+2$?",
-        olympiad: "obmep",
-        level: "Nível 1",
-        topic: "algebra",
-        difficulty: "facil",
-        type: "multipla_escolha",
-        options: [
-          { label: "A", text: "3" },
-          { label: "B", text: "4" },
-        ],
-        correctOption: "B",
-        published: true,
-        deletedAt: null,
-      },
-      {
-        _id: Q2_ID,
-        title: "Questão 2",
-        statement: "Área do quadrado de lado $3$.",
-        olympiad: "canguru",
-        level: "Nível 1",
-        topic: "geometria",
-        difficulty: "dificil",
-        type: "multipla_escolha",
-        options: [
-          { label: "A", text: "6" },
-          { label: "B", text: "9" },
-        ],
-        correctOption: "B",
-        published: true,
-        deletedAt: null,
-      },
-    ])) as unknown as typeof Question.find;
+    mockQuery(
+      [
+        {
+          _id: Q1_ID,
+          title: "Questão 1",
+          statement: "Quanto é $2+2$?",
+          olympiad: "obmep",
+          level: "Nível 1",
+          topic: "algebra",
+          difficulty: "facil",
+          type: "multipla_escolha",
+          options: [
+            { label: "A", text: "3" },
+            { label: "B", text: "4" },
+          ],
+          correctOption: "B",
+          hint: "Some dois pares.",
+          authorSolution: "Temos $2 + 2 = 4$.",
+          published: true,
+          deletedAt: null,
+        },
+        {
+          _id: Q2_ID,
+          title: "Questão 2",
+          statement: "Área do quadrado de lado $3$.",
+          olympiad: "canguru",
+          level: "Nível 1",
+          topic: "geometria",
+          difficulty: "dificil",
+          type: "multipla_escolha",
+          options: [
+            { label: "A", text: "6" },
+            { label: "B", text: "9" },
+          ],
+          correctOption: "B",
+          hint: "Eleve o lado ao quadrado.",
+          authorSolution: "A área é $3^2 = 9$.",
+          published: true,
+          deletedAt: null,
+        },
+      ],
+      (projection) => {
+        lastQuestionSelect = projection;
+      }
+    )) as unknown as typeof Question.find;
 
   SimuladoAttempt.find = (() => mockQuery([])) as unknown as typeof SimuladoAttempt.find;
   SimuladoAttempt.create = (async (doc: Record<string, unknown>) => {
@@ -309,6 +321,24 @@ describe("Schemas e cálculo de Simulados (Etapa 5)", () => {
     assert.equal(bad.success, false);
   });
 
+  it("aceita oba e rejeita obafog no schema de simulado", () => {
+    const obaOk = submitSimuladoAttemptSchema.safeParse({
+      title: "Simulado OBA",
+      olympiad: "oba",
+      questionIds: [Q1_ID],
+      answers: [{ questionId: Q1_ID, selectedOption: "B" }],
+    });
+    assert.equal(obaOk.success, true);
+
+    const obafogBad = submitSimuladoAttemptSchema.safeParse({
+      title: "Simulado OBAFOG",
+      olympiad: "obafog",
+      questionIds: [Q1_ID],
+      answers: [{ questionId: Q1_ID, selectedOption: "B" }],
+    });
+    assert.equal(obafogBad.success, false);
+  });
+
   it("computa breakdown por tema e dificuldade corretamente", () => {
     const breakdown = computeSimuladoBreakdown([
       {
@@ -390,18 +420,58 @@ describe("Rotas HTTP /api/videos, /api/auth/me/videos e /api/simulados", () => {
     assert.equal(saved[0].videoId, VIDEO_ID);
   });
 
-  it("monta simulado em GET /api/simulados/questions", async () => {
+  it("monta simulado em GET /api/simulados/questions sem expor gabarito, dica ou solução", async () => {
     const res = await fetch(`${baseUrl}/api/simulados/questions?olympiad=misto&count=2`);
     assert.equal(res.status, 200);
     const body = (await res.json()) as {
-      items: unknown[];
+      items: Array<Record<string, unknown>>;
       totalAvailable: number;
     };
     assert.equal(body.items.length, 2);
     assert.equal(body.totalAvailable, 2);
+    assert.equal(lastQuestionSelect, "-correctOption -hint -authorSolution");
+    for (const item of body.items) {
+      assert.equal("correctOption" in item, false);
+      assert.equal("hint" in item, false);
+      assert.equal("authorSolution" in item, false);
+    }
+
+    const obaRes = await fetch(`${baseUrl}/api/simulados/questions?olympiad=oba&count=2`);
+    assert.equal(obaRes.status, 200);
+
+    const obafogRes = await fetch(`${baseUrl}/api/simulados/questions?olympiad=obafog&count=2`);
+    assert.equal(obafogRes.status, 400);
   });
 
-  it("exige auth em /api/simulados/attempts e corrige no servidor", async () => {
+  it("corrige simulado visitante em POST /api/simulados/grade e devolve gabarito/solução", async () => {
+    const res = await fetch(`${baseUrl}/api/simulados/grade`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: "Simulado Visitante",
+        olympiad: "oba",
+        questionIds: [Q1_ID, Q2_ID],
+        answers: [
+          { questionId: Q1_ID, selectedOption: "B" },
+          { questionId: Q2_ID, selectedOption: "A" },
+        ],
+      }),
+    });
+    assert.equal(res.status, 200);
+    const body = (await res.json()) as {
+      attempt: { correctCount: number; totalQuestions: number; accuracyPercent: number };
+      review: Array<{ questionId: string; correctOption: string; hint: string; authorSolution: string }>;
+    };
+    assert.equal(body.attempt.correctCount, 1);
+    assert.equal(body.attempt.totalQuestions, 2);
+    assert.equal(body.attempt.accuracyPercent, 50);
+    assert.equal(body.review.length, 2);
+    assert.equal(body.review[0].correctOption, "B");
+    assert.equal(body.review[0].authorSolution, "Temos $2 + 2 = 4$.");
+    assert.equal(lastAttemptCreated, null);
+  });
+
+  it("exige auth em /api/simulados/attempts e corrige no servidor devolvendo review", async () => {
     const unauth = await fetch(`${baseUrl}/api/simulados/attempts`);
     assert.equal(unauth.status, 401);
 
@@ -425,10 +495,17 @@ describe("Rotas HTTP /api/videos, /api/auth/me/videos e /api/simulados", () => {
       }),
     });
     assert.equal(res.status, 201);
+    const body = (await res.json()) as {
+      attempt: { correctCount: number };
+      review: Array<{ questionId: string; correctOption: string; authorSolution: string }>;
+    };
     assert.equal(lastAttemptCreated?.userId, STUDENT_ID);
     assert.equal(lastAttemptCreated?.correctCount, 1);
     assert.equal(lastAttemptCreated?.totalQuestions, 2);
     assert.equal(lastAttemptCreated?.accuracyPercent, 50);
+    assert.equal(body.review.length, 2);
+    assert.equal(body.review[0].correctOption, "B");
+    assert.equal(body.review[1].authorSolution, "A área é $3^2 = 9$.");
   });
 
   it("escopo de exclusão em DELETE /api/simulados/attempts/:id evita IDOR", async () => {

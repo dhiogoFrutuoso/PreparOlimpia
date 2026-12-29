@@ -1,9 +1,4 @@
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const seedPath = path.join(__dirname, "seeds", "videoLessons.json");
+import videoLessonsRaw from "./seeds/videoLessons.json" with { type: "json" };
 
 export interface VideoLessonSeedItem {
   title: string;
@@ -22,6 +17,5 @@ export interface VideoLessonSeedItem {
   published: boolean;
 }
 
-export const VIDEO_LESSONS_SEED: VideoLessonSeedItem[] = JSON.parse(
-  fs.readFileSync(seedPath, "utf-8")
-) as VideoLessonSeedItem[];
+export const VIDEO_LESSONS_SEED: VideoLessonSeedItem[] =
+  videoLessonsRaw as VideoLessonSeedItem[];

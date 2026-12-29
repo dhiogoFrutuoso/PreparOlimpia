@@ -350,6 +350,7 @@ export interface AdminQuestionPayload {
     | "obm"
     | "cactus"
     | "omif"
+    | "oba"
     | "enem"
     | "vestibulares"
     | "concursos"
@@ -480,11 +481,24 @@ export type SimuladoOlympiadMode =
   | "obm"
   | "cactus"
   | "omif"
+  | "oba"
   | "enem"
   | "vestibulares"
   | "concursos"
   | "geral"
   | "misto";
+
+export interface SimuladoQuestionReview {
+  questionId: string;
+  correctOption: string;
+  hint: string;
+  authorSolution: string;
+}
+
+export interface SimuladoSubmitResponse {
+  attempt: SimuladoAttemptItem;
+  review?: SimuladoQuestionReview[];
+}
 
 export interface SimuladoQuestionsResponse {
   items: QuestionItem[];

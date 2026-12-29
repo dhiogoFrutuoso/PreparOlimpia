@@ -187,8 +187,8 @@ describe("question Zod schemas and sanitization", () => {
     assert.equal(parsed.success, true);
   });
 
-  it("accepts Etapa 7 categories (enem, vestibulares, concursos, cactus, omif) with subtopic and competency", () => {
-    for (const olympiad of ["enem", "vestibulares", "concursos", "cactus", "omif"] as const) {
+  it("accepts Etapa 7 categories + oba (and rejects obafog) with subtopic and competency", () => {
+    for (const olympiad of ["enem", "vestibulares", "concursos", "cactus", "omif", "oba"] as const) {
       const result = createQuestionSchema.safeParse({
         title: `Questão modelo ${olympiad}`,
         statement: "Enunciado autoral válido com mais de dez caracteres.",
@@ -215,6 +215,22 @@ describe("question Zod schemas and sanitization", () => {
         assert.equal(sanitized.competency, "C5");
       }
     }
+
+    const obafogResult = createQuestionSchema.safeParse({
+      title: "Questão OBAFOG não permitida",
+      statement: "Enunciado autoral válido com mais de dez caracteres.",
+      olympiad: "obafog",
+      level: "Nível 3",
+      topic: "astronautica-base",
+      difficulty: "medio",
+      type: "multipla_escolha",
+      options: [
+        { label: "A", text: "10" },
+        { label: "B", text: "20" },
+      ],
+      correctOption: "A",
+    });
+    assert.equal(obafogResult.success, false);
   });
 });
 

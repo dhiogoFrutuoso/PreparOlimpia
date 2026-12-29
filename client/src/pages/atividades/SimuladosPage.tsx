@@ -17,7 +17,7 @@ import {
 import { Link, useSearchParams } from "react-router-dom";
 import { MathText } from "../../components/common/MathText";
 import { Breadcrumb } from "../../components/layout/Breadcrumb";
-import { MATEMATICA_TOPICOS } from "../../config/navigation";
+import { MATEMATICA_TOPICOS, OBA_TOPICOS } from "../../config/navigation";
 import { useAuth } from "../../context/AuthContext";
 import { api } from "../../lib/api";
 import type {
@@ -26,11 +26,9 @@ import type {
   SimuladoAttemptItem,
   SimuladoDifficultyBreakdown,
   SimuladoOlympiadMode,
+  SimuladoQuestionReview,
   SimuladoTopicBreakdown,
 } from "../../types";
-
-const LOCAL_SIMULADO_HISTORY_KEY = "preparolimpia_simulado_history_v1";
-const MAX_LOCAL_HISTORY = 30;
 
 const OLYMPIAD_MODE_LABELS: Record<SimuladoOlympiadMode, string> = {
   misto: "Misto (todas)",
@@ -40,11 +38,16 @@ const OLYMPIAD_MODE_LABELS: Record<SimuladoOlympiadMode, string> = {
   obm: "OBM",
   cactus: "Cactus",
   omif: "OMIF",
+  oba: "OBA (Astronomia)",
   enem: "ENEM",
   vestibulares: "Vestibulares",
   concursos: "Concursos",
   geral: "Geral",
 };
+
+const VALID_SIMULADO_OLYMPIADS = new Set<string>(
+  Object.keys(OLYMPIAD_MODE_LABELS)
+);
 
 const DIFFICULTY_LABELS: Record<QuestionDifficulty, string> = {
   facil: "Fácil",
@@ -52,9 +55,10 @@ const DIFFICULTY_LABELS: Record<QuestionDifficulty, string> = {
   dificil: "Difícil",
 };
 
-const TOPIC_LABELS: Record<string, string> = Object.fromEntries(
-  MATEMATICA_TOPICOS.map((t) => [t.slug, t.label])
-);
+const TOPIC_LABELS: Record<string, string> = Object.fromEntries([
+  ...MATEMATICA_TOPICOS.map((t) => [t.slug, t.label]),
+  ...OBA_TOPICOS.map((t) => [t.slug, t.shortLabel]),
+]);
 
 function formatTopicLabel(value: string): string {
   if (TOPIC_LABELS[value]) return TOPIC_LABELS[value];
@@ -85,25 +89,16 @@ function formatDatePtBr(iso: string): string {
   }).format(new Date(parsed));
 }
 
-function loadLocalHistory(): SimuladoAttemptItem[] {
-  try {
-    const raw = localStorage.getItem(LOCAL_SIMULADO_HISTORY_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.slice(0, MAX_LOCAL_HISTORY) : [];
-  } catch {
-    return [];
+function indexReviewItems(
+  review?: SimuladoQuestionReview[]
+): Record<string, SimuladoQuestionReview> {
+  const map: Record<string, SimuladoQuestionReview> = {};
+  for (const item of review || []) {
+    if (item.questionId) {
+      map[item.questionId] = item;
+    }
   }
-}
-
-function saveLocalHistory(items: SimuladoAttemptItem[]): void {
-  try {
-    localStorage.setItem(
-      LOCAL_SIMULADO_HISTORY_KEY,
-      JSON.stringify(items.slice(0, MAX_LOCAL_HISTORY))
-    );
-  } catch {
-    // ignore storage errors
-  }
+  return map;
 }
 
 function computeLocalAttempt(
@@ -198,19 +193,22 @@ type SimuladoPhase = "setup" | "running" | "result";
 
 export function SimuladosPage() {
   const [searchParams] = useSearchParams();
-  const { user } = useAuth();
+  const {
+    user,
+    simuladoHistory: history,
+    simuladoHistoryLoading: historyLoading,
+    addSimuladoAttempt,
+    removeSimuladoAttempt,
+  } = useAuth();
 
   const initialOlympiadRaw = (searchParams.get("olympiad") || "misto")
     .trim()
     .toLowerCase();
-  const initialOlympiad: SimuladoOlympiadMode =
-    initialOlympiadRaw === "mandacaru" ||
-    initialOlympiadRaw === "canguru" ||
-    initialOlympiadRaw === "obmep" ||
-    initialOlympiadRaw === "obm" ||
-    initialOlympiadRaw === "geral"
-      ? initialOlympiadRaw
-      : "misto";
+  const initialOlympiad: SimuladoOlympiadMode = VALID_SIMULADO_OLYMPIADS.has(
+    initialOlympiadRaw
+  )
+    ? (initialOlympiadRaw as SimuladoOlympiadMode)
+    : "misto";
 
   const initialTopic = (searchParams.get("topic") || "").trim();
 
@@ -236,39 +234,27 @@ export function SimuladosPage() {
   const [confirmFinish, setConfirmFinish] = useState<boolean>(false);
   const [submitting, setSubmitting] = useState<boolean>(false);
 
-  // Result & history state
+  // Result state
   const [resultAttempt, setResultAttempt] = useState<SimuladoAttemptItem | null>(null);
+  const [reviewByQuestionId, setReviewByQuestionId] = useState<
+    Record<string, SimuladoQuestionReview>
+  >({});
   const [savedRemotely, setSavedRemotely] = useState<boolean>(false);
-  const [history, setHistory] = useState<SimuladoAttemptItem[]>(loadLocalHistory);
-  const [historyLoading, setHistoryLoading] = useState<boolean>(false);
 
   const finishRef = useRef<() => void>(() => {});
 
-  // Load history (remote when authenticated, local fallback for visitors)
+  // Keep setup selectors synchronized when URL query params change
   useEffect(() => {
-    let cancelled = false;
-    if (!user) {
-      setHistory(loadLocalHistory());
-      return;
+    if (phase !== "setup") return;
+    const rawOlympiad = (searchParams.get("olympiad") || "").trim().toLowerCase();
+    if (rawOlympiad && VALID_SIMULADO_OLYMPIADS.has(rawOlympiad)) {
+      setOlympiad(rawOlympiad as SimuladoOlympiadMode);
     }
-
-    setHistoryLoading(true);
-    api
-      .getSimuladoAttempts()
-      .then((res) => {
-        if (!cancelled) setHistory(res.items || []);
-      })
-      .catch(() => {
-        if (!cancelled) setHistory(loadLocalHistory());
-      })
-      .finally(() => {
-        if (!cancelled) setHistoryLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [user]);
+    const rawTopic = (searchParams.get("topic") || "").trim();
+    if (rawTopic) {
+      setTopic(rawTopic);
+    }
+  }, [searchParams, phase]);
 
   const timeLimitSeconds = timerEnabled && timeLimitMinutes > 0 ? timeLimitMinutes * 60 : null;
   const remainingSeconds =
@@ -289,51 +275,55 @@ export function SimuladosPage() {
       elapsedSeconds,
     };
 
-    const localResult = computeLocalAttempt(questions, selectedAnswers, config);
+    const submitPayload = {
+      title: activeTitle,
+      olympiad,
+      difficulty,
+      questionIds: questions.map((q) => q._id),
+      answers: questions.map((q) => ({
+        questionId: q._id,
+        selectedOption: selectedAnswers[q._id] || "",
+      })),
+      timerEnabled,
+      timeLimitSeconds,
+      elapsedSeconds,
+    };
 
     if (user) {
       try {
-        const res = await api.submitSimuladoAttempt({
-          title: activeTitle,
-          olympiad,
-          difficulty,
-          questionIds: questions.map((q) => q._id),
-          answers: questions.map((q) => ({
-            questionId: q._id,
-            selectedOption: selectedAnswers[q._id] || "",
-          })),
-          timerEnabled,
-          timeLimitSeconds,
-          elapsedSeconds,
-        });
+        const res = await api.submitSimuladoAttempt(submitPayload);
         setResultAttempt(res.attempt);
+        setReviewByQuestionId(indexReviewItems(res.review));
         setSavedRemotely(true);
-        setHistory((prev) => [res.attempt, ...prev].slice(0, 50));
+        addSimuladoAttempt(res.attempt, { localOnly: false });
       } catch {
-        const nextLocal = [localResult, ...loadLocalHistory()].slice(
-          0,
-          MAX_LOCAL_HISTORY
-        );
-        saveLocalHistory(nextLocal);
-        setHistory(nextLocal);
+        const localResult = computeLocalAttempt(questions, selectedAnswers, config);
+        addSimuladoAttempt(localResult, { localOnly: true });
         setResultAttempt(localResult);
+        setReviewByQuestionId({});
         setSavedRemotely(false);
       }
     } else {
-      const nextLocal = [localResult, ...loadLocalHistory()].slice(
-        0,
-        MAX_LOCAL_HISTORY
-      );
-      saveLocalHistory(nextLocal);
-      setHistory(nextLocal);
-      setResultAttempt(localResult);
-      setSavedRemotely(false);
+      try {
+        const res = await api.gradeSimuladoAttempt(submitPayload);
+        addSimuladoAttempt(res.attempt, { localOnly: true });
+        setResultAttempt(res.attempt);
+        setReviewByQuestionId(indexReviewItems(res.review));
+        setSavedRemotely(false);
+      } catch {
+        const localResult = computeLocalAttempt(questions, selectedAnswers, config);
+        addSimuladoAttempt(localResult, { localOnly: true });
+        setResultAttempt(localResult);
+        setReviewByQuestionId({});
+        setSavedRemotely(false);
+      }
     }
 
     setSubmitting(false);
     setPhase("result");
   }, [
     activeTitle,
+    addSimuladoAttempt,
     difficulty,
     elapsedSeconds,
     olympiad,
@@ -422,6 +412,7 @@ export function SimuladosPage() {
       setPaused(false);
       setConfirmFinish(false);
       setResultAttempt(null);
+      setReviewByQuestionId({});
       setPhase("running");
     } catch (err) {
       setErrorMessage(
@@ -443,16 +434,14 @@ export function SimuladosPage() {
     if (user && !id.startsWith("local-")) {
       try {
         await api.deleteSimuladoAttempt(id);
-        setHistory((prev) => prev.filter((item) => item._id !== id));
+        removeSimuladoAttempt(id);
       } catch {
         // keep list intact on failure
       }
       return;
     }
 
-    const next = history.filter((item) => item._id !== id);
-    saveLocalHistory(next);
-    setHistory(next);
+    removeSimuladoAttempt(id);
   }
 
   function handleRestartSetup() {
@@ -463,6 +452,7 @@ export function SimuladosPage() {
     setPaused(false);
     setConfirmFinish(false);
     setResultAttempt(null);
+    setReviewByQuestionId({});
     setAvailabilityNote("");
   }
 
@@ -521,11 +511,20 @@ export function SimuladosPage() {
                   onChange={(e) => setTopic(e.target.value)}
                 >
                   <option value="">Todos os temas</option>
-                  {MATEMATICA_TOPICOS.map((t) => (
-                    <option key={t.slug} value={t.slug}>
-                      {t.label}
-                    </option>
-                  ))}
+                  <optgroup label="Matemática">
+                    {MATEMATICA_TOPICOS.map((t) => (
+                      <option key={t.slug} value={t.slug}>
+                        {t.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="Astronomia e Astronáutica (OBA)">
+                    {OBA_TOPICOS.map((t) => (
+                      <option key={t.slug} value={t.slug}>
+                        {t.shortLabel}
+                      </option>
+                    ))}
+                  </optgroup>
                 </select>
               </div>
 
@@ -1045,9 +1044,17 @@ export function SimuladosPage() {
                 const ans = resultAttempt.answers.find(
                   (a) => a.questionId === q._id
                 );
+                const rev = reviewByQuestionId[q._id];
                 const chosen = ans?.selectedOption || "";
                 const isCorrect = Boolean(ans?.correct);
-                const correctOpt = (q.correctOption || "").trim().toUpperCase();
+                const correctOpt = (
+                  rev?.correctOption ||
+                  q.correctOption ||
+                  ""
+                )
+                  .trim()
+                  .toUpperCase();
+                const solutionText = rev?.authorSolution ?? q.authorSolution ?? "";
 
                 return (
                   <article
@@ -1091,10 +1098,10 @@ export function SimuladosPage() {
                     <p className="simulado-review-key">
                       Sua resposta:{" "}
                       <strong>{chosen || "Não respondida"}</strong> · Gabarito:{" "}
-                      <strong>{correctOpt}</strong>
+                      <strong>{correctOpt || "Indisponível"}</strong>
                     </p>
 
-                    {q.authorSolution && (
+                    {solutionText && (
                       <div className="question-callout solution-callout">
                         <div className="question-callout-title">
                           <LuBookOpenCheck
@@ -1103,7 +1110,7 @@ export function SimuladosPage() {
                           />
                           <span>Solução comentada</span>
                         </div>
-                        <MathText text={q.authorSolution} />
+                        <MathText text={solutionText} />
                       </div>
                     )}
 

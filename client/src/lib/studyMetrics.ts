@@ -87,15 +87,63 @@ export function formatShortDate(dateKey: string): string {
   return `${day}/${month}`;
 }
 
+export const MAX_LOCAL_SIMULADO_HISTORY = 30;
+
 export function loadLocalSimuladoHistory(): SimuladoAttemptItem[] {
   try {
     const raw = localStorage.getItem(LOCAL_SIMULADO_HISTORY_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as SimuladoAttemptItem[]) : [];
+    return Array.isArray(parsed)
+      ? (parsed as SimuladoAttemptItem[]).slice(0, MAX_LOCAL_SIMULADO_HISTORY)
+      : [];
   } catch {
     return [];
   }
+}
+
+export function saveLocalSimuladoHistory(items: SimuladoAttemptItem[]): void {
+  try {
+    localStorage.setItem(
+      LOCAL_SIMULADO_HISTORY_KEY,
+      JSON.stringify(items.slice(0, MAX_LOCAL_SIMULADO_HISTORY))
+    );
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function mergeSimuladoHistory(
+  remote: SimuladoAttemptItem[],
+  local: SimuladoAttemptItem[],
+  limit = 50
+): SimuladoAttemptItem[] {
+  const byId = new Map<string, SimuladoAttemptItem>();
+  const remoteSignatures = new Set<string>();
+
+  for (const item of remote) {
+    if (!item || !item._id) continue;
+    byId.set(item._id, item);
+    remoteSignatures.add(
+      `${item.title}|${item.totalQuestions}|${item.correctCount}|${item.completedAt}`
+    );
+  }
+
+  for (const item of local) {
+    if (!item || !item._id) continue;
+    if (byId.has(item._id)) continue;
+    const signature = `${item.title}|${item.totalQuestions}|${item.correctCount}|${item.completedAt}`;
+    if (remoteSignatures.has(signature)) continue;
+    byId.set(item._id, item);
+  }
+
+  return Array.from(byId.values())
+    .sort((a, b) => {
+      const timeB = Date.parse(b.completedAt || "");
+      const timeA = Date.parse(a.completedAt || "");
+      return (Number.isNaN(timeB) ? 0 : timeB) - (Number.isNaN(timeA) ? 0 : timeA);
+    })
+    .slice(0, limit);
 }
 
 export function collectStudyActivityDates(params: {

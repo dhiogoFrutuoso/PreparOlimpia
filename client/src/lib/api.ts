@@ -22,6 +22,7 @@ import type {
   SimuladoAttemptItem,
   SimuladoQuestionsResponse,
   SimuladoSubmitPayload,
+  SimuladoSubmitResponse,
   StudyTracksSyncPayload,
   StudyTracksSyncResponse,
   UserProfile,
@@ -121,7 +122,13 @@ export const api = {
     return request<{ items: SimuladoAttemptItem[] }>("/simulados/attempts");
   },
   submitSimuladoAttempt(payload: SimuladoSubmitPayload) {
-    return request<{ attempt: SimuladoAttemptItem }>("/simulados/attempts", {
+    return request<SimuladoSubmitResponse>("/simulados/attempts", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  gradeSimuladoAttempt(payload: SimuladoSubmitPayload) {
+    return request<SimuladoSubmitResponse>("/simulados/grade", {
       method: "POST",
       body: JSON.stringify(payload),
     });

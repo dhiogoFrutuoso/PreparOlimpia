@@ -10,6 +10,7 @@ export interface AuthorQuestionSeedItem {
     | "obm"
     | "cactus"
     | "omif"
+    | "oba"
     | "enem"
     | "vestibulares"
     | "concursos"

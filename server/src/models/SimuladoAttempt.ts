@@ -7,6 +7,7 @@ export const SIMULADO_OLYMPIADS = [
   "obm",
   "cactus",
   "omif",
+  "oba",
   "enem",
   "vestibulares",
   "concursos",

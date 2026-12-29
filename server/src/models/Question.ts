@@ -30,6 +30,7 @@ const questionSchema = new mongoose.Schema(
         "obm",
         "cactus",
         "omif",
+        "oba",
         "enem",
         "vestibulares",
         "concursos",

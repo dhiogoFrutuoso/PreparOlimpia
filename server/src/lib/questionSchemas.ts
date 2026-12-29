@@ -8,6 +8,7 @@ export const QUESTION_OLYMPIAD_VALUES = [
   "obm",
   "cactus",
   "omif",
+  "oba",
   "enem",
   "vestibulares",
   "concursos",

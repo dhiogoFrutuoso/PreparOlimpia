@@ -1000,8 +1000,13 @@ body {
 /* Superfícies claras de leitura longa / formulários técnicos */
 .paper-band,
 .light-card,
+.entry-card,
 .question-card,
 .question-card-editorial,
+.mapped-question-row,
+.video-lesson-row,
+.topic-video-item,
+.exam-rows,
 .simulado-config-panel,
 .simulado-summary-band,
 .simulado-confirm-band,
@@ -1015,6 +1020,7 @@ body {
 .profile-progress-band,
 .admin-overview-band,
 .admin-editor-band,
+.admin-preview-pane,
 .auth-recovery-band {
   background: #f5f7fb !important;
   background-image: none !important;
@@ -1029,23 +1035,191 @@ body {
   transform: none !important;
 }
 
-.paper-band h1,
-.paper-band h2,
-.paper-band h3,
-.state-band h2,
-.simulado-config-panel h2,
-.simulado-config-panel label,
-.simulado-timer-checkbox,
-.simulado-timer-checkbox span,
-.paper-band label {
+.topic-guide-band {
+  padding: 1.5rem 1.75rem !important;
+}
+
+@media (max-width: 680px) {
+  .topic-guide-band {
+    padding: 1.25rem 1.15rem !important;
+  }
+}
+
+/* Alto contraste garantido em TODAS as superfícies claras dentro do workspace escuro */
+.lxp-workspace :is(
+  .paper-band,
+  .light-card,
+  .entry-card,
+  .question-card,
+  .question-card-editorial,
+  .mapped-question-row,
+  .video-lesson-row,
+  .topic-video-item,
+  .exam-rows,
+  .exam-row,
+  .topic-guide-band,
+  .simulado-config-panel,
+  .simulado-summary-band,
+  .simulado-confirm-band,
+  .simulado-pause-band,
+  .simulado-error-band,
+  .state-band,
+  .trilhas-empty-band,
+  .trilhas-personal-band,
+  .profile-guest-band,
+  .profile-progress-band,
+  .admin-overview-band,
+  .admin-editor-band,
+  .admin-preview-pane,
+  .auth-recovery-band,
+  .legal-table-wrap
+) :is(h1, h2, h3, h4, .question-title, .video-lesson-title, .topic-guide-heading, .simulado-result-title, .state-heading) {
   color: #0b1b3d !important;
 }
 
-.paper-band p,
-.paper-band li,
-.state-band p,
-.question-card-editorial p {
+.lxp-workspace :is(
+  .paper-band,
+  .light-card,
+  .entry-card,
+  .question-card,
+  .question-card-editorial,
+  .mapped-question-row,
+  .video-lesson-row,
+  .topic-video-item,
+  .exam-rows,
+  .exam-row,
+  .topic-guide-band,
+  .simulado-config-panel,
+  .simulado-summary-band,
+  .simulado-confirm-band,
+  .simulado-pause-band,
+  .simulado-error-band,
+  .state-band,
+  .trilhas-empty-band,
+  .trilhas-personal-band,
+  .profile-guest-band,
+  .profile-progress-band,
+  .admin-overview-band,
+  .admin-editor-band,
+  .admin-preview-pane,
+  .auth-recovery-band,
+  .legal-table-wrap
+) :is(p, li, dd, td, figcaption) {
   color: #1c315c !important;
+}
+
+.lxp-workspace :is(
+  .paper-band,
+  .light-card,
+  .entry-card,
+  .question-card,
+  .question-card-editorial,
+  .mapped-question-row,
+  .video-lesson-row,
+  .topic-video-item,
+  .exam-rows,
+  .exam-row,
+  .topic-guide-band,
+  .simulado-config-panel,
+  .simulado-summary-band,
+  .simulado-confirm-band,
+  .simulado-pause-band,
+  .simulado-error-band,
+  .state-band,
+  .trilhas-empty-band,
+  .trilhas-personal-band,
+  .profile-guest-band,
+  .profile-progress-band,
+  .admin-overview-band,
+  .admin-editor-band,
+  .admin-preview-pane,
+  .auth-recovery-band,
+  .legal-table-wrap
+) :is(label:not(.question-option-item), legend, th, strong, .simulado-timer-checkbox, .simulado-timer-checkbox span) {
+  color: #0b1b3d !important;
+}
+
+.lxp-workspace .topic-guide-band .topic-guide-subheading {
+  color: #7a4f00 !important;
+}
+
+.lxp-workspace :is(
+  .paper-band,
+  .mapped-question-row,
+  .video-lesson-row,
+  .topic-video-item,
+  .exam-rows,
+  .question-card-editorial,
+  .simulado-summary-band,
+  .state-band
+) :is(
+  .mapped-question-summary,
+  .video-lesson-desc,
+  .video-author-credit,
+  .exam-row-source,
+  .question-source,
+  .progress-sync-note,
+  .progress-metric-label,
+  .state-hint,
+  .question-no-key-note,
+  .question-draft-hint
+) {
+  color: #324973 !important;
+}
+
+.lxp-workspace :is(.simulado-summary-band, .paper-band, .trilhas-personal-band) .progress-metric-value {
+  color: #0b1b3d !important;
+}
+
+.lxp-workspace .mapped-question-row .subtopic-list li {
+  background: #e2eaf8 !important;
+  color: #0e2458 !important;
+  border: 1px solid rgba(14, 36, 88, 0.14);
+}
+
+.lxp-workspace .mapped-question-row .mapped-question-code {
+  color: #123e94 !important;
+}
+
+.lxp-workspace :is(.question-card-editorial, .video-lesson-row, .topic-video-item, .mapped-question-row) .meta-tag {
+  background: #e2eaf8 !important;
+  color: #0e2458 !important;
+}
+
+.lxp-workspace :is(.question-card-editorial, .video-lesson-row, .topic-video-item) :is(.question-olympiad-tag, .video-format-tag) {
+  background: #0e2458 !important;
+  color: #ffffff !important;
+}
+
+.lxp-workspace :is(.mapped-question-row, .question-card-editorial, .video-lesson-row, .topic-video-item, .exam-rows, .paper-band) :is(.btn-exam-link, .legal-inline-link, .paper-inline-link, .exam-row-source a) {
+  color: #0f3a96 !important;
+}
+
+.lxp-workspace :is(.state-band, .paper-band, .question-card-editorial) code {
+  background: #e4ecf8;
+  color: #0b1b3d;
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+}
+
+.lxp-workspace .question-card-editorial .question-option-item {
+  color: #0e2458 !important;
+}
+
+.lxp-workspace .question-card-editorial .question-option-item.is-correct {
+  color: #134e2c !important;
+}
+
+.lxp-workspace .question-card-editorial .question-option-item.is-wrong {
+  color: #7a1b1b !important;
+}
+
+.lxp-workspace .question-card-editorial .question-callout-title {
+  color: #0e2458 !important;
+}
+
+.lxp-workspace .question-card-editorial .hint-callout .question-callout-title {
+  color: #7a4f00 !important;
 }
 
 .question-card-editorial.is-resolved-correct {
@@ -1861,21 +2035,109 @@ body {
   border-color: #f2b318 !important;
 }
 
-.paper-band .btn-outline-light,
-.paper-band .btn-back,
-.simulado-config-panel .btn-outline-light,
-.simulado-summary-band .btn-outline-light,
+/* Botões secundários sobre fundo escuro do workspace */
 .btn-exam-secondary,
-.btn-topic-secondary,
 .btn-filter-clear,
 .btn-pagination,
-.btn-question-toggle,
-.btn-video-toggle,
-.btn-self-assess,
-.btn-admin-action {
-  background: transparent !important;
+.btn-progress-reset {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(216, 228, 251, 0.42) !important;
+  font-weight: 600 !important;
+}
+
+.btn-exam-secondary:hover,
+.btn-filter-clear:hover,
+.btn-pagination:hover,
+.btn-progress-reset:hover {
+  background: rgba(255, 255, 255, 0.13) !important;
+  border-color: #ffffff !important;
+}
+
+/* Botões secundários dentro de superfícies claras */
+.lxp-workspace :is(
+  .paper-band,
+  .light-card,
+  .entry-card,
+  .question-card,
+  .question-card-editorial,
+  .mapped-question-row,
+  .video-lesson-row,
+  .topic-video-item,
+  .exam-rows,
+  .topic-guide-band,
+  .simulado-config-panel,
+  .simulado-summary-band,
+  .simulado-confirm-band,
+  .simulado-pause-band,
+  .simulado-error-band,
+  .state-band,
+  .trilhas-empty-band,
+  .trilhas-personal-band,
+  .profile-guest-band,
+  .profile-progress-band,
+  .admin-overview-band,
+  .admin-editor-band,
+  .admin-preview-pane,
+  .auth-recovery-band
+) :is(
+  .btn-outline-light,
+  .btn-back,
+  .btn-exam-secondary,
+  .btn-topic-secondary,
+  .btn-filter-clear,
+  .btn-pagination,
+  .btn-question-toggle,
+  .btn-video-toggle,
+  .btn-self-assess,
+  .btn-admin-action,
+  .trilha-secondary-btn
+) {
+  background: #ffffff !important;
   color: #0b1b3d !important;
-  border: 1px solid rgba(14, 34, 77, 0.35) !important;
+  border: 1px solid rgba(14, 34, 77, 0.32) !important;
+}
+
+.lxp-workspace :is(
+  .paper-band,
+  .light-card,
+  .entry-card,
+  .question-card,
+  .question-card-editorial,
+  .mapped-question-row,
+  .video-lesson-row,
+  .topic-video-item,
+  .exam-rows,
+  .topic-guide-band,
+  .simulado-config-panel,
+  .simulado-summary-band,
+  .simulado-confirm-band,
+  .simulado-pause-band,
+  .simulado-error-band,
+  .state-band,
+  .trilhas-empty-band,
+  .trilhas-personal-band,
+  .profile-guest-band,
+  .profile-progress-band,
+  .admin-overview-band,
+  .admin-editor-band,
+  .admin-preview-pane,
+  .auth-recovery-band
+) :is(
+  .btn-outline-light,
+  .btn-back,
+  .btn-exam-secondary,
+  .btn-topic-secondary,
+  .btn-filter-clear,
+  .btn-pagination,
+  .btn-question-toggle,
+  .btn-video-toggle,
+  .btn-self-assess,
+  .btn-admin-action,
+  .trilha-secondary-btn
+):hover {
+  background: #e9effa !important;
+  border-color: #0b1b3d !important;
 }
 
 .lxp-workspace .trilha-secondary-btn {
@@ -1888,21 +2150,23 @@ body {
   border-color: rgba(14, 34, 77, 0.35) !important;
 }
 
-.btn-video-toggle.is-active-watched,
-.btn-video-toggle.is-active-saved {
+.lxp-workspace .btn-video-toggle.is-active-watched,
+.lxp-workspace .btn-video-toggle.is-active-saved {
   background: #0e224d !important;
   color: #ffffff !important;
   border-color: #0e224d !important;
 }
 
-.btn-self-assess.is-correct.active {
+.lxp-workspace .btn-self-assess.is-correct:hover,
+.lxp-workspace .btn-self-assess.is-correct.active {
   background: #157347 !important;
   color: #ffffff !important;
   border-color: #157347 !important;
 }
 
-.btn-self-assess.is-wrong.active,
-.btn-danger-solid {
+.lxp-workspace .btn-self-assess.is-wrong:hover,
+.lxp-workspace .btn-self-assess.is-wrong.active,
+.lxp-workspace .btn-danger-solid {
   background: #b42318 !important;
   color: #ffffff !important;
   border-color: #b42318 !important;

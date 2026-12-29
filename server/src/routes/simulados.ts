@@ -49,6 +49,68 @@ function shuffleArray<T>(list: T[]): T[] {
   return copy;
 }
 
+interface SimuladoQuestionReviewItem {
+  questionId: string;
+  correctOption: string;
+  hint: string;
+  authorSolution: string;
+}
+
+async function scoreSimuladoSubmission(data: {
+  questionIds: string[];
+  answers: Array<{ questionId: string; selectedOption: string }>;
+}): Promise<{
+  scoredAnswers: ScoredAnswerEntry[];
+  review: SimuladoQuestionReviewItem[];
+}> {
+  const uniqueIds = Array.from(new Set(data.questionIds));
+  const questions = await Question.find({
+    _id: { $in: uniqueIds },
+    published: true,
+    ...NOT_DELETED_CLAUSE,
+  }).lean();
+
+  const byId = new Map<string, (typeof questions)[number]>();
+  for (const q of questions) {
+    byId.set(String(q._id), q);
+  }
+
+  const selectedMap = new Map<string, string>();
+  for (const ans of data.answers) {
+    selectedMap.set(ans.questionId, ans.selectedOption.trim().toUpperCase());
+  }
+
+  const scoredAnswers: ScoredAnswerEntry[] = [];
+  const review: SimuladoQuestionReviewItem[] = [];
+
+  for (const qId of uniqueIds) {
+    const q = byId.get(qId);
+    if (!q) continue;
+    const chosen = selectedMap.get(qId) || "";
+    const correctOpt = (q.correctOption || "").trim().toUpperCase();
+    const isCorrect = Boolean(chosen && correctOpt && chosen === correctOpt);
+    const difficulty =
+      q.difficulty === "facil" || q.difficulty === "dificil"
+        ? q.difficulty
+        : "medio";
+    scoredAnswers.push({
+      questionId: qId,
+      selectedOption: chosen,
+      correct: isCorrect,
+      topic: q.topic || "geral",
+      difficulty,
+    });
+    review.push({
+      questionId: qId,
+      correctOption: correctOpt,
+      hint: q.hint || "",
+      authorSolution: q.authorSolution || "",
+    });
+  }
+
+  return { scoredAnswers, review };
+}
+
 // Public endpoint to assemble a timed simulado from published multiple-choice questions
 simuladosRouter.get("/questions", requireDatabase, async (req, res) => {
   const filter: Record<string, unknown> = {
@@ -97,11 +159,21 @@ simuladosRouter.get("/questions", requireDatabase, async (req, res) => {
     return;
   }
 
-  const pool = await Question.find(filter).sort({ createdAt: -1 }).limit(100).lean();
+  const pool = await Question.find(filter)
+    .select("-correctOption -hint -authorSolution")
+    .sort({ createdAt: -1 })
+    .limit(100)
+    .lean();
   const validPool = pool.filter(
-    (q) => Array.isArray(q.options) && q.options.length >= 2 && Boolean(q.correctOption)
+    (q) => Array.isArray(q.options) && q.options.length >= 2
   );
-  const selected = shuffleArray(validPool).slice(0, count);
+  const selected = shuffleArray(validPool)
+    .slice(0, count)
+    .map((q) => {
+      const { correctOption: _c, hint: _h, authorSolution: _s, ...publicQuestion } =
+        q as Record<string, unknown>;
+      return publicQuestion;
+    });
 
   res.json({
     items: selected,
@@ -109,6 +181,58 @@ simuladosRouter.get("/questions", requireDatabase, async (req, res) => {
     requested: count,
   });
 });
+
+// Public endpoint to grade a guest simulado without persisting to database
+simuladosRouter.post(
+  "/grade",
+  apiWriteLimiter,
+  requireDatabase,
+  async (req, res) => {
+    const parsed = submitSimuladoAttemptSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        error: parsed.error.issues[0]?.message || "Dados do simulado inválidos.",
+      });
+      return;
+    }
+
+    const { scoredAnswers, review } = await scoreSimuladoSubmission(parsed.data);
+
+    if (scoredAnswers.length === 0) {
+      res.status(400).json({
+        error: "Nenhuma questão válida encontrada para corrigir o simulado.",
+      });
+      return;
+    }
+
+    const breakdown = computeSimuladoBreakdown(scoredAnswers);
+    const completedAt = new Date().toISOString();
+
+    res.json({
+      attempt: {
+        _id: `local-${Date.now()}`,
+        title: sanitizeSimuladoTitle(parsed.data.title),
+        olympiad: parsed.data.olympiad,
+        level: sanitizeText(parsed.data.level || "").slice(0, 60),
+        difficulty: parsed.data.difficulty || "todas",
+        questionIds: scoredAnswers.map((a) => a.questionId),
+        answers: scoredAnswers,
+        totalQuestions: breakdown.totalQuestions,
+        correctCount: breakdown.correctCount,
+        accuracyPercent: breakdown.accuracyPercent,
+        timerEnabled: Boolean(parsed.data.timerEnabled),
+        timeLimitSeconds: parsed.data.timerEnabled
+          ? parsed.data.timeLimitSeconds ?? null
+          : null,
+        elapsedSeconds: parsed.data.elapsedSeconds ?? 0,
+        byTopic: breakdown.byTopic,
+        byDifficulty: breakdown.byDifficulty,
+        completedAt,
+      },
+      review,
+    });
+  }
+);
 
 // List authenticated user's simulado history
 simuladosRouter.get(
@@ -140,42 +264,7 @@ simuladosRouter.post(
       return;
     }
 
-    const uniqueIds = Array.from(new Set(parsed.data.questionIds));
-    const questions = await Question.find({
-      _id: { $in: uniqueIds },
-      published: true,
-      ...NOT_DELETED_CLAUSE,
-    }).lean();
-
-    const byId = new Map<string, (typeof questions)[number]>();
-    for (const q of questions) {
-      byId.set(String(q._id), q);
-    }
-
-    const selectedMap = new Map<string, string>();
-    for (const ans of parsed.data.answers) {
-      selectedMap.set(ans.questionId, ans.selectedOption.trim().toUpperCase());
-    }
-
-    const scoredAnswers: ScoredAnswerEntry[] = [];
-    for (const qId of uniqueIds) {
-      const q = byId.get(qId);
-      if (!q) continue;
-      const chosen = selectedMap.get(qId) || "";
-      const correctOpt = (q.correctOption || "").trim().toUpperCase();
-      const isCorrect = Boolean(chosen && correctOpt && chosen === correctOpt);
-      const difficulty =
-        q.difficulty === "facil" || q.difficulty === "dificil"
-          ? q.difficulty
-          : "medio";
-      scoredAnswers.push({
-        questionId: qId,
-        selectedOption: chosen,
-        correct: isCorrect,
-        topic: q.topic || "geral",
-        difficulty,
-      });
-    }
+    const { scoredAnswers, review } = await scoreSimuladoSubmission(parsed.data);
 
     if (scoredAnswers.length === 0) {
       res.status(400).json({
@@ -206,7 +295,7 @@ simuladosRouter.post(
       completedAt: new Date(),
     });
 
-    res.status(201).json({ attempt });
+    res.status(201).json({ attempt, review });
   }
 );
 

@@ -32,6 +32,7 @@ const OLYMPIAD_OPTIONS = [
   { value: "obm", label: "OBM" },
   { value: "cactus", label: "Cactus" },
   { value: "omif", label: "OMIF" },
+  { value: "oba", label: "OBA (Astronomia)" },
   { value: "enem", label: "ENEM" },
   { value: "vestibulares", label: "Vestibulares" },
   { value: "concursos", label: "Concursos" },

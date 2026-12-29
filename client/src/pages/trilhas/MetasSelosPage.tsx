@@ -11,7 +11,6 @@ import {
   computeStreak,
   computeWeeklyProgress,
   formatShortDate,
-  loadLocalSimuladoHistory,
 } from "../../lib/studyMetrics";
 
 export function MetasSelosPage() {
@@ -22,6 +21,7 @@ export function MetasSelosPage() {
     trackProgress,
     studyGoals,
     studyActivityDates,
+    simuladoHistory,
     trackSyncStatus,
     updateStudyGoals,
   } = useAuth();
@@ -43,7 +43,6 @@ export function MetasSelosPage() {
   }, [studyGoals]);
 
   const metrics = useMemo(() => {
-    const simuladoHistory = loadLocalSimuladoHistory();
     const activityDates = collectStudyActivityDates({
       questionProgress,
       videoProgress,
@@ -76,6 +75,7 @@ export function MetasSelosPage() {
     trackProgress,
     studyGoals,
     studyActivityDates,
+    simuladoHistory,
   ]);
 
   function handleSaveGoals(event: FormEvent) {

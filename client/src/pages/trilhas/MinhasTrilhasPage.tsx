@@ -15,7 +15,6 @@ import {
   computeStreak,
   computeTrackStats,
   computeWeakAreas,
-  loadLocalSimuladoHistory,
 } from "../../lib/studyMetrics";
 
 export function MinhasTrilhasPage() {
@@ -25,11 +24,11 @@ export function MinhasTrilhasPage() {
     videoProgress,
     trackProgress,
     studyActivityDates,
+    simuladoHistory,
     togglePauseTrack,
   } = useAuth();
 
   const dashboard = useMemo(() => {
-    const simuladoHistory = loadLocalSimuladoHistory();
     const startedTracks = trackProgress
       .map((entry) => {
         const track = STUDY_TRACKS.find((t) => t.id === entry.trackId);
@@ -80,7 +79,13 @@ export function MinhasTrilhasPage() {
       quickResume,
       simuladoCount: simuladoHistory.length,
     };
-  }, [questionProgress, videoProgress, trackProgress, studyActivityDates]);
+  }, [
+    questionProgress,
+    videoProgress,
+    trackProgress,
+    studyActivityDates,
+    simuladoHistory,
+  ]);
 
   return (
     <section

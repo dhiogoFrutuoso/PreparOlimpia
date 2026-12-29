@@ -327,4 +327,83 @@ test.describe("Filtros multifacetados dependentes (examquestiontags)", () => {
     );
     expect(overflow).toBe(false);
   });
+
+  test("garante contraste WCAG AA (>= 4.5:1) em Resumo do tema e cards de questões mapeadas (Matemática e OBA)", async ({
+    page,
+  }) => {
+    const checkContrast = async (selectors: string[]) => {
+      const results = await page.evaluate((sels) => {
+        function parseRgb(raw: string): [number, number, number, number] | null {
+          const m = raw.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+          if (!m) return null;
+          return [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])];
+        }
+        function luminance([r, g, b]: [number, number, number]) {
+          const toLin = (c: number) => {
+            const s = c / 255;
+            return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+          };
+          return 0.2126 * toLin(r) + 0.7152 * toLin(g) + 0.0722 * toLin(b);
+        }
+        function getEffectiveBg(el: Element): [number, number, number] {
+          let cur: Element | null = el;
+          while (cur) {
+            const parsed = parseRgb(getComputedStyle(cur).backgroundColor);
+            if (parsed && parsed[3] > 0.5) return [parsed[0], parsed[1], parsed[2]];
+            cur = cur.parentElement;
+          }
+          return [255, 255, 255];
+        }
+
+        return sels.map((sel) => {
+          const el = document.querySelector(sel);
+          if (!el) return { sel, missing: true, ratio: 0, fg: "", bg: "" };
+          const fgParsed = parseRgb(getComputedStyle(el).color) || [0, 0, 0, 1];
+          const bg = getEffectiveBg(el);
+          const l1 = luminance([fgParsed[0], fgParsed[1], fgParsed[2]]);
+          const l2 = luminance(bg);
+          const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+          return {
+            sel,
+            missing: false,
+            ratio: Number(ratio.toFixed(2)),
+            fg: getComputedStyle(el).color,
+            bg: `rgb(${bg.join(", ")})`,
+          };
+        });
+      }, selectors);
+
+      for (const r of results) {
+        expect(r.missing, `Seletor ausente: ${r.sel}`).toBe(false);
+        expect(
+          r.ratio,
+          `Contraste insuficiente em "${r.sel}" (fg=${r.fg}, bg=${r.bg})`
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    };
+
+    await page.goto("/atividades/matematica/conteudos/algebra", {
+      waitUntil: "networkidle",
+    });
+    await expect(page.locator(".mapped-question-row").first()).toBeVisible();
+    await checkContrast([
+      ".topic-guide-band .topic-guide-heading",
+      ".topic-guide-band .topic-guide-summary",
+      ".topic-guide-band .topic-guide-subheading",
+      ".topic-guide-band .topic-guide-list li",
+      ".mapped-question-row h3",
+      ".mapped-question-row .mapped-question-summary",
+      ".mapped-question-row .subtopic-list li",
+    ]);
+
+    await page.goto("/atividades/astronomia/oba/astronomia-ensino-medio", {
+      waitUntil: "networkidle",
+    });
+    await expect(page.locator(".mapped-question-row").first()).toBeVisible();
+    await checkContrast([
+      ".mapped-question-row h3",
+      ".mapped-question-row .mapped-question-summary",
+      ".mapped-question-row .subtopic-list li",
+    ]);
+  });
 });

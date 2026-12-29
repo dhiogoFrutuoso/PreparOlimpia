@@ -107,6 +107,74 @@ test.describe("Etapa 6 — Trilhas de Estudo Anuais, Metas, Streaks e Selos", ()
     await expect(page.getByText("0/15")).toBeVisible();
   });
 
+  test("Usuário autenticado sincroniza simulados do backend em Metas/Selos e Minhas Trilhas", async ({
+    page,
+  }) => {
+    const todayIso = new Date().toISOString();
+    await page.route("**/api/auth/me", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          user: {
+            id: "660000000000000000000009",
+            name: "Estudante Olímpico",
+            email: "olimpico@exemplo.com",
+            role: "student",
+            completedChecklistKeys: [],
+            questionProgress: [],
+            videoProgress: [],
+            trackProgress: [],
+            studyActivityDates: [],
+          },
+        }),
+      });
+    });
+
+    await page.route("**/api/simulados/attempts", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          items: [
+            {
+              _id: "remote-attempt-1",
+              title: "Simulado OBA (2 questões)",
+              olympiad: "oba",
+              difficulty: "todas",
+              questionIds: ["q1", "q2"],
+              answers: [],
+              totalQuestions: 2,
+              correctCount: 1,
+              accuracyPercent: 50,
+              timerEnabled: false,
+              timeLimitSeconds: null,
+              elapsedSeconds: 95,
+              byTopic: [
+                { topic: "geometria", total: 2, correct: 1, accuracyPercent: 50 },
+              ],
+              byDifficulty: [
+                { difficulty: "medio", total: 2, correct: 1, accuracyPercent: 50 },
+              ],
+              completedAt: todayIso,
+            },
+          ],
+        }),
+      });
+    });
+
+    await page.goto("/trilhas/metas");
+    await expect(
+      page.locator('[data-badge-id="primeiro-simulado"]')
+    ).toHaveAttribute("data-unlocked", "true");
+    await expect(page.getByTestId("current-streak-value")).toHaveText("1");
+
+    await page.goto("/trilhas/minhas");
+    await expect(
+      page.getByText(/1\/2 acertos \(50%\) nos simulados registrados/i)
+    ).toBeVisible();
+  });
+
   test("Responsividade sem overflow horizontal em 360px em todas as rotas de Trilhas", async ({
     page,
   }) => {
