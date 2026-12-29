@@ -68,6 +68,22 @@ const SHOWCASE_FEATURES = [
   },
 ];
 
+const QUICK_OLYMPIADS = [
+  { name: "Mandacaru", logo: "/logos/mandacaru.png", to: "/olimpiadas/mandacaru" },
+  { name: "Canguru", logo: "/logos/canguru.webp", to: "/olimpiadas/canguru" },
+  { name: "OBMEP", logo: "/logos/obmep.png", to: "/olimpiadas/obmep" },
+  { name: "OBM", logo: "/logos/obm.png", to: "/olimpiadas/obm" },
+  {
+    name: "Cactus",
+    logo: "/logos/cactus.png",
+    to: "/olimpiadas/cactus",
+    tint: true,
+  },
+  { name: "OMIF", logo: "/logos/omif.svg", to: "/olimpiadas/omif" },
+  { name: "OBA", logo: "/logos/oba.png", to: "/olimpiadas/oba" },
+  { name: "OBAFOG", logo: "/logos/obafog.png", to: "/olimpiadas/obafog" },
+];
+
 export function LandingPage() {
   return (
     <div className="koka-landing" aria-labelledby="hero-title">
@@ -210,45 +226,33 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* 4. NÚMEROS E CHAMADA FINAL — Direto e sóbrio */}
-      <section className="landing-clean-section" aria-labelledby="cta-final-title">
+      {/* 4. ACESSO DIRETO ÀS OLIMPÍADAS — Diretório prático com logos oficiais */}
+      <section className="landing-clean-section" aria-labelledby="olimpiadas-dir-title">
         <div className="koka-container">
-          <div className="landing-numbers-row tabular-num">
+          <div className="landing-dir-head">
             <div>
-              <strong>8</strong>
-              <span>Competições organizadas</span>
+              <h2 id="olimpiadas-dir-title">Olimpíadas contempladas</h2>
+              <p>Acesse diretamente o guia de níveis e provas oficiais de cada competição.</p>
             </div>
-            <div>
-              <strong>445+</strong>
-              <span>Provas oficiais catalogadas</span>
-            </div>
-            <div>
-              <strong>6</strong>
-              <span>Trilhas anuais em módulos</span>
-            </div>
-            <div>
-              <strong>100%</strong>
-              <span>Gratuito e sem fins lucrativos</span>
-            </div>
+            <Link to="/olimpiadas" className="landing-dir-all">
+              <span>Ver todas</span>
+              <LuArrowRight className="inline-icon" aria-hidden="true" />
+            </Link>
           </div>
 
-          <div className="landing-closing-row">
-            <div>
-              <h2 id="cta-final-title">Comece a estudar hoje, sem cadastro.</h2>
-              <p>
-                Explore olimpíadas, trilhas e questões livremente ou crie uma
-                conta gratuita para manter seu progresso salvo em qualquer aparelho.
-              </p>
-            </div>
-            <div className="landing-closing-actions">
-              <Link to="/olimpiadas" className="btn-gold">
-                <span>Explorar Olimpíadas</span>
-                <LuArrowRight className="inline-icon" aria-hidden="true" />
+          <div className="landing-olympiads-grid">
+            {QUICK_OLYMPIADS.map((item) => (
+              <Link key={item.name} to={item.to} className="landing-olympiad-tile">
+                <span className="landing-olympiad-logo">
+                  <img
+                    src={item.logo}
+                    alt={item.name}
+                    className={item.tint ? "logo-cactus-tint" : undefined}
+                  />
+                </span>
+                <span className="landing-olympiad-name">{item.name}</span>
               </Link>
-              <Link to="/entrar" className="btn-outline-light">
-                Criar conta gratuita
-              </Link>
-            </div>
+            ))}
           </div>
         </div>
       </section>
