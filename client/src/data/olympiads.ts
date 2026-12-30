@@ -183,7 +183,7 @@ export const OLYMPIADS_FALLBACK: Record<OlympiadInfo["slug"], OlympiadInfo> = {
     links: [
       {
         label: "Provas, gabaritos e materiais oficiais",
-        url: "https://omif.com.br/materiais-estudo",
+        url: "https://omif.com.br/estudo",
         primary: true,
       },
       {

@@ -50,6 +50,17 @@ function buildApiResponse(urlString: string) {
   const topics = parseList(url.searchParams.get("topic"));
   const subtopics = parseList(url.searchParams.get("subtopic"));
   const difficulties = parseList(url.searchParams.get("difficulty"));
+  const qRaw = (url.searchParams.get("q") || "").trim();
+  const limit = Math.min(500, Math.max(1, Number(url.searchParams.get("limit") || "10") || 10));
+  const skip = Math.max(0, Number(url.searchParams.get("skip") || "0") || 0);
+  const tokens = qRaw
+    ? qRaw
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .split(/\s+/)
+        .filter(Boolean)
+    : [];
 
   type Field =
     | "area"
@@ -82,6 +93,26 @@ function buildApiResponse(urlString: string) {
       !difficulties.includes(item.difficulty)
     )
       return false;
+    if (tokens.length > 0) {
+      const hay = [
+        item.title,
+        item.summary,
+        item.olympiad,
+        item.year,
+        item.level,
+        item.phase,
+        item.topic,
+        item.difficulty,
+        `q${item.questionNumber}`,
+        `q${String(item.questionNumber).padStart(2, "0")}`,
+        ...item.subtopics,
+      ]
+        .join(" ")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
+      if (!tokens.every((t) => hay.includes(t))) return false;
+    }
     return true;
   };
 
@@ -119,7 +150,7 @@ function buildApiResponse(urlString: string) {
         a.level.localeCompare(b.level) ||
         a.questionNumber - b.questionNumber
     )
-    .slice(0, 200);
+    .slice(skip, skip + limit);
 
   const facets = {
     areas: facet("area", (i) => i.area || "matematica", (a, b) =>
@@ -150,6 +181,9 @@ function buildApiResponse(urlString: string) {
     items,
     total: allMatching.length,
     returned: items.length,
+    skip,
+    limit,
+    hasMore: skip + items.length < allMatching.length,
     facets,
     filters: {
       areas: facets.areas.map((o) => o.value),

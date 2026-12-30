@@ -19,6 +19,22 @@ async function runSeed() {
     process.exit(1);
   }
 
+  // Remove registros placeholder antigos de Cactus e OMIF (substituídos pelo mapeamento completo)
+  await Promise.all([
+    PastExam.deleteMany({
+      $or: [
+        { olympiad: "cactus", phase: "Guia / Portal Oficial" },
+        { olympiad: "omif", examPdfUrl: "https://omif.com.br/materiais-estudo" },
+      ],
+    }),
+    ExamQuestionTag.deleteMany({
+      $or: [
+        { olympiad: "cactus", phase: "Guia / Portal Oficial" },
+        { olympiad: "omif", examPdfUrl: "https://omif.com.br/materiais-estudo" },
+      ],
+    }),
+  ]);
+
   const examOps = PAST_EXAMS_SEED.map((exam) => ({
     updateOne: {
       filter: {

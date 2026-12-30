@@ -11,11 +11,14 @@ import {
   LuX,
 } from "react-icons/lu";
 import { Link, useSearchParams } from "react-router-dom";
+import { ListSearchBar } from "../../components/common/ListSearchBar";
+import { LoadMoreFooter } from "../../components/common/LoadMoreFooter";
 import { Breadcrumb } from "../../components/layout/Breadcrumb";
 import { VideoPlayerEmbed } from "../../components/videos/VideoPlayerEmbed";
 import { MATEMATICA_TOPICOS, OBA_TOPICOS } from "../../config/navigation";
 import { useAuth } from "../../context/AuthContext";
 import { api } from "../../lib/api";
+import { useUrlSearchQuery } from "../../lib/useUrlSearchQuery";
 import { getYouTubeEmbedInfo } from "../../lib/youtube";
 import type {
   QuestionDifficulty,
@@ -68,6 +71,8 @@ export function formatDuration(minutes: number): string {
   return m === 0 ? `${h}h` : `${h}h ${m}min`;
 }
 
+const PAGE_STEP = 10;
+
 type StatusView = "todas" | "salvas" | "assistidas" | "nao-assistidas";
 type CatalogView = "catalogo" | "especificos";
 
@@ -97,9 +102,17 @@ export function VideoaulasPage() {
     statusViewRaw === "nao-assistidas"
       ? statusViewRaw
       : "todas";
+  const {
+    query: searchQuery,
+    inputValue: searchInput,
+    onInputChange: handleSearchChange,
+    resetSearch,
+  } = useUrlSearchQuery(searchParams, setSearchParams);
 
   const [items, setItems] = useState<VideoLessonItem[]>([]);
   const [availableTopics, setAvailableTopics] = useState<string[]>([]);
+  const [visibleCount, setVisibleCount] = useState(PAGE_STEP);
+  const [groupVisibleCounts, setGroupVisibleCounts] = useState<Record<string, number>>({});
   const [loadStatus, setLoadStatus] = useState<"loading" | "ready" | "error">(
     "loading"
   );
@@ -117,11 +130,27 @@ export function VideoaulasPage() {
   }, [topic]);
 
   useEffect(() => {
+    setVisibleCount(PAGE_STEP);
+    setGroupVisibleCounts({});
+  }, [
+    activeView,
+    topic,
+    difficulty,
+    platform,
+    format,
+    duration,
+    statusView,
+    selectedMathTopic,
+    searchQuery,
+  ]);
+
+  useEffect(() => {
     let cancelled = false;
     setLoadStatus("loading");
     setErrorMessage("");
 
     const params: Record<string, string> = { limit: "60" };
+    if (searchQuery) params.q = searchQuery;
     if (activeView === "catalogo") {
       if (topic) params.topic = topic;
       if (difficulty) params.difficulty = difficulty;
@@ -156,7 +185,16 @@ export function VideoaulasPage() {
     return () => {
       cancelled = true;
     };
-  }, [activeView, topic, difficulty, platform, format, duration, selectedMathTopic]);
+  }, [
+    activeView,
+    topic,
+    difficulty,
+    platform,
+    format,
+    duration,
+    selectedMathTopic,
+    searchQuery,
+  ]);
 
   const topicOptions = useMemo(() => {
     const base = [
@@ -181,16 +219,33 @@ export function VideoaulasPage() {
     });
   }, [activeView, items, statusView, getVideoProgress]);
 
+  const visibleCatalogItems = useMemo(
+    () => filteredItems.slice(0, visibleCount),
+    [filteredItems, visibleCount]
+  );
+
   const mathGroups = useMemo(() => {
     const topicsToShow = selectedMathTopic
       ? MATEMATICA_TOPICOS.filter((t) => t.slug === selectedMathTopic)
       : MATEMATICA_TOPICOS;
 
-    return topicsToShow.map((meta) => ({
-      meta,
-      videos: items.filter((v) => v.topic === meta.slug),
-    }));
-  }, [items, selectedMathTopic]);
+    let totalVideos = 0;
+    const groups = topicsToShow.map((meta) => {
+      const matching = items.filter((v) => v.topic === meta.slug);
+      totalVideos += matching.length;
+      const limit = groupVisibleCounts[meta.slug] ?? PAGE_STEP;
+      return {
+        meta,
+        totalInGroup: matching.length,
+        videos: matching.slice(0, limit),
+      };
+    });
+
+    return {
+      groups: searchQuery ? groups.filter((g) => g.totalInGroup > 0) : groups,
+      totalVideos,
+    };
+  }, [items, selectedMathTopic, groupVisibleCounts, searchQuery]);
 
   const progressSummary = useMemo(() => {
     const watched = videoProgress.filter((v) => v.watched).length;
@@ -199,7 +254,13 @@ export function VideoaulasPage() {
   }, [videoProgress]);
 
   const hasFilters = Boolean(
-    topic || difficulty || platform || format || duration || statusView !== "todas"
+    topic ||
+      difficulty ||
+      platform ||
+      format ||
+      duration ||
+      statusView !== "todas" ||
+      searchQuery
   );
 
   function setView(nextView: CatalogView) {
@@ -226,6 +287,7 @@ export function VideoaulasPage() {
   }
 
   function clearFilters() {
+    resetSearch();
     setSearchParams({}, { replace: true });
   }
 
@@ -462,6 +524,15 @@ export function VideoaulasPage() {
         </div>
       </div>
 
+      <ListSearchBar
+        id="videos-catalog-search"
+        label="Pesquisar videoaulas e cursos"
+        placeholder="Pesquisar por título do curso, aula, assunto, autor ou plataforma (ex: geometria, Portal da OBMEP)..."
+        value={searchInput}
+        onChange={handleSearchChange}
+        ariaLabel="Pesquisar videoaulas e cursos gratuitos"
+      />
+
       {activeView === "catalogo" && (
         <>
           <div
@@ -651,60 +722,107 @@ export function VideoaulasPage() {
       {loadStatus === "ready" && activeView === "catalogo" && filteredItems.length > 0 && (
         <div className="video-catalog-results">
           <p className="results-summary tabular-num">
-            {filteredItems.length}{" "}
-            {filteredItems.length === 1
-              ? "recurso gratuito encontrado"
-              : "recursos gratuitos encontrados"}
+            {filteredItems.length > visibleCatalogItems.length
+              ? `Mostrando ${visibleCatalogItems.length} de ${filteredItems.length} recursos gratuitos`
+              : `${filteredItems.length} ${
+                  filteredItems.length === 1
+                    ? "recurso gratuito encontrado"
+                    : "recursos gratuitos encontrados"
+                }`}
           </p>
 
           <ul className="video-lesson-list">
-            {filteredItems.map((video) => renderVideoItem(video))}
+            {visibleCatalogItems.map((video) => renderVideoItem(video))}
           </ul>
+
+          <LoadMoreFooter
+            shownCount={visibleCatalogItems.length}
+            totalCount={filteredItems.length}
+            itemLabelSingular="recurso gratuito"
+            itemLabelPlural="recursos gratuitos"
+            step={PAGE_STEP}
+            onLoadMore={() => setVisibleCount((prev) => prev + PAGE_STEP)}
+          />
         </div>
       )}
 
       {loadStatus === "ready" && activeView === "especificos" && (
         <div className="video-specific-sections">
-          {mathGroups.map(({ meta, videos }) => (
-            <section
-              key={meta.slug}
-              className="video-specific-group"
-              aria-labelledby={`video-topic-${meta.slug}`}
-            >
-              <div className="video-specific-head">
-                <div>
-                  <h2 id={`video-topic-${meta.slug}`} className="section-heading">
-                    {meta.label}
-                  </h2>
-                  <p className="topic-videos-lead">{meta.description}</p>
-                </div>
-                <div className="video-specific-links">
-                  <Link
-                    to={`/atividades/matematica/mistos?topic=${meta.slug}`}
-                    className="btn-exam-link"
-                  >
-                    Questões autorais
-                  </Link>
-                  <Link
-                    to={`/atividades/matematica/conteudos/${meta.slug}`}
-                    className="btn-exam-link"
-                  >
-                    Questões oficiais
-                  </Link>
-                </div>
+          {mathGroups.totalVideos === 0 && searchQuery ? (
+            <div className="state-band">
+              <h2 className="state-heading">
+                Nenhum curso encontrado para &ldquo;{searchQuery}&rdquo;
+              </h2>
+              <p>Tente outro termo ou limpe a pesquisa para ver todos os conteúdos.</p>
+              <div className="state-actions">
+                <button
+                  type="button"
+                  className="btn-gold"
+                  onClick={() => handleSearchChange("")}
+                >
+                  Limpar pesquisa
+                </button>
               </div>
+            </div>
+          ) : (
+            <>
+              {mathGroups.groups.map(({ meta, videos, totalInGroup }) => (
+                <section
+                  key={meta.slug}
+                  className="video-specific-group"
+                  aria-labelledby={`video-topic-${meta.slug}`}
+                >
+                  <div className="video-specific-head">
+                    <div>
+                      <h2 id={`video-topic-${meta.slug}`} className="section-heading">
+                        {meta.label}
+                      </h2>
+                      <p className="topic-videos-lead">{meta.description}</p>
+                    </div>
+                    <div className="video-specific-links">
+                      <Link
+                        to={`/atividades/matematica/mistos?topic=${meta.slug}`}
+                        className="btn-exam-link"
+                      >
+                        Questões autorais
+                      </Link>
+                      <Link
+                        to={`/atividades/matematica/conteudos/${meta.slug}`}
+                        className="btn-exam-link"
+                      >
+                        Questões oficiais
+                      </Link>
+                    </div>
+                  </div>
 
-              {videos.length > 0 ? (
-                <ul className="video-lesson-list">
-                  {videos.map((video) => renderVideoItem(video))}
-                </ul>
-              ) : (
-                <p className="topic-videos-note">
-                  Novos cursos gratuitos para {meta.label} serão adicionados em breve.
-                </p>
-              )}
-            </section>
-          ))}
+                  {videos.length > 0 ? (
+                    <>
+                      <ul className="video-lesson-list">
+                        {videos.map((video) => renderVideoItem(video))}
+                      </ul>
+                      <LoadMoreFooter
+                        shownCount={videos.length}
+                        totalCount={totalInGroup}
+                        itemLabelSingular="curso"
+                        itemLabelPlural="cursos e videoaulas"
+                        step={PAGE_STEP}
+                        onLoadMore={() =>
+                          setGroupVisibleCounts((prev) => ({
+                            ...prev,
+                            [meta.slug]: (prev[meta.slug] ?? PAGE_STEP) + PAGE_STEP,
+                          }))
+                        }
+                      />
+                    </>
+                  ) : (
+                    <p className="topic-videos-note">
+                      Novos cursos gratuitos para {meta.label} serão adicionados em breve.
+                    </p>
+                  )}
+                </section>
+              ))}
+            </>
+          )}
         </div>
       )}
 

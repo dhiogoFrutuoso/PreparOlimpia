@@ -2200,6 +2200,161 @@ textarea {
 }
 
 /* ==========================================================================
+   8.1 BARRA DE PESQUISA GLOBAL DE LISTAS & BOTÃO "VER MAIS" (+10)
+   ========================================================================== */
+.list-search-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  margin: 0 0 14px;
+}
+
+.faceted-filters .list-search-bar {
+  margin: 0;
+}
+
+.list-search-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #cfe0fc;
+}
+
+.list-search-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.list-search-icon {
+  position: absolute;
+  left: 14px;
+  width: 18px;
+  height: 18px;
+  color: #1a356d;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.list-search-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 46px 10px 42px;
+  background: #f4f7fc !important;
+  color: #0b1b3d !important;
+  border: 1px solid rgba(16, 42, 99, 0.28) !important;
+  border-radius: 4px !important;
+  font-size: 0.95rem;
+  font-weight: 500;
+  box-sizing: border-box;
+}
+
+.list-search-input::placeholder {
+  color: #42567a;
+  opacity: 1;
+}
+
+.list-search-input:focus {
+  outline: 2px solid #ffd15c;
+  outline-offset: 2px;
+  background: #ffffff !important;
+  border-color: #0e224d !important;
+}
+
+/* Oculta o botão nativo de limpar do WebKit para usar o botão acessível customizado */
+.list-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.list-search-clear {
+  position: absolute;
+  right: 4px;
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 4px;
+  color: #0e224d !important;
+  cursor: pointer;
+}
+
+.list-search-clear:hover {
+  background: rgba(14, 34, 77, 0.1) !important;
+}
+
+.list-search-clear:focus-visible {
+  outline: 2px solid #0e224d;
+  outline-offset: 1px;
+}
+
+.load-more-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(216, 228, 251, 0.18);
+}
+
+.load-more-status {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #cfe0fc !important;
+}
+
+.btn-load-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 200px;
+  padding: 0 24px;
+  background: #f2b318 !important;
+  color: #060f1f !important;
+  border: 1px solid #f2b318 !important;
+  border-radius: 4px !important;
+  font-size: 0.94rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.btn-load-more:hover:not(:disabled) {
+  background: #ffd15c !important;
+  border-color: #ffd15c !important;
+}
+
+.btn-load-more:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.btn-load-more:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+@media (max-width: 680px) {
+  .btn-load-more {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+/* ==========================================================================
    9. RESPONSIVIDADE COMPLETA (Tablet, Mobile 390px e 360px — Zero Quebras)
    ========================================================================== */
 @media (max-width: 1180px) {

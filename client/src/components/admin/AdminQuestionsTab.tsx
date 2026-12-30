@@ -19,6 +19,9 @@ import type {
   QuestionOption,
 } from "../../types";
 import { MathText } from "../common/MathText";
+import { LoadMoreFooter } from "../common/LoadMoreFooter";
+
+const PAGE_STEP = 10;
 
 interface AdminQuestionsTabProps {
   cloudinaryConfigured: boolean;
@@ -123,6 +126,7 @@ export function AdminQuestionsTab({
 }: AdminQuestionsTabProps) {
   const [items, setItems] = useState<QuestionItem[]>([]);
   const [total, setTotal] = useState(0);
+  const [visibleCount, setVisibleCount] = useState(PAGE_STEP);
   const [statusFilter, setStatusFilter] = useState("all");
   const [olympiadFilter, setOlympiadFilter] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
@@ -157,6 +161,7 @@ export function AdminQuestionsTab({
   }, [statusFilter, olympiadFilter, searchQuery]);
 
   useEffect(() => {
+    setVisibleCount(PAGE_STEP);
     void loadQuestions();
   }, [loadQuestions]);
 
@@ -781,9 +786,10 @@ export function AdminQuestionsTab({
           <p>Nenhuma questão encontrada para os filtros selecionados.</p>
         </div>
       ) : (
-        <div className="admin-list">
-          {items.map((q) => {
-            const isArchived = Boolean(q.deletedAt);
+        <>
+          <div className="admin-list">
+            {items.slice(0, visibleCount).map((q) => {
+              const isArchived = Boolean(q.deletedAt);
             return (
               <article key={q._id} className="admin-list-row">
                 <div className="admin-list-main">
@@ -862,7 +868,16 @@ export function AdminQuestionsTab({
               </article>
             );
           })}
-        </div>
+          </div>
+          <LoadMoreFooter
+            shownCount={Math.min(visibleCount, items.length)}
+            totalCount={items.length}
+            itemLabelSingular="questão"
+            itemLabelPlural="questões"
+            step={PAGE_STEP}
+            onLoadMore={() => setVisibleCount((prev) => prev + PAGE_STEP)}
+          />
+        </>
       )}
     </div>
   );

@@ -3,8 +3,6 @@ import {
   LuArrowLeft,
   LuCheck,
   LuChevronDown,
-  LuChevronLeft,
-  LuChevronRight,
   LuChevronUp,
   LuClock,
   LuFilterX,
@@ -15,11 +13,14 @@ import {
   LuX,
 } from "react-icons/lu";
 import { Link, useSearchParams } from "react-router-dom";
+import { ListSearchBar } from "../components/common/ListSearchBar";
+import { LoadMoreFooter } from "../components/common/LoadMoreFooter";
 import { MathText } from "../components/common/MathText";
 import { Breadcrumb } from "../components/layout/Breadcrumb";
 import { MATEMATICA_TOPICOS, OBA_TOPICOS } from "../config/navigation";
 import { useAuth } from "../context/AuthContext";
 import { api } from "../lib/api";
+import { useUrlSearchQuery } from "../lib/useUrlSearchQuery";
 import type { QuestionDifficulty, QuestionItem } from "../types";
 
 const PAGE_LIMIT = 10;
@@ -109,12 +110,6 @@ function formatTopicLabel(value: string): string {
     .replace(/^\w/, (ch) => ch.toUpperCase());
 }
 
-function parsePageParam(raw: string | null): number {
-  if (!raw || !/^\d+$/.test(raw.trim())) return 1;
-  const parsed = Number.parseInt(raw.trim(), 10);
-  return Number.isFinite(parsed) && parsed >= 1 ? parsed : 1;
-}
-
 function loadDrafts(): Record<string, string> {
   try {
     const raw = localStorage.getItem(LOCAL_DRAFTS_KEY);
@@ -178,11 +173,18 @@ export function QuestionsPage({
   const competency = (searchParams.get("competency") || "").trim().toUpperCase();
   const level = (searchParams.get("level") || "").trim();
   const difficulty = (searchParams.get("difficulty") || "").trim().toLowerCase();
-  const page = parsePageParam(searchParams.get("page"));
+  const {
+    query: searchQuery,
+    inputValue: searchInput,
+    onInputChange: handleSearchChange,
+    resetSearch,
+  } = useUrlSearchQuery(searchParams, setSearchParams);
 
   const [items, setItems] = useState<QuestionItem[]>([]);
   const [total, setTotal] = useState(0);
-  const [totalPages, setTotalPages] = useState(1);
+  const [loadedPage, setLoadedPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [availableFilters, setAvailableFilters] = useState<{
     olympiads: string[];
     topics: string[];
@@ -212,10 +214,12 @@ export function QuestionsPage({
   useEffect(() => {
     let cancelled = false;
     setStatus("loading");
+    setLoadingMore(false);
+    setLoadedPage(1);
     setErrorMessage("");
 
     const params: Record<string, string> = {
-      page: String(page),
+      page: "1",
       limit: String(PAGE_LIMIT),
     };
     if (olympiad) params.olympiad = olympiad;
@@ -224,6 +228,7 @@ export function QuestionsPage({
     if (competency) params.competency = competency;
     if (level) params.level = level;
     if (difficulty) params.difficulty = difficulty;
+    if (searchQuery) params.q = searchQuery;
 
     api
       .getQuestions(params)
@@ -231,11 +236,11 @@ export function QuestionsPage({
         if (cancelled) return;
         setItems(res.items);
         setTotal(res.total);
-        const computedPages =
-          typeof res.totalPages === "number" && res.totalPages >= 1
-            ? res.totalPages
-            : Math.max(1, Math.ceil(res.total / PAGE_LIMIT));
-        setTotalPages(computedPages);
+        const computedHasMore =
+          typeof res.hasMore === "boolean"
+            ? res.hasMore
+            : res.items.length < res.total;
+        setHasMore(computedHasMore);
         if (res.filters) {
           setAvailableFilters(res.filters);
         }
@@ -254,7 +259,48 @@ export function QuestionsPage({
     return () => {
       cancelled = true;
     };
-  }, [olympiad, topic, subtopic, competency, level, difficulty, page]);
+  }, [olympiad, topic, subtopic, competency, level, difficulty, searchQuery]);
+
+  async function handleLoadMore() {
+    if (loadingMore || !hasMore || items.length >= total) return;
+    const nextPage = loadedPage + 1;
+    setLoadingMore(true);
+    try {
+      const params: Record<string, string> = {
+        page: String(nextPage),
+        limit: String(PAGE_LIMIT),
+      };
+      if (olympiad) params.olympiad = olympiad;
+      if (topic) params.topic = topic;
+      if (subtopic) params.subtopic = subtopic;
+      if (competency) params.competency = competency;
+      if (level) params.level = level;
+      if (difficulty) params.difficulty = difficulty;
+      if (searchQuery) params.q = searchQuery;
+
+      const res = await api.getQuestions(params);
+      let nextLength = items.length;
+      setItems((prev) => {
+        const seen = new Set(prev.map((q) => q._id));
+        const appended = res.items.filter((q) => !seen.has(q._id));
+        nextLength = prev.length + appended.length;
+        return [...prev, ...appended];
+      });
+      setTotal(res.total);
+      setLoadedPage(nextPage);
+      const computedHasMore =
+        typeof res.hasMore === "boolean" ? res.hasMore : nextLength < res.total;
+      setHasMore(computedHasMore && res.items.length > 0);
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error
+          ? err.message
+          : "Não foi possível carregar mais questões."
+      );
+    } finally {
+      setLoadingMore(false);
+    }
+  }
 
   const olympiadOptions = useMemo(() => {
     const set = new Set([...DEFAULT_OLYMPIADS, ...availableFilters.olympiads]);
@@ -292,7 +338,8 @@ export function QuestionsPage({
       subtopic ||
       competency ||
       level ||
-      difficulty
+      difficulty ||
+      searchQuery
   );
 
   function updateFilter(
@@ -310,22 +357,8 @@ export function QuestionsPage({
   }
 
   function clearFilters() {
+    resetSearch();
     setSearchParams({}, { replace: true });
-  }
-
-  function goToPage(nextPage: number) {
-    const clamped = Math.max(1, Math.min(totalPages, nextPage));
-    const next = new URLSearchParams(searchParams);
-    if (clamped === 1) {
-      next.delete("page");
-    } else {
-      next.set("page", String(clamped));
-    }
-    setSearchParams(next, { replace: false });
-    const listTop = document.getElementById("questoes-lista-topo");
-    if (listTop) {
-      listTop.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
   }
 
   function handleSelectOption(questionId: string, optionLabel: string) {
@@ -398,9 +431,6 @@ export function QuestionsPage({
     setPendingSelections({});
     setConfirmClearProgress(false);
   }
-
-  const rangeStart = total === 0 ? 0 : (page - 1) * PAGE_LIMIT + 1;
-  const rangeEnd = Math.min(total, (page - 1) * PAGE_LIMIT + items.length);
 
   return (
     <section
@@ -522,6 +552,15 @@ export function QuestionsPage({
           )}
         </div>
       </div>
+
+      <ListSearchBar
+        id="author-questions-search"
+        label="Pesquisar questões"
+        placeholder="Pesquisar por título, enunciado, assunto, olimpíada, nível ou dificuldade..."
+        value={searchInput}
+        onChange={handleSearchChange}
+        ariaLabel="Pesquisar no banco de questões"
+      />
 
       <div
         className={`editorial-filter-bar ${
@@ -674,16 +713,16 @@ export function QuestionsPage({
       {status === "ready" && items.length === 0 && (
         <div className="state-band">
           <h2 className="state-heading">
-            {hasFilters || page > 1
+            {hasFilters
               ? "Nenhuma questão encontrada para essa combinação"
               : "Nenhuma questão publicada ainda"}
           </h2>
           <p>
-            {hasFilters || page > 1
+            {hasFilters
               ? "Tente alterar ou limpar os filtros ativos para visualizar mais questões."
               : "A estrutura do banco de questões já está pronta. Conforme novas questões autorais forem publicadas, elas aparecerão aqui para resolução interativa."}
           </p>
-          {(hasFilters || page > 1) && (
+          {hasFilters && (
             <div className="state-actions">
               <button type="button" className="btn-gold" onClick={clearFilters}>
                 Limpar filtros
@@ -697,7 +736,7 @@ export function QuestionsPage({
         <div className="question-bank-results">
           <p className="results-summary tabular-num">
             {total > items.length
-              ? `Mostrando ${rangeStart}–${rangeEnd} de ${total} questões`
+              ? `Mostrando ${items.length} de ${total} questões`
               : `${total} ${total === 1 ? "questão disponível" : "questões disponíveis"}`}
           </p>
 
@@ -1074,36 +1113,17 @@ export function QuestionsPage({
             })}
           </div>
 
-          {totalPages > 1 && (
-            <nav
-              className="question-pagination"
-              aria-label="Paginação de questões"
-            >
-              <button
-                type="button"
-                className="btn-pagination"
-                disabled={page <= 1}
-                onClick={() => goToPage(page - 1)}
-              >
-                <LuChevronLeft className="inline-icon" aria-hidden="true" />
-                <span>Anterior</span>
-              </button>
-
-              <span className="pagination-status tabular-num">
-                Página {page} de {totalPages}
-              </span>
-
-              <button
-                type="button"
-                className="btn-pagination"
-                disabled={page >= totalPages}
-                onClick={() => goToPage(page + 1)}
-              >
-                <span>Próxima</span>
-                <LuChevronRight className="inline-icon" aria-hidden="true" />
-              </button>
-            </nav>
-          )}
+          <LoadMoreFooter
+            shownCount={items.length}
+            totalCount={total}
+            itemLabelSingular="questão"
+            itemLabelPlural="questões"
+            step={PAGE_LIMIT}
+            loading={loadingMore}
+            onLoadMore={() => {
+              void handleLoadMore();
+            }}
+          />
         </div>
       )}
 

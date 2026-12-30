@@ -1,10 +1,16 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { ListSearchBar } from "../../components/common/ListSearchBar";
+import { LoadMoreFooter } from "../../components/common/LoadMoreFooter";
 import { Breadcrumb } from "../../components/layout/Breadcrumb";
 import { TrackShowcaseCard } from "../../components/trilhas/TrackShowcaseCard";
 import { useAuth } from "../../context/AuthContext";
 import { STUDY_TRACKS } from "../../data/studyTracks";
+import { matchesSearchTokens, tokenizeSearchQuery } from "../../lib/searchFilter";
 import { computeTrackStats } from "../../lib/studyMetrics";
+import { useUrlSearchQuery } from "../../lib/useUrlSearchQuery";
+
+const PAGE_STEP = 10;
 
 type AreaFilter = "todas" | "matematica" | "astronomia";
 type StatusFilter = "todas" | "active" | "paused" | "not_started" | "completed";
@@ -25,6 +31,17 @@ export function TodasTrilhasPage() {
     statusParam === "completed"
       ? statusParam
       : "todas";
+  const {
+    query: searchQuery,
+    inputValue: searchInput,
+    onInputChange: handleSearchChange,
+    resetSearch,
+  } = useUrlSearchQuery(searchParams, setSearchParams);
+  const [visibleCount, setVisibleCount] = useState(PAGE_STEP);
+
+  useEffect(() => {
+    setVisibleCount(PAGE_STEP);
+  }, [areaFilter, olympiadFilter, statusFilter, searchQuery]);
 
   function updateParam(key: string, value: string) {
     const next = new URLSearchParams(searchParams);
@@ -37,6 +54,7 @@ export function TodasTrilhasPage() {
   }
 
   function clearFilters() {
+    resetSearch();
     setSearchParams({}, { replace: true });
   }
 
@@ -47,13 +65,38 @@ export function TodasTrilhasPage() {
   }, [getTrackProgress]);
 
   const filteredTracks = useMemo(() => {
+    const tokens = tokenizeSearchQuery(searchQuery);
     return enrichedTracks.filter((item) => {
       if (areaFilter !== "todas" && item.track.area !== areaFilter) return false;
       if (olympiadFilter && item.track.olympiad !== olympiadFilter) return false;
       if (statusFilter !== "todas" && item.status !== statusFilter) return false;
+      if (
+        tokens.length > 0 &&
+        !matchesSearchTokens(tokens, [
+          item.track.title,
+          item.track.subtitle,
+          item.track.description,
+          item.track.olympiad,
+          item.track.area,
+          item.track.levelLabel,
+          item.track.audience,
+          ...item.track.modules.flatMap((m) => [
+            m.title,
+            m.summary,
+            ...m.steps.map((s) => s.title),
+          ]),
+        ])
+      ) {
+        return false;
+      }
       return true;
     });
-  }, [enrichedTracks, areaFilter, olympiadFilter, statusFilter]);
+  }, [enrichedTracks, areaFilter, olympiadFilter, statusFilter, searchQuery]);
+
+  const visibleTracks = useMemo(
+    () => filteredTracks.slice(0, visibleCount),
+    [filteredTracks, visibleCount]
+  );
 
   const totalStarted = trackProgress.length;
   const totalCompletedSteps = enrichedTracks.reduce(
@@ -142,7 +185,16 @@ export function TodasTrilhasPage() {
         </div>
       </div>
 
-      <div className="editorial-filter-bar cols-3" role="search" aria-label="Filtrar trilhas">
+      <ListSearchBar
+        id="todas-trilhas-search"
+        label="Pesquisar trilhas e cursos"
+        placeholder="Pesquisar por nome da trilha, olimpíada, nível, módulo ou assunto..."
+        value={searchInput}
+        onChange={handleSearchChange}
+        ariaLabel="Pesquisar trilhas de estudo"
+      />
+
+      <div className="editorial-filter-bar cols-3" role="region" aria-label="Filtrar trilhas">
         <div className="form-field">
           <label htmlFor="track-filter-area">Área</label>
           <select
@@ -189,7 +241,10 @@ export function TodasTrilhasPage() {
         </div>
       </div>
 
-      {(areaFilter !== "todas" || olympiadFilter || statusFilter !== "todas") && (
+      {(areaFilter !== "todas" ||
+        olympiadFilter ||
+        statusFilter !== "todas" ||
+        Boolean(searchQuery)) && (
         <div className="trilhas-active-filters">
           <button
             type="button"
@@ -208,17 +263,28 @@ export function TodasTrilhasPage() {
       {filteredTracks.length === 0 ? (
         <div className="paper-band trilhas-empty-band">
           <h2>Nenhuma trilha encontrada com esses filtros</h2>
-          <p>Ajuste os filtros acima para ver todas as trilhas disponíveis.</p>
+          <p>Ajuste os filtros ou a pesquisa acima para ver todas as trilhas disponíveis.</p>
           <button type="button" className="btn-gold" onClick={clearFilters}>
             Mostrar todas as trilhas
           </button>
         </div>
       ) : (
-        <div className="showcase-grid">
-          {filteredTracks.map((stats) => (
-            <TrackShowcaseCard key={stats.track.id} stats={stats} />
-          ))}
-        </div>
+        <>
+          <div className="showcase-grid">
+            {visibleTracks.map((stats) => (
+              <TrackShowcaseCard key={stats.track.id} stats={stats} />
+            ))}
+          </div>
+
+          <LoadMoreFooter
+            shownCount={visibleTracks.length}
+            totalCount={filteredTracks.length}
+            itemLabelSingular="trilha"
+            itemLabelPlural="trilhas"
+            step={PAGE_STEP}
+            onLoadMore={() => setVisibleCount((prev) => prev + PAGE_STEP)}
+          />
+        </>
       )}
     </section>
   );

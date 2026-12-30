@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   LuArrowRight,
   LuAward,
@@ -7,15 +7,20 @@ import {
   LuPlay,
 } from "react-icons/lu";
 import { Link } from "react-router-dom";
+import { ListSearchBar } from "../../components/common/ListSearchBar";
+import { LoadMoreFooter } from "../../components/common/LoadMoreFooter";
 import { Breadcrumb } from "../../components/layout/Breadcrumb";
 import { useAuth } from "../../context/AuthContext";
 import { STUDY_TRACKS } from "../../data/studyTracks";
+import { matchesSearchTokens, tokenizeSearchQuery } from "../../lib/searchFilter";
 import {
   collectStudyActivityDates,
   computeStreak,
   computeTrackStats,
   computeWeakAreas,
 } from "../../lib/studyMetrics";
+
+const PAGE_STEP = 10;
 
 export function MinhasTrilhasPage() {
   const {
@@ -27,6 +32,13 @@ export function MinhasTrilhasPage() {
     simuladoHistory,
     togglePauseTrack,
   } = useAuth();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [visibleTracksCount, setVisibleTracksCount] = useState(PAGE_STEP);
+  const [visibleWeakCount, setVisibleWeakCount] = useState(PAGE_STEP);
+
+  useEffect(() => {
+    setVisibleTracksCount(PAGE_STEP);
+  }, [searchQuery]);
 
   const dashboard = useMemo(() => {
     const startedTracks = trackProgress
@@ -86,6 +98,30 @@ export function MinhasTrilhasPage() {
     studyActivityDates,
     simuladoHistory,
   ]);
+
+  const filteredStartedTracks = useMemo(() => {
+    const tokens = tokenizeSearchQuery(searchQuery);
+    if (tokens.length === 0) return dashboard.startedTracks;
+    return dashboard.startedTracks.filter((stats) =>
+      matchesSearchTokens(tokens, [
+        stats.track.title,
+        stats.track.subtitle,
+        stats.track.olympiad,
+        stats.track.levelLabel,
+        stats.nextStep?.title,
+      ])
+    );
+  }, [dashboard.startedTracks, searchQuery]);
+
+  const visibleStartedTracks = useMemo(
+    () => filteredStartedTracks.slice(0, visibleTracksCount),
+    [filteredStartedTracks, visibleTracksCount]
+  );
+
+  const visibleWeakAreas = useMemo(
+    () => dashboard.weakAreas.slice(0, visibleWeakCount),
+    [dashboard.weakAreas, visibleWeakCount]
+  );
 
   return (
     <section
@@ -214,8 +250,30 @@ export function MinhasTrilhasPage() {
             </Link>
           </div>
 
-          <div className="trilhas-my-list">
-            {dashboard.startedTracks.map((stats) => (
+          <ListSearchBar
+            id="minhas-trilhas-search"
+            label="Pesquisar minhas trilhas"
+            placeholder="Pesquisar por nome da trilha, olimpíada ou próxima etapa..."
+            value={searchQuery}
+            onChange={setSearchQuery}
+            ariaLabel="Pesquisar trilhas em acompanhamento"
+          />
+
+          {filteredStartedTracks.length === 0 ? (
+            <div className="paper-band trilhas-empty-band">
+              <h3>Nenhuma trilha encontrada para &ldquo;{searchQuery}&rdquo;</h3>
+              <button
+                type="button"
+                className="btn-gold"
+                onClick={() => setSearchQuery("")}
+              >
+                Limpar pesquisa
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="trilhas-my-list">
+                {visibleStartedTracks.map((stats) => (
               <article
                 key={stats.track.id}
                 className="trilha-my-row"
@@ -303,6 +361,17 @@ export function MinhasTrilhasPage() {
               </article>
             ))}
           </div>
+
+          <LoadMoreFooter
+            shownCount={visibleStartedTracks.length}
+            totalCount={filteredStartedTracks.length}
+            itemLabelSingular="trilha"
+            itemLabelPlural="trilhas"
+            step={PAGE_STEP}
+            onLoadMore={() => setVisibleTracksCount((prev) => prev + PAGE_STEP)}
+          />
+          </>
+          )}
         </section>
       )}
 
@@ -332,25 +401,36 @@ export function MinhasTrilhasPage() {
             </div>
           </div>
         ) : (
-          <ul className="trilhas-weak-list">
-            {dashboard.weakAreas.map((item) => (
-              <li key={item.id} className="trilha-weak-row">
-                <div className="trilha-weak-copy">
-                  <span className={`trilha-weak-source is-${item.source}`}>
-                    {item.source === "simulado"
-                      ? "Aproveitamento em simulado"
-                      : "Etapa pendente na trilha"}
-                  </span>
-                  <h3>{item.label}</h3>
-                  <p>{item.detail}</p>
-                </div>
-                <Link to={item.to} className="btn-exam-secondary trilha-secondary-btn">
-                  {item.actionLabel}
-                  <LuArrowRight aria-hidden="true" />
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="trilhas-weak-list">
+              {visibleWeakAreas.map((item) => (
+                <li key={item.id} className="trilha-weak-row">
+                  <div className="trilha-weak-copy">
+                    <span className={`trilha-weak-source is-${item.source}`}>
+                      {item.source === "simulado"
+                        ? "Aproveitamento em simulado"
+                        : "Etapa pendente na trilha"}
+                    </span>
+                    <h3>{item.label}</h3>
+                    <p>{item.detail}</p>
+                  </div>
+                  <Link to={item.to} className="btn-exam-secondary trilha-secondary-btn">
+                    {item.actionLabel}
+                    <LuArrowRight aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+
+            <LoadMoreFooter
+              shownCount={visibleWeakAreas.length}
+              totalCount={dashboard.weakAreas.length}
+              itemLabelSingular="ponto de revisão"
+              itemLabelPlural="pontos de revisão"
+              step={PAGE_STEP}
+              onLoadMore={() => setVisibleWeakCount((prev) => prev + PAGE_STEP)}
+            />
+          </>
         )}
       </section>
     </section>

@@ -1,6 +1,11 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../../lib/api";
+import { matchesSearchTokens, tokenizeSearchQuery } from "../../lib/searchFilter";
 import type { ContactMessageItem, ContactStatus, ContactSubject } from "../../types";
+import { ListSearchBar } from "../common/ListSearchBar";
+import { LoadMoreFooter } from "../common/LoadMoreFooter";
+
+const PAGE_STEP = 10;
 
 interface AdminContactsTabProps {
   onDataChange: () => Promise<void> | void;
@@ -27,6 +32,8 @@ export function AdminContactsTab({ onDataChange }: AdminContactsTabProps) {
   const [items, setItems] = useState<ContactMessageItem[]>([]);
   const [statusFilter, setStatusFilter] = useState("");
   const [subjectFilter, setSubjectFilter] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [visibleCount, setVisibleCount] = useState(PAGE_STEP);
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState("");
   const [isError, setIsError] = useState(false);
@@ -50,8 +57,27 @@ export function AdminContactsTab({ onDataChange }: AdminContactsTabProps) {
   }, [statusFilter, subjectFilter]);
 
   useEffect(() => {
+    setVisibleCount(PAGE_STEP);
     void loadContacts();
   }, [loadContacts]);
+
+  useEffect(() => {
+    setVisibleCount(PAGE_STEP);
+  }, [searchQuery]);
+
+  const filteredItems = useMemo(() => {
+    const tokens = tokenizeSearchQuery(searchQuery);
+    if (tokens.length === 0) return items;
+    return items.filter((msg) =>
+      matchesSearchTokens(tokens, [
+        msg.name,
+        msg.email,
+        msg.subject,
+        msg.message,
+        msg.status,
+      ])
+    );
+  }, [items, searchQuery]);
 
   async function handleStatusChange(id: string, nextStatus: ContactStatus) {
     setFeedback("");
@@ -103,6 +129,14 @@ export function AdminContactsTab({ onDataChange }: AdminContactsTabProps) {
         </div>
       </div>
 
+      <ListSearchBar
+        id="admin-contacts-search"
+        label="Pesquisar mensagens"
+        placeholder="Pesquisar por remetente, e-mail, assunto ou texto da mensagem..."
+        value={searchQuery}
+        onChange={setSearchQuery}
+      />
+
       {feedback && (
         <p className={`profile-feedback ${isError ? "is-error" : "is-ok"}`} role="status">
           {feedback}
@@ -113,13 +147,14 @@ export function AdminContactsTab({ onDataChange }: AdminContactsTabProps) {
         <div className="state-band">
           <p>Carregando mensagens...</p>
         </div>
-      ) : items.length === 0 ? (
+      ) : filteredItems.length === 0 ? (
         <div className="state-band">
           <p>Nenhuma mensagem encontrada para esses filtros.</p>
         </div>
       ) : (
-        <div className="admin-list">
-          {items.map((msg) => {
+        <>
+          <div className="admin-list">
+            {filteredItems.slice(0, visibleCount).map((msg) => {
             const normalizedStatus =
               msg.status === "reviewed" ? "resolved" : msg.status;
             const dateLabel = new Intl.DateTimeFormat("pt-BR", {
@@ -174,7 +209,16 @@ export function AdminContactsTab({ onDataChange }: AdminContactsTabProps) {
               </article>
             );
           })}
-        </div>
+          </div>
+          <LoadMoreFooter
+            shownCount={Math.min(visibleCount, filteredItems.length)}
+            totalCount={filteredItems.length}
+            itemLabelSingular="mensagem"
+            itemLabelPlural="mensagens"
+            step={PAGE_STEP}
+            onLoadMore={() => setVisibleCount((prev) => prev + PAGE_STEP)}
+          />
+        </>
       )}
     </div>
   );

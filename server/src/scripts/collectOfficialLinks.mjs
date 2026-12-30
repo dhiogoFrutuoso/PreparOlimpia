@@ -496,6 +496,22 @@ async function collectCanguruFromFile(map) {
   }
 }
 
+async function preserveCuratedOlympiads(map) {
+  try {
+    const existing = JSON.parse(await fs.readFile(OUT_FILE, "utf8"));
+    let kept = 0;
+    for (const item of existing) {
+      if (item.olympiad === "cactus" || item.olympiad === "omif") {
+        upsertMap(map, item);
+        kept += 1;
+      }
+    }
+    console.log(`[Cactus/OMIF] Registros curados preservados: ${kept}`);
+  } catch {
+    console.log("[Cactus/OMIF] Nenhum arquivo pastExams.json prévio encontrado.");
+  }
+}
+
 async function main() {
   const map = new Map();
   await collectObmep(map);
@@ -504,6 +520,7 @@ async function main() {
   await collectOba(map);
   await collectObafogRegulations(map);
   await collectCanguruFromFile(map);
+  await preserveCuratedOlympiads(map);
 
   // Mantém apenas itens que têm pelo menos a URL da prova ou gabarito (se só tiver gabarito, usa como referência principal)
   const items = [];

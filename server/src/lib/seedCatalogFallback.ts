@@ -8,6 +8,12 @@ import { VIDEO_LESSONS_SEED } from "../data/videoLessonsSeed.js";
 import {
   QUESTION_DIFFICULTY_VALUES,
 } from "./questionSchemas.js";
+import {
+  matchesAllSearchTokens,
+  normalizeSearchText,
+  parseQuestionNumberToken,
+  tokenizeSearchQuery,
+} from "./searchHelpers.js";
 import { type ScoredAnswerEntry } from "./simuladoSchemas.js";
 import {
   ALL_EXAM_TOPICS,
@@ -87,6 +93,7 @@ export function querySeedQuestions(params: {
   subtopic?: string;
   competency?: string;
   difficulty?: string;
+  q?: string;
   page: number;
   limit: number;
 }) {
@@ -100,6 +107,23 @@ export function querySeedQuestions(params: {
     if (params.subtopic && q.subtopic.toLowerCase() !== params.subtopic) return false;
     if (params.competency && q.competency.toUpperCase() !== params.competency) return false;
     if (params.difficulty && q.difficulty !== params.difficulty) return false;
+    if (
+      params.q &&
+      !matchesAllSearchTokens(params.q, [
+        q.title,
+        q.statement,
+        q.olympiad,
+        q.level,
+        q.topic,
+        q.subtopic,
+        q.competency,
+        q.difficulty,
+        q.difficulty === "medio" ? "media" : "",
+        q.sourceNote,
+      ])
+    ) {
+      return false;
+    }
     return true;
   });
 
@@ -117,6 +141,7 @@ export function querySeedQuestions(params: {
     page: params.page,
     limit: params.limit,
     totalPages,
+    hasMore: skip + items.length < total,
     filters: {
       olympiads: uniq(published.map((q) => q.olympiad)),
       topics: uniq(published.map((q) => q.topic)),
@@ -229,6 +254,7 @@ export function querySeedVideos(params: {
   platform?: string;
   format?: string;
   duration?: "curta" | "media" | "longa";
+  q?: string;
   page: number;
   limit: number;
 }) {
@@ -249,6 +275,23 @@ export function querySeedVideos(params: {
         return false;
       }
       if (params.duration === "longa" && v.durationMinutes <= 45) return false;
+      if (
+        params.q &&
+        !matchesAllSearchTokens(params.q, [
+          v.title,
+          v.description,
+          v.author,
+          v.topic,
+          v.platform,
+          v.format,
+          v.area,
+          v.olympiads.join(" "),
+          v.difficulty,
+          v.difficulty === "medio" ? "media" : "",
+        ])
+      ) {
+        return false;
+      }
       return true;
     })
     .sort(
@@ -279,6 +322,7 @@ export function querySeedVideos(params: {
     page: params.page,
     limit: params.limit,
     totalPages,
+    hasMore: skip + items.length < total,
     filters: {
       topics,
       platforms: VIDEO_PLATFORMS.filter((p) => platforms.has(p)),
@@ -297,7 +341,7 @@ export function findSeedVideoById(id: string) {
 // ---------- Provas Antigas Oficiais ----------
 export function querySeedPastExams(
   slug: string,
-  params: { year?: number; level?: string; phase?: string }
+  params: { year?: number; level?: string; phase?: string; q?: string }
 ) {
   const base = SEED_PAST_EXAMS.filter((e) => e.olympiad === slug && e.published);
   const items = base
@@ -305,6 +349,19 @@ export function querySeedPastExams(
       if (params.year !== undefined && e.year !== params.year) return false;
       if (params.level && e.level !== params.level) return false;
       if (params.phase && e.phase !== params.phase) return false;
+      if (
+        params.q &&
+        !matchesAllSearchTokens(params.q, [
+          e.olympiad,
+          e.year,
+          e.edition,
+          e.phase,
+          e.level,
+          e.variant,
+        ])
+      ) {
+        return false;
+      }
       return true;
     })
     .sort(
@@ -341,6 +398,7 @@ export interface SeedExamFilters {
   topic: string[];
   subtopic: string[];
   difficulty: string[];
+  q?: string;
 }
 
 type SeedFacetField =
@@ -394,6 +452,37 @@ function matchesExamTag(
     !parsed.difficulty.includes(item.difficulty)
   ) {
     return false;
+  }
+  if (parsed.q) {
+    const tokens = tokenizeSearchQuery(parsed.q);
+    if (tokens.length > 0) {
+      const qNumStr = String(item.questionNumber);
+      const qCode = `q${qNumStr.padStart(2, "0")} q${qNumStr} questao ${qNumStr}`;
+      const haystack = normalizeSearchText(
+        [
+          item.olympiad,
+          item.year,
+          item.phase,
+          item.level,
+          qCode,
+          item.title,
+          item.summary,
+          item.topic,
+          item.topic.replace(/-/g, " "),
+          item.subtopics.join(" "),
+          item.subtopics.join(" ").replace(/-/g, " "),
+          item.difficulty,
+          item.difficulty === "medio" ? "media" : "",
+        ].join(" ")
+      );
+      for (const token of tokens) {
+        const parsedNum = parseQuestionNumberToken(token);
+        const matchesNum = parsedNum !== null && item.questionNumber === parsedNum;
+        if (!matchesNum && !haystack.includes(token)) {
+          return false;
+        }
+      }
+    }
   }
   return true;
 }
@@ -483,7 +572,11 @@ export function computeSeedExamFacets(parsed: SeedExamFilters) {
   };
 }
 
-export function querySeedExamQuestions(parsed: SeedExamFilters, limit: number) {
+export function querySeedExamQuestions(
+  parsed: SeedExamFilters,
+  limit: number,
+  skip = 0
+) {
   const facetData = computeSeedExamFacets(parsed);
   const items = SEED_EXAM_TAGS.filter((item) => matchesExamTag(item, parsed))
     .sort(
@@ -493,12 +586,15 @@ export function querySeedExamQuestions(parsed: SeedExamFilters, limit: number) {
         a.level.localeCompare(b.level, "pt-BR", { numeric: true }) ||
         a.questionNumber - b.questionNumber
     )
-    .slice(0, limit);
+    .slice(skip, skip + limit);
 
   return {
     items,
     total: facetData.total,
     returned: items.length,
+    skip,
+    limit,
+    hasMore: skip + items.length < facetData.total,
     facets: facetData.facets,
     filters: facetData.filters,
   };

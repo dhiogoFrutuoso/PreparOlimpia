@@ -205,6 +205,7 @@ export interface QuestionsResponse {
   page?: number;
   limit?: number;
   totalPages?: number;
+  hasMore?: boolean;
   filters?: {
     olympiads: string[];
     topics: string[];
@@ -282,6 +283,9 @@ export interface ExamQuestionsResponse {
   items: ExamQuestionTagItem[];
   total: number;
   returned?: number;
+  skip?: number;
+  limit?: number;
+  hasMore?: boolean;
   facets?: ExamQuestionFacets;
   filters: {
     areas?: string[];
@@ -464,6 +468,7 @@ export interface VideosResponse {
   page: number;
   limit: number;
   totalPages: number;
+  hasMore?: boolean;
   filters?: {
     topics: string[];
     platforms: VideoPlatform[];

@@ -1,4 +1,5 @@
 import { MATEMATICA_TOPICOS, OBA_TOPICOS } from "../config/navigation";
+import { matchesSearchTokens, tokenizeSearchQuery } from "./searchFilter";
 import type {
   ExamArea,
   ExamQuestionFacets,
@@ -165,6 +166,7 @@ export async function fallbackGetQuestions(
   const subtopic = (params.subtopic || "").trim().toLowerCase();
   const competency = (params.competency || "").trim().toUpperCase();
   const difficulty = (params.difficulty || "").trim().toLowerCase();
+  const searchTokens = tokenizeSearchQuery(params.q);
   const page = Math.max(1, Number.parseInt(params.page || "1", 10) || 1);
   const limit = Math.min(50, Math.max(1, Number.parseInt(params.limit || "10", 10) || 10));
 
@@ -175,6 +177,22 @@ export async function fallbackGetQuestions(
     if (subtopic && (q.subtopic || "").toLowerCase() !== subtopic) return false;
     if (competency && (q.competency || "").toUpperCase() !== competency) return false;
     if (difficulty && q.difficulty !== difficulty) return false;
+    if (
+      searchTokens.length > 0 &&
+      !matchesSearchTokens(searchTokens, [
+        q.title,
+        q.statement,
+        q.olympiad,
+        q.level,
+        q.topic,
+        q.subtopic,
+        q.competency,
+        q.difficulty,
+        q.sourceNote,
+      ])
+    ) {
+      return false;
+    }
     return true;
   });
 
@@ -182,6 +200,7 @@ export async function fallbackGetQuestions(
   const totalPages = Math.max(1, Math.ceil(total / limit));
   const start = (page - 1) * limit;
   const items = filtered.slice(start, start + limit);
+  const hasMore = start + items.length < total;
 
   const uniq = (arr: Array<string | undefined>) =>
     sortPt(Array.from(new Set(arr.filter((v): v is string => Boolean(v)))));
@@ -194,6 +213,7 @@ export async function fallbackGetQuestions(
     page,
     limit,
     totalPages,
+    hasMore,
     filters: {
       olympiads: uniq(all.map((q) => q.olympiad)),
       topics: uniq(all.map((q) => q.topic)),
@@ -216,8 +236,9 @@ export async function fallbackGetVideos(
   const platform = (params.platform || "").trim().toLowerCase();
   const format = (params.format || "").trim().toLowerCase();
   const duration = (params.duration || "").trim().toLowerCase();
+  const searchTokens = tokenizeSearchQuery(params.q);
   const page = Math.max(1, Number.parseInt(params.page || "1", 10) || 1);
-  const limit = Math.min(60, Math.max(1, Number.parseInt(params.limit || "24", 10) || 24));
+  const limit = Math.min(60, Math.max(1, Number.parseInt(params.limit || "10", 10) || 10));
 
   const filtered = all
     .filter((v) => {
@@ -232,6 +253,22 @@ export async function fallbackGetVideos(
         return false;
       }
       if (duration === "longa" && v.durationMinutes <= 45) return false;
+      if (
+        searchTokens.length > 0 &&
+        !matchesSearchTokens(searchTokens, [
+          v.title,
+          v.description,
+          v.author,
+          v.topic,
+          v.platform,
+          v.format,
+          v.area,
+          v.difficulty,
+          ...v.olympiads,
+        ])
+      ) {
+        return false;
+      }
       return true;
     })
     .sort(
@@ -246,6 +283,7 @@ export async function fallbackGetVideos(
   const totalPages = Math.max(1, Math.ceil(total / limit));
   const start = (page - 1) * limit;
   const items = filtered.slice(start, start + limit);
+  const hasMore = start + items.length < total;
 
   const allPlatforms: VideoPlatform[] = ["portal-obmep", "youtube", "khan-academy", "outro"];
   const allFormats: VideoFormat[] = ["aula", "curso"];
@@ -263,6 +301,7 @@ export async function fallbackGetVideos(
     page,
     limit,
     totalPages,
+    hasMore,
     filters: {
       topics: sortPt(Array.from(new Set(all.map((v) => v.topic)))),
       platforms: allPlatforms.filter((p) => platSet.has(p)),
@@ -283,6 +322,7 @@ export async function fallbackGetOlympiadExams(
   const yearFilter = params.year ? Number(params.year) : undefined;
   const levelFilter = (params.level || "").trim();
   const phaseFilter = (params.phase || "").trim();
+  const searchTokens = tokenizeSearchQuery(params.q);
 
   const items = base
     .filter((e) => {
@@ -291,6 +331,19 @@ export async function fallbackGetOlympiadExams(
       }
       if (levelFilter && e.level !== levelFilter) return false;
       if (phaseFilter && e.phase !== phaseFilter) return false;
+      if (
+        searchTokens.length > 0 &&
+        !matchesSearchTokens(searchTokens, [
+          e.olympiad,
+          e.year,
+          e.edition,
+          e.phase,
+          e.level,
+          e.variant,
+        ])
+      ) {
+        return false;
+      }
       return true;
     })
     .sort(
@@ -348,6 +401,7 @@ function buildExamFacets(all: ExamQuestionTagItem[], params: Record<string, stri
   const topics = parseList(params.topic);
   const subtopics = parseList(params.subtopic);
   const difficulties = parseList(params.difficulty);
+  const searchTokens = tokenizeSearchQuery(params.q);
 
   const matches = (item: ExamQuestionTagItem, exclude?: FacetField) => {
     const itemArea = item.area || "matematica";
@@ -380,6 +434,28 @@ function buildExamFacets(all: ExamQuestionTagItem[], params: Record<string, stri
       exclude !== "difficulty" &&
       difficulties.length > 0 &&
       !difficulties.includes(item.difficulty)
+    ) {
+      return false;
+    }
+    if (
+      searchTokens.length > 0 &&
+      !matchesSearchTokens(
+        searchTokens,
+        [
+          item.title,
+          item.summary,
+          item.olympiad,
+          item.year,
+          item.level,
+          item.phase,
+          item.topic,
+          item.difficulty,
+          `q${item.questionNumber}`,
+          `q${String(item.questionNumber).padStart(2, "0")}`,
+          ...item.subtopics,
+        ],
+        item.questionNumber
+      )
     ) {
       return false;
     }
@@ -484,7 +560,8 @@ export async function fallbackGetExamQuestions(
   params: Record<string, string> = {}
 ): Promise<ExamQuestionsResponse> {
   const all = await loadExamTags();
-  const limit = Math.min(500, Math.max(1, Number.parseInt(params.limit || "200", 10) || 200));
+  const limit = Math.min(500, Math.max(1, Number.parseInt(params.limit || "10", 10) || 10));
+  const skip = Math.max(0, Number.parseInt(params.skip || "0", 10) || 0);
   const { matching, total, facets, filters } = buildExamFacets(all, params);
 
   const items = matching
@@ -496,12 +573,15 @@ export async function fallbackGetExamQuestions(
         a.level.localeCompare(b.level, "pt-BR", { numeric: true }) ||
         a.questionNumber - b.questionNumber
     )
-    .slice(0, limit);
+    .slice(skip, skip + limit);
 
   return {
     items,
     total,
     returned: items.length,
+    skip,
+    limit,
+    hasMore: skip + items.length < total,
     facets,
     filters,
   };

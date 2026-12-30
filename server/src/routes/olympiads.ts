@@ -1,5 +1,11 @@
 import { Router } from "express";
 import { OLYMPIADS } from "../data/olympiads.js";
+import {
+  buildAccentInsensitiveRegex,
+  parseYearToken,
+  sanitizeSearchQuery,
+  tokenizeSearchQuery,
+} from "../lib/searchHelpers.js";
 import { hasLiveDatabase, querySeedPastExams } from "../lib/seedCatalogFallback.js";
 import { PAST_EXAM_OLYMPIADS, PastExam, type PastExamOlympiad } from "../models/PastExam.js";
 
@@ -26,6 +32,7 @@ olympiadsRouter.get("/:slug/exams", async (req, res) => {
   let yearParam: number | undefined;
   let levelParam: string | undefined;
   let phaseParam: string | undefined;
+  const searchQuery = sanitizeSearchQuery(req.query.q);
 
   if (typeof req.query.year === "string" && req.query.year.trim()) {
     const parsedYear = Number(req.query.year.trim());
@@ -47,12 +54,36 @@ olympiadsRouter.get("/:slug/exams", async (req, res) => {
     filter.phase = phaseParam;
   }
 
+  if (searchQuery) {
+    const tokens = tokenizeSearchQuery(searchQuery);
+    const andClauses: Record<string, unknown>[] = [];
+    for (const token of tokens) {
+      const regex = buildAccentInsensitiveRegex(token);
+      const tokenOr: Record<string, unknown>[] = [
+        { edition: regex },
+        { phase: regex },
+        { level: regex },
+        { variant: regex },
+        { olympiad: regex },
+      ];
+      const y = parseYearToken(token);
+      if (y !== null) {
+        tokenOr.push({ year: y });
+      }
+      andClauses.push({ $or: tokenOr });
+    }
+    if (andClauses.length > 0) {
+      filter.$and = andClauses;
+    }
+  }
+
   if (!(await hasLiveDatabase())) {
     res.json(
       querySeedPastExams(slug, {
         year: yearParam,
         level: levelParam,
         phase: phaseParam,
+        q: searchQuery || undefined,
       })
     );
     return;

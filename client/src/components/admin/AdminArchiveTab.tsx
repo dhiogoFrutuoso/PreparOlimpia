@@ -1,7 +1,12 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { LuPencil, LuPlus, LuTrash2, LuX } from "react-icons/lu";
 import { MATEMATICA_TOPICOS, OBA_TOPICOS } from "../../config/navigation";
 import { api } from "../../lib/api";
+import { matchesSearchTokens, tokenizeSearchQuery } from "../../lib/searchFilter";
+import { ListSearchBar } from "../common/ListSearchBar";
+import { LoadMoreFooter } from "../common/LoadMoreFooter";
+
+const PAGE_STEP = 10;
 import type {
   ExamArea,
   ExamQuestionTagItem,
@@ -34,6 +39,8 @@ const ALL_TOPICS = [
 export function AdminArchiveTab({ onDataChange }: AdminArchiveTabProps) {
   const [subTab, setSubTab] = useState<"exams" | "tags">("exams");
   const [olympiadFilter, setOlympiadFilter] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [visibleCount, setVisibleCount] = useState(PAGE_STEP);
   const [exams, setExams] = useState<PastExamItem[]>([]);
   const [tags, setTags] = useState<ExamQuestionTagItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -100,8 +107,50 @@ export function AdminArchiveTab({ onDataChange }: AdminArchiveTabProps) {
   }, [subTab, olympiadFilter]);
 
   useEffect(() => {
+    setVisibleCount(PAGE_STEP);
     void loadData();
   }, [loadData]);
+
+  useEffect(() => {
+    setVisibleCount(PAGE_STEP);
+  }, [searchQuery, subTab]);
+
+  const filteredExams = useMemo(() => {
+    const tokens = tokenizeSearchQuery(searchQuery);
+    if (tokens.length === 0) return exams;
+    return exams.filter((e) =>
+      matchesSearchTokens(tokens, [
+        e.olympiad,
+        e.year,
+        e.edition,
+        e.phase,
+        e.level,
+        e.variant,
+      ])
+    );
+  }, [exams, searchQuery]);
+
+  const filteredTags = useMemo(() => {
+    const tokens = tokenizeSearchQuery(searchQuery);
+    if (tokens.length === 0) return tags;
+    return tags.filter((t) =>
+      matchesSearchTokens(
+        tokens,
+        [
+          t.olympiad,
+          t.year,
+          t.phase,
+          t.level,
+          t.topic,
+          t.title,
+          t.summary,
+          `q${t.questionNumber}`,
+          ...(t.subtopics || []),
+        ],
+        t.questionNumber
+      )
+    );
+  }, [tags, searchQuery]);
 
   async function handleSaveExam(event: FormEvent) {
     event.preventDefault();
@@ -673,13 +722,21 @@ export function AdminArchiveTab({ onDataChange }: AdminArchiveTabProps) {
           <p>Carregando acervo...</p>
         </div>
       ) : subTab === "exams" ? (
-        <div className="admin-list">
-          {exams.length === 0 ? (
-            <div className="state-band">
-              <p>Nenhuma prova cadastrada.</p>
-            </div>
-          ) : (
-            exams.map((exam) => (
+        <>
+          <ListSearchBar
+            id="admin-archive-exams-search"
+            label="Pesquisar provas no acervo"
+            placeholder="Pesquisar por olimpíada, ano, fase ou nível..."
+            value={searchQuery}
+            onChange={setSearchQuery}
+          />
+          <div className="admin-list">
+            {filteredExams.length === 0 ? (
+              <div className="state-band">
+                <p>Nenhuma prova cadastrada.</p>
+              </div>
+            ) : (
+              filteredExams.slice(0, visibleCount).map((exam) => (
               <article key={exam._id} className="admin-list-row">
                 <div className="admin-list-main">
                   <div className="admin-row-meta">
@@ -738,15 +795,32 @@ export function AdminArchiveTab({ onDataChange }: AdminArchiveTabProps) {
               </article>
             ))
           )}
-        </div>
+          </div>
+          <LoadMoreFooter
+            shownCount={Math.min(visibleCount, filteredExams.length)}
+            totalCount={filteredExams.length}
+            itemLabelSingular="prova"
+            itemLabelPlural="provas"
+            step={PAGE_STEP}
+            onLoadMore={() => setVisibleCount((prev) => prev + PAGE_STEP)}
+          />
+        </>
       ) : (
-        <div className="admin-list">
-          {tags.length === 0 ? (
-            <div className="state-band">
-              <p>Nenhuma questão mapeada encontrada.</p>
-            </div>
-          ) : (
-            tags.map((tag) => (
+        <>
+          <ListSearchBar
+            id="admin-archive-tags-search"
+            label="Pesquisar questões mapeadas"
+            placeholder="Pesquisar por título, tema, olimpíada, ano ou nº da questão..."
+            value={searchQuery}
+            onChange={setSearchQuery}
+          />
+          <div className="admin-list">
+            {filteredTags.length === 0 ? (
+              <div className="state-band">
+                <p>Nenhuma questão mapeada encontrada.</p>
+              </div>
+            ) : (
+              filteredTags.slice(0, visibleCount).map((tag) => (
               <article key={tag._id} className="admin-list-row">
                 <div className="admin-list-main">
                   <div className="admin-row-meta">
@@ -801,7 +875,16 @@ export function AdminArchiveTab({ onDataChange }: AdminArchiveTabProps) {
               </article>
             ))
           )}
-        </div>
+          </div>
+          <LoadMoreFooter
+            shownCount={Math.min(visibleCount, filteredTags.length)}
+            totalCount={filteredTags.length}
+            itemLabelSingular="questão mapeada"
+            itemLabelPlural="questões mapeadas"
+            step={PAGE_STEP}
+            onLoadMore={() => setVisibleCount((prev) => prev + PAGE_STEP)}
+          />
+        </>
       )}
     </div>
   );

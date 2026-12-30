@@ -8,6 +8,13 @@ import {
   hasLiveDatabase,
   querySeedExamQuestions,
 } from "../lib/seedCatalogFallback.js";
+import {
+  buildAccentInsensitiveRegex,
+  parseQuestionNumberToken,
+  parseYearToken,
+  sanitizeSearchQuery,
+  tokenizeSearchQuery,
+} from "../lib/searchHelpers.js";
 import { sanitizeText } from "../lib/security.js";
 import {
   requireAuth,
@@ -73,6 +80,7 @@ interface ParsedExamQuestionFilters {
   topic: string[];
   subtopic: string[];
   difficulty: string[];
+  q: string;
 }
 
 interface FacetCountRow<T extends string | number = string> {
@@ -185,6 +193,8 @@ function parseExamQuestionFilters(
     }
   }
 
+  const q = sanitizeSearchQuery(query.q);
+
   return {
     ok: true,
     data: {
@@ -196,6 +206,7 @@ function parseExamQuestionFilters(
       topic: rawTopics,
       subtopic: subtopics,
       difficulty: difficulties,
+      q,
     },
   };
 }
@@ -251,6 +262,35 @@ function buildMatchFilter(
           ? parsed.subtopic[0]
           : { $in: parsed.subtopic },
     });
+  }
+
+  if (parsed.q) {
+    const tokens = tokenizeSearchQuery(parsed.q);
+    for (const token of tokens) {
+      const regex = buildAccentInsensitiveRegex(token);
+      const tokenOr: Record<string, unknown>[] = [
+        { title: regex },
+        { summary: regex },
+        { olympiad: regex },
+        { level: regex },
+        { phase: regex },
+        { topic: regex },
+        { subtopics: regex },
+        { difficulty: regex },
+      ];
+      if (token === "media") {
+        tokenOr.push({ difficulty: "medio" });
+      }
+      const qNum = parseQuestionNumberToken(token);
+      if (qNum !== null) {
+        tokenOr.push({ questionNumber: qNum });
+      }
+      const yearNum = parseYearToken(token);
+      if (yearNum !== null) {
+        tokenOr.push({ year: yearNum });
+      }
+      clauses.push({ $or: tokenOr });
+    }
   }
 
   return clauses.length === 1 ? clauses[0] : { $and: clauses };
@@ -444,10 +484,14 @@ examQuestionsRouter.get("/", async (req, res) => {
 
   const rawLimit = Number(req.query.limit);
   const limit =
-    Number.isInteger(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 500) : 200;
+    Number.isInteger(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 500) : 10;
+
+  const rawSkip = Number(req.query.skip);
+  const skip =
+    Number.isInteger(rawSkip) && rawSkip >= 0 ? Math.min(rawSkip, 50000) : 0;
 
   if (!(await hasLiveDatabase())) {
-    res.json(querySeedExamQuestions(parsed.data, limit));
+    res.json(querySeedExamQuestions(parsed.data, limit, skip));
     return;
   }
 
@@ -456,6 +500,7 @@ examQuestionsRouter.get("/", async (req, res) => {
   const [items, facetData] = await Promise.all([
     ExamQuestionTag.find(filter)
       .sort({ year: -1, phase: 1, level: 1, questionNumber: 1 })
+      .skip(skip)
       .limit(limit)
       .lean(),
     computeExamQuestionFacets(parsed.data),
@@ -465,6 +510,9 @@ examQuestionsRouter.get("/", async (req, res) => {
     items,
     total: facetData.total,
     returned: items.length,
+    skip,
+    limit,
+    hasMore: skip + items.length < facetData.total,
     facets: facetData.facets,
     filters: facetData.filters,
   });

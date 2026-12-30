@@ -16,12 +16,15 @@ import {
   LuX,
 } from "react-icons/lu";
 import { Link, useParams, useSearchParams } from "react-router-dom";
+import { ListSearchBar } from "../../components/common/ListSearchBar";
+import { LoadMoreFooter } from "../../components/common/LoadMoreFooter";
 import { Breadcrumb } from "../../components/layout/Breadcrumb";
 import { VideoPlayerEmbed } from "../../components/videos/VideoPlayerEmbed";
 import { MATEMATICA_TOPICOS } from "../../config/navigation";
 import { useAuth } from "../../context/AuthContext";
 import { MATH_TOPIC_GUIDES } from "../../data/topicGuides";
 import { api } from "../../lib/api";
+import { useUrlSearchQuery } from "../../lib/useUrlSearchQuery";
 import { getYouTubeEmbedInfo } from "../../lib/youtube";
 import type {
   ExamFacetOption,
@@ -40,11 +43,15 @@ type FilterKey =
   | "topic"
   | "difficulty";
 
+const PAGE_STEP = 10;
+
 const OLYMPIAD_LABELS: Record<string, string> = {
   mandacaru: "Mandacaru",
   canguru: "Canguru",
   obmep: "OBMEP",
   obm: "OBM",
+  cactus: "Cactus",
+  omif: "OMIF",
   oba: "OBA",
   obafog: "OBAFOG",
 };
@@ -203,11 +210,18 @@ export function ConteudoTopicPage() {
   const phaseParam = selectedPhases.join(",");
   const topicParam = selectedTopics.join(",");
   const difficultyParam = selectedDifficulties.join(",");
+  const {
+    query: searchQuery,
+    inputValue: searchInput,
+    onInputChange: handleSearchChange,
+    resetSearch,
+  } = useUrlSearchQuery(searchParams, setSearchParams);
 
   const [items, setItems] = useState<ExamQuestionTagItem[]>([]);
   const [totalCount, setTotalCount] = useState<number>(0);
   const [facets, setFacets] = useState<ExamQuestionFacets>(EMPTY_FACETS);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [loadingMore, setLoadingMore] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
@@ -215,15 +229,21 @@ export function ConteudoTopicPage() {
 
     let cancelled = false;
     setStatus("loading");
+    setLoadingMore(false);
     setErrorMessage("");
 
-    const params: Record<string, string> = { area: "matematica" };
+    const params: Record<string, string> = {
+      area: "matematica",
+      limit: String(PAGE_STEP),
+      skip: "0",
+    };
     if (topicParam) params.topic = topicParam;
     if (olympiadParam) params.olympiad = olympiadParam;
     if (yearParam) params.year = yearParam;
     if (levelParam) params.level = levelParam;
     if (phaseParam) params.phase = phaseParam;
     if (difficultyParam) params.difficulty = difficultyParam;
+    if (searchQuery) params.q = searchQuery;
 
     api
       .getExamQuestions(params)
@@ -269,7 +289,43 @@ export function ConteudoTopicPage() {
     levelParam,
     phaseParam,
     difficultyParam,
+    searchQuery,
   ]);
+
+  async function handleLoadMore() {
+    if (!topicMeta || loadingMore || items.length >= totalCount) return;
+    setLoadingMore(true);
+    try {
+      const params: Record<string, string> = {
+        area: "matematica",
+        limit: String(PAGE_STEP),
+        skip: String(items.length),
+      };
+      if (topicParam) params.topic = topicParam;
+      if (olympiadParam) params.olympiad = olympiadParam;
+      if (yearParam) params.year = yearParam;
+      if (levelParam) params.level = levelParam;
+      if (phaseParam) params.phase = phaseParam;
+      if (difficultyParam) params.difficulty = difficultyParam;
+      if (searchQuery) params.q = searchQuery;
+
+      const res = await api.getExamQuestions(params);
+      setItems((prev) => {
+        const seen = new Set(prev.map((x) => x._id));
+        const appended = res.items.filter((x) => !seen.has(x._id));
+        return [...prev, ...appended];
+      });
+      setTotalCount(res.total);
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error
+          ? err.message
+          : "Não foi possível carregar mais questões."
+      );
+    } finally {
+      setLoadingMore(false);
+    }
+  }
 
   useEffect(() => {
     if (!topicMeta) return;
@@ -341,6 +397,7 @@ export function ConteudoTopicPage() {
   }
 
   function clearFilters() {
+    resetSearch();
     setSearchParams({}, { replace: true });
   }
 
@@ -354,7 +411,8 @@ export function ConteudoTopicPage() {
       selectedLevels.length ||
       selectedPhases.length ||
       selectedDifficulties.length ||
-      extraTopicFilter
+      extraTopicFilter ||
+      searchQuery
   );
 
   const facetGroups = useMemo(() => {
@@ -577,6 +635,15 @@ export function ConteudoTopicPage() {
         role="region"
         aria-label="Filtros multifacetados de questões"
       >
+        <ListSearchBar
+          id="topic-questions-search"
+          label="Pesquisar questões"
+          placeholder="Pesquisar por tema, olimpíada, ano, nível ou nº da questão (ex: OMIF 2026 Q03, Cactus)..."
+          value={searchInput}
+          onChange={handleSearchChange}
+          ariaLabel="Pesquisar questões mapeadas"
+        />
+
         <div className="editorial-filter-bar cols-6">
           {facetGroups.map((group) => {
             const selected = selectedByKey[group.key];
@@ -777,7 +844,11 @@ export function ConteudoTopicPage() {
                       className="btn-exam-secondary"
                     >
                       <LuLightbulb className="inline-icon" aria-hidden="true" />
-                      <span>Resolução (PDF)</span>
+                      <span>
+                        {/youtu\.?be/i.test(item.solutionUrl)
+                          ? "Resolução (Vídeo)"
+                          : "Resolução (PDF)"}
+                      </span>
                     </a>
                   )}
 
@@ -791,6 +862,18 @@ export function ConteudoTopicPage() {
               </li>
             ))}
           </ul>
+
+          <LoadMoreFooter
+            shownCount={items.length}
+            totalCount={totalCount}
+            itemLabelSingular="questão mapeada"
+            itemLabelPlural="questões mapeadas"
+            step={PAGE_STEP}
+            loading={loadingMore}
+            onLoadMore={() => {
+              void handleLoadMore();
+            }}
+          />
         </div>
       )}
 

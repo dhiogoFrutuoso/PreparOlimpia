@@ -70,6 +70,7 @@ function buildQuestionsResponse(urlString: string) {
   const topic = url.searchParams.get("topic") || "";
   const level = url.searchParams.get("level") || "";
   const difficulty = (url.searchParams.get("difficulty") || "").toLowerCase();
+  const qParam = (url.searchParams.get("q") || "").trim().toLowerCase();
   const page = Number(url.searchParams.get("page") || "1");
   const pageSize = 2;
 
@@ -78,6 +79,10 @@ function buildQuestionsResponse(urlString: string) {
     if (topic && q.topic !== topic) return false;
     if (level && q.level !== level) return false;
     if (difficulty && q.difficulty !== difficulty) return false;
+    if (qParam) {
+      const hay = `${q.title} ${q.statement} ${q.olympiad} ${q.level} ${q.topic} ${q.difficulty}`.toLowerCase();
+      if (!hay.includes(qParam)) return false;
+    }
     return true;
   });
 
@@ -91,6 +96,7 @@ function buildQuestionsResponse(urlString: string) {
     page,
     limit: pageSize,
     totalPages,
+    hasMore: start + items.length < filtered.length,
     filters: {
       olympiads: ["canguru", "obm", "obmep"],
       topics: ["algebra", "geometria", "teoria-dos-numeros"],
@@ -172,11 +178,12 @@ test.describe("Resolução interativa de questões (Etapa 4)", () => {
       page.locator('[data-question-id="q-alg-01"]').getByRole("status")
     ).toContainText("Resposta correta!");
 
-    // Paginação para a página 2 (questão dissertativa)
-    await page.getByRole("button", { name: "Próxima" }).click();
-    await expect(page).toHaveURL(/page=2/);
+    // Carregamento incremental via "Ver mais" (questão dissertativa)
+    await page.getByRole("button", { name: /Ver mais/i }).click();
     const essayCard = page.locator('[data-question-id="q-dis-03"]');
     await expect(essayCard).toBeVisible();
+    // Questão anterior continua visível após carregar mais
+    await expect(page.locator('[data-question-id="q-alg-01"]')).toBeVisible();
 
     // Preencher rascunho, revelar solução e registrar autoavaliação
     await essayCard.locator("textarea").fill("Soma de 2k-1 e 2k+1 dá 4k.");

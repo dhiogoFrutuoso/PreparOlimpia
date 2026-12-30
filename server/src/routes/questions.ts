@@ -7,6 +7,11 @@ import {
   sanitizeQuestionPayload,
   updateQuestionSchema,
 } from "../lib/questionSchemas.js";
+import {
+  buildAccentInsensitiveRegex,
+  sanitizeSearchQuery,
+  tokenizeSearchQuery,
+} from "../lib/searchHelpers.js";
 import { sanitizeText } from "../lib/security.js";
 import {
   findSeedQuestionById,
@@ -56,6 +61,7 @@ questionsRouter.get("/", async (req, res) => {
   let subtopicParam: string | undefined;
   let competencyParam: string | undefined;
   let difficultyParam: string | undefined;
+  const searchQuery = sanitizeSearchQuery(req.query.q);
 
   if (typeof req.query.olympiad === "string" && req.query.olympiad.trim()) {
     const olympiad = req.query.olympiad.trim().toLowerCase();
@@ -92,6 +98,32 @@ questionsRouter.get("/", async (req, res) => {
     difficultyParam = difficulty;
   }
 
+  if (searchQuery) {
+    const tokens = tokenizeSearchQuery(searchQuery);
+    const andClauses: Record<string, unknown>[] = [];
+    for (const token of tokens) {
+      const regex = buildAccentInsensitiveRegex(token);
+      const tokenOr: Record<string, unknown>[] = [
+        { title: regex },
+        { statement: regex },
+        { olympiad: regex },
+        { level: regex },
+        { topic: regex },
+        { subtopic: regex },
+        { competency: regex },
+        { difficulty: regex },
+        { sourceNote: regex },
+      ];
+      if (token === "media") {
+        tokenOr.push({ difficulty: "medio" });
+      }
+      andClauses.push({ $or: tokenOr });
+    }
+    if (andClauses.length > 0) {
+      filter.$and = andClauses;
+    }
+  }
+
   const page = parsePositiveInt(req.query.page, 1, 1, 10000);
   if (page === null) {
     res.status(400).json({ error: "Parâmetro de página inválido." });
@@ -113,6 +145,7 @@ questionsRouter.get("/", async (req, res) => {
         subtopic: subtopicParam,
         competency: competencyParam,
         difficulty: difficultyParam,
+        q: searchQuery || undefined,
         page,
         limit,
       })
@@ -155,6 +188,7 @@ questionsRouter.get("/", async (req, res) => {
     page,
     limit,
     totalPages,
+    hasMore: skip + items.length < total,
     filters: {
       olympiads: sortPt(olympiads),
       topics: sortPt(topics),

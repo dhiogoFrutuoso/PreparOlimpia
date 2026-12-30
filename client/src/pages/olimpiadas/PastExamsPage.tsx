@@ -9,9 +9,14 @@ import {
   LuLightbulb,
 } from "react-icons/lu";
 import { Link, useParams, useSearchParams } from "react-router-dom";
+import { ListSearchBar } from "../../components/common/ListSearchBar";
+import { LoadMoreFooter } from "../../components/common/LoadMoreFooter";
 import { Breadcrumb } from "../../components/layout/Breadcrumb";
 import { api } from "../../lib/api";
+import { useUrlSearchQuery } from "../../lib/useUrlSearchQuery";
 import type { PastExamItem, PastExamOlympiadSlug } from "../../types";
+
+const PAGE_STEP = 10;
 
 interface OlympiadMeta {
   title: string;
@@ -62,7 +67,7 @@ const OLYMPIAD_META: Record<PastExamOlympiadSlug, OlympiadMeta> = {
     title: "OMIF — Olimpíada de Matemática das Instituições Federais",
     shortTitle: "OMIF",
     guideTo: "/olimpiadas/omif",
-    officialPortalUrl: "https://omif.com.br/materiais-estudo",
+    officialPortalUrl: "https://omif.com.br/estudo",
     officialPortalLabel: "Acervo oficial da OMIF",
   },
   oba: {
@@ -94,13 +99,24 @@ export function PastExamsPage() {
   const yearFilter = searchParams.get("year") || "";
   const levelFilter = searchParams.get("level") || "";
   const phaseFilter = searchParams.get("phase") || "";
+  const {
+    query: searchQuery,
+    inputValue: searchInput,
+    onInputChange: handleSearchChange,
+    resetSearch,
+  } = useUrlSearchQuery(searchParams, setSearchParams);
 
   const [items, setItems] = useState<PastExamItem[]>([]);
+  const [visibleCount, setVisibleCount] = useState(PAGE_STEP);
   const [availableYears, setAvailableYears] = useState<number[]>([]);
   const [availableLevels, setAvailableLevels] = useState<string[]>([]);
   const [availablePhases, setAvailablePhases] = useState<string[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [errorMessage, setErrorMessage] = useState("");
+
+  useEffect(() => {
+    setVisibleCount(PAGE_STEP);
+  }, [validSlug, yearFilter, levelFilter, phaseFilter, searchQuery]);
 
   useEffect(() => {
     if (!validSlug) return;
@@ -113,6 +129,7 @@ export function PastExamsPage() {
     if (yearFilter) params.year = yearFilter;
     if (levelFilter) params.level = levelFilter;
     if (phaseFilter) params.phase = phaseFilter;
+    if (searchQuery) params.q = searchQuery;
 
     api
       .getOlympiadExams(validSlug, params)
@@ -137,17 +154,22 @@ export function PastExamsPage() {
     return () => {
       cancelled = true;
     };
-  }, [validSlug, yearFilter, levelFilter, phaseFilter]);
+  }, [validSlug, yearFilter, levelFilter, phaseFilter, searchQuery]);
+
+  const visibleItems = useMemo(
+    () => items.slice(0, visibleCount),
+    [items, visibleCount]
+  );
 
   const groupedByYear = useMemo(() => {
     const groups = new Map<number, PastExamItem[]>();
-    for (const exam of items) {
+    for (const exam of visibleItems) {
       const list = groups.get(exam.year) || [];
       list.push(exam);
       groups.set(exam.year, list);
     }
     return Array.from(groups.entries()).sort((a, b) => b[0] - a[0]);
-  }, [items]);
+  }, [visibleItems]);
 
   function updateFilter(key: "year" | "level" | "phase", value: string) {
     const next = new URLSearchParams(searchParams);
@@ -160,10 +182,11 @@ export function PastExamsPage() {
   }
 
   function clearFilters() {
+    resetSearch();
     setSearchParams({}, { replace: true });
   }
 
-  const hasFilters = Boolean(yearFilter || levelFilter || phaseFilter);
+  const hasFilters = Boolean(yearFilter || levelFilter || phaseFilter || searchQuery);
 
   if (!validSlug || !meta) {
     return (
@@ -223,6 +246,15 @@ export function PastExamsPage() {
           <LuExternalLink className="inline-icon" aria-hidden="true" />
         </a>
       </header>
+
+      <ListSearchBar
+        id="past-exams-search"
+        label="Pesquisar provas e edições"
+        placeholder={`Pesquisar por ano, edição, fase ou nível da ${meta.shortTitle} (ex: 2025, 2ª Fase, Nível 2)...`}
+        value={searchInput}
+        onChange={handleSearchChange}
+        ariaLabel={`Pesquisar provas antigas da ${meta.shortTitle}`}
+      />
 
       <div className="editorial-filter-bar" role="region" aria-label="Filtros de provas">
         <div className="form-field">
@@ -346,6 +378,11 @@ export function PastExamsPage() {
 
       {status === "ready" && groupedByYear.length > 0 && (
         <div className="exam-years-list">
+          <p className="results-summary tabular-num">
+            {items.length > visibleItems.length
+              ? `Mostrando ${visibleItems.length} de ${items.length} provas oficiais`
+              : `${items.length} ${items.length === 1 ? "prova oficial" : "provas oficiais"}`}
+          </p>
           {groupedByYear.map(([year, exams]) => {
             const edition = exams.find((e) => e.edition)?.edition;
             return (
@@ -415,7 +452,11 @@ export function PastExamsPage() {
                             className="btn-exam-secondary"
                           >
                             <LuLightbulb className="inline-icon" aria-hidden="true" />
-                            <span>Resolução (PDF)</span>
+                            <span>
+                              {/youtu\.?be/i.test(exam.solutionUrl)
+                                ? "Resolução (Vídeo)"
+                                : "Resolução (PDF)"}
+                            </span>
                           </a>
                         )}
 
@@ -437,6 +478,15 @@ export function PastExamsPage() {
               </section>
             );
           })}
+
+          <LoadMoreFooter
+            shownCount={visibleItems.length}
+            totalCount={items.length}
+            itemLabelSingular="prova oficial"
+            itemLabelPlural="provas oficiais"
+            step={PAGE_STEP}
+            onLoadMore={() => setVisibleCount((prev) => prev + PAGE_STEP)}
+          />
         </div>
       )}
 

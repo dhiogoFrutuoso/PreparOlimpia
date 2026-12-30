@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import type { AddressInfo } from "node:net";
 import { after, before, beforeEach, describe, it } from "node:test";
 import jwt from "jsonwebtoken";
@@ -527,6 +529,63 @@ describe("/api/exam-questions filters, summary, and validation", () => {
     const summary = (await summaryRes.json()) as { counts: Record<string, number>; total: number };
     assert.equal(summary.counts["astronomia-base"], 3);
     assert.equal(summary.total, 3);
+  });
+
+  it("supports default limit=10, skip, hasMore and q search on /api/exam-questions", async () => {
+    const res = await api("/api/exam-questions?q=OMIF%202026%20Q03&skip=10");
+    assert.equal(res.status, 200);
+    const body = (await res.json()) as {
+      limit: number;
+      skip: number;
+      hasMore: boolean;
+      items: unknown[];
+    };
+    assert.equal(body.limit, 10);
+    assert.equal(body.skip, 10);
+    assert.equal(typeof body.hasMore, "boolean");
+    assert.equal(lastExamTagLimit, 10);
+    assert.equal(lastQuestionSkip, 10);
+    const serialized = JSON.stringify(lastExamTagFindFilter);
+    assert.equal(serialized.includes("2026"), true);
+    assert.equal(serialized.includes("questionNumber"), true);
+  });
+
+  it("contains complete verified OMIF and Cactus exams and question tags in seeds", () => {
+    const examsPath = path.resolve("src/data/seeds/pastExams.json");
+    const tagsPath = path.resolve("src/data/seeds/questionTags.json");
+    const exams = JSON.parse(fs.readFileSync(examsPath, "utf8")) as Array<{
+      olympiad: string;
+      year: number;
+      phase: string;
+      level: string;
+      examPdfUrl: string;
+    }>;
+    const tags = JSON.parse(fs.readFileSync(tagsPath, "utf8")) as Array<{
+      olympiad: string;
+      year: number;
+      phase: string;
+      level: string;
+      questionNumber: number;
+      topic: string;
+    }>;
+
+    const omifExams = exams.filter((e) => e.olympiad === "omif");
+    const cactusExams = exams.filter((e) => e.olympiad === "cactus");
+    assert.ok(omifExams.length >= 25, `Esperado >= 25 provas OMIF, obteve ${omifExams.length}`);
+    assert.ok(cactusExams.length >= 12, `Esperado >= 12 provas Cactus, obteve ${cactusExams.length}`);
+
+    const omifTags = tags.filter((t) => t.olympiad === "omif");
+    const cactusTags = tags.filter((t) => t.olympiad === "cactus");
+    assert.ok(omifTags.length >= 230, `Esperado >= 230 questões OMIF, obteve ${omifTags.length}`);
+    assert.ok(cactusTags.length >= 70, `Esperado >= 70 questões Cactus, obteve ${cactusTags.length}`);
+
+    // Garante unicidade na chave composta (olympiad, year, phase, level, questionNumber)
+    const keys = new Set<string>();
+    for (const t of tags) {
+      const key = `${t.olympiad}|${t.year}|${t.phase}|${t.level}|${t.questionNumber}`;
+      assert.equal(keys.has(key), false, `Chave duplicada em questionTags.json: ${key}`);
+      keys.add(key);
+    }
   });
 
   it("rejects non-http(s) URLs on POST /api/exam-questions", async () => {

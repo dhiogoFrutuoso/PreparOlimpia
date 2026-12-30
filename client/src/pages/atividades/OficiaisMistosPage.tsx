@@ -9,9 +9,12 @@ import {
   LuX,
 } from "react-icons/lu";
 import { Link, useSearchParams } from "react-router-dom";
+import { ListSearchBar } from "../../components/common/ListSearchBar";
+import { LoadMoreFooter } from "../../components/common/LoadMoreFooter";
 import { Breadcrumb } from "../../components/layout/Breadcrumb";
 import { MATEMATICA_TOPICOS } from "../../config/navigation";
 import { api } from "../../lib/api";
+import { useUrlSearchQuery } from "../../lib/useUrlSearchQuery";
 import type {
   ExamFacetOption,
   ExamQuestionFacets,
@@ -26,6 +29,8 @@ type FilterKey =
   | "phase"
   | "topic"
   | "difficulty";
+
+const PAGE_STEP = 10;
 
 const OLYMPIAD_LABELS: Record<string, string> = {
   mandacaru: "Mandacaru",
@@ -162,25 +167,38 @@ export function OficiaisMistosPage() {
   const phaseParam = selectedPhases.join(",");
   const topicParam = selectedTopics.join(",");
   const difficultyParam = selectedDifficulties.join(",");
+  const {
+    query: searchQuery,
+    inputValue: searchInput,
+    onInputChange: handleSearchChange,
+    resetSearch,
+  } = useUrlSearchQuery(searchParams, setSearchParams);
 
   const [items, setItems] = useState<ExamQuestionTagItem[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [facets, setFacets] = useState<ExamQuestionFacets>(EMPTY_FACETS);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [loadingMore, setLoadingMore] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
     let cancelled = false;
     setStatus("loading");
+    setLoadingMore(false);
     setErrorMessage("");
 
-    const params: Record<string, string> = { area: "matematica", limit: "120" };
+    const params: Record<string, string> = {
+      area: "matematica",
+      limit: String(PAGE_STEP),
+      skip: "0",
+    };
     if (olympiadParam) params.olympiad = olympiadParam;
     if (yearParam) params.year = yearParam;
     if (levelParam) params.level = levelParam;
     if (phaseParam) params.phase = phaseParam;
     if (topicParam) params.topic = topicParam;
     if (difficultyParam) params.difficulty = difficultyParam;
+    if (searchQuery) params.q = searchQuery;
 
     api
       .getExamQuestions(params)
@@ -206,7 +224,50 @@ export function OficiaisMistosPage() {
     return () => {
       cancelled = true;
     };
-  }, [olympiadParam, yearParam, levelParam, phaseParam, topicParam, difficultyParam]);
+  }, [
+    olympiadParam,
+    yearParam,
+    levelParam,
+    phaseParam,
+    topicParam,
+    difficultyParam,
+    searchQuery,
+  ]);
+
+  async function handleLoadMore() {
+    if (loadingMore || items.length >= totalCount) return;
+    setLoadingMore(true);
+    try {
+      const params: Record<string, string> = {
+        area: "matematica",
+        limit: String(PAGE_STEP),
+        skip: String(items.length),
+      };
+      if (olympiadParam) params.olympiad = olympiadParam;
+      if (yearParam) params.year = yearParam;
+      if (levelParam) params.level = levelParam;
+      if (phaseParam) params.phase = phaseParam;
+      if (topicParam) params.topic = topicParam;
+      if (difficultyParam) params.difficulty = difficultyParam;
+      if (searchQuery) params.q = searchQuery;
+
+      const res = await api.getExamQuestions(params);
+      setItems((prev) => {
+        const seen = new Set(prev.map((x) => x._id));
+        const appended = res.items.filter((x) => !seen.has(x._id));
+        return [...prev, ...appended];
+      });
+      setTotalCount(res.total);
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error
+          ? err.message
+          : "Não foi possível carregar mais questões oficiais."
+      );
+    } finally {
+      setLoadingMore(false);
+    }
+  }
 
   function addFilterValue(key: FilterKey, value: string) {
     if (!value) return;
@@ -229,6 +290,7 @@ export function OficiaisMistosPage() {
   }
 
   function clearFilters() {
+    resetSearch();
     setSearchParams({}, { replace: true });
   }
 
@@ -238,7 +300,8 @@ export function OficiaisMistosPage() {
       selectedLevels.length ||
       selectedPhases.length ||
       selectedTopics.length ||
-      selectedDifficulties.length
+      selectedDifficulties.length ||
+      searchQuery
   );
 
   const facetGroups = useMemo(() => {
@@ -368,6 +431,15 @@ export function OficiaisMistosPage() {
         role="region"
         aria-label="Filtros de questões oficiais mistas"
       >
+        <ListSearchBar
+          id="oficiais-mistos-search"
+          label="Pesquisar questões oficiais"
+          placeholder="Pesquisar por tema, olimpíada, ano, nível ou nº da questão (ex: Cactus 2023 Q05, OMIF)..."
+          value={searchInput}
+          onChange={handleSearchChange}
+          ariaLabel="Pesquisar questões oficiais mistas"
+        />
+
         <div className="editorial-filter-bar cols-6">
           {facetGroups.map((group) => {
             const selected = selectedByKey[group.key];
@@ -551,7 +623,11 @@ export function OficiaisMistosPage() {
                       className="btn-exam-secondary"
                     >
                       <LuLightbulb className="inline-icon" aria-hidden="true" />
-                      <span>Resolução (PDF)</span>
+                      <span>
+                        {/youtu\.?be/i.test(item.solutionUrl)
+                          ? "Resolução (Vídeo)"
+                          : "Resolução (PDF)"}
+                      </span>
                     </a>
                   )}
 
@@ -565,6 +641,18 @@ export function OficiaisMistosPage() {
               </li>
             ))}
           </ul>
+
+          <LoadMoreFooter
+            shownCount={items.length}
+            totalCount={totalCount}
+            itemLabelSingular="questão oficial"
+            itemLabelPlural="questões oficiais"
+            step={PAGE_STEP}
+            loading={loadingMore}
+            onLoadMore={() => {
+              void handleLoadMore();
+            }}
+          />
         </div>
       )}
 

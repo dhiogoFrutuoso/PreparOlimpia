@@ -1,5 +1,10 @@
 import { Router } from "express";
 import mongoose from "mongoose";
+import {
+  buildAccentInsensitiveRegex,
+  sanitizeSearchQuery,
+  tokenizeSearchQuery,
+} from "../lib/searchHelpers.js";
 import { sanitizeText } from "../lib/security.js";
 import {
   findSeedVideoById,
@@ -44,6 +49,7 @@ videosRouter.get("/", async (req, res) => {
   let platformParam: string | undefined;
   let formatParam: string | undefined;
   let durationParam: (typeof VIDEO_DURATION_BUCKETS)[number] | undefined;
+  const searchQuery = sanitizeSearchQuery(req.query.q);
 
   if (typeof req.query.topic === "string" && req.query.topic.trim()) {
     topicParam = sanitizeText(req.query.topic).slice(0, 80);
@@ -110,6 +116,32 @@ videosRouter.get("/", async (req, res) => {
     filter.durationMinutes = getDurationFilterClause(durationParam);
   }
 
+  if (searchQuery) {
+    const tokens = tokenizeSearchQuery(searchQuery);
+    const andClauses: Record<string, unknown>[] = [];
+    for (const token of tokens) {
+      const regex = buildAccentInsensitiveRegex(token);
+      const tokenOr: Record<string, unknown>[] = [
+        { title: regex },
+        { description: regex },
+        { author: regex },
+        { topic: regex },
+        { platform: regex },
+        { format: regex },
+        { area: regex },
+        { olympiads: regex },
+        { difficulty: regex },
+      ];
+      if (token === "media") {
+        tokenOr.push({ difficulty: "medio" });
+      }
+      andClauses.push({ $or: tokenOr });
+    }
+    if (andClauses.length > 0) {
+      filter.$and = andClauses;
+    }
+  }
+
   const page = parsePositiveInt(req.query.page, 1, 1, 1000);
   if (page === null) {
     res.status(400).json({ error: "Parâmetro de página inválido." });
@@ -132,6 +164,7 @@ videosRouter.get("/", async (req, res) => {
         platform: platformParam,
         format: formatParam,
         duration: durationParam,
+        q: searchQuery || undefined,
         page,
         limit,
       })
@@ -170,6 +203,7 @@ videosRouter.get("/", async (req, res) => {
     page,
     limit,
     totalPages,
+    hasMore: skip + items.length < total,
     filters: {
       topics: sortPt(topics),
       platforms: VIDEO_PLATFORMS.filter((p) => (platforms as unknown[]).includes(p)),
