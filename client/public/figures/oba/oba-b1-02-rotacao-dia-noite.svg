@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 240" width="420" height="240" role="img" aria-label="Ilustração espacial do Sol iluminando metade da Terra em rotação, mostrando lado diurno e lado noturno.">
+  <defs>
+    <linearGradient id="spaceBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#071026"/>
+      <stop offset="55%" stop-color="#0f1f44"/>
+      <stop offset="100%" stop-color="#172d5e"/>
+    </linearGradient>
+    <radialGradient id="sunG" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="65%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#f97316" stop-opacity="0.9"/>
+    </radialGradient>
+  </defs>
+  <rect x="0" y="0" width="420" height="240" fill="url(#spaceBg)" rx="10"/>
+  <circle cx="28" cy="24" r="1.3" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="74" cy="42" r="1" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="140" cy="18" r="1.5" fill="#f8fafc" fill-opacity="0.85"/>
+  <circle cx="210" cy="32" r="1.1" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="295" cy="22" r="1.6" fill="#f8fafc" fill-opacity="0.85"/>
+  <circle cx="362" cy="40" r="1.2" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="388" cy="92" r="1" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="42" cy="188" r="1.4" fill="#f8fafc" fill-opacity="0.85"/>
+  <circle cx="118" cy="204" r="1" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="268" cy="208" r="1.3" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="344" cy="186" r="1.5" fill="#f8fafc" fill-opacity="0.85"/>
+  <circle cx="392" cy="212" r="1.1" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="54" cy="120" r="38" fill="url(#sunG)"/>
+  <line x1="102" y1="69.6" x2="174" y2="69.6" stroke="#fef08a" stroke-width="1.8" stroke-linecap="round"/>
+  <polygon points="174,69.6 168.934,72.815 168.934,66.385" fill="#fef08a"/>
+  <line x1="102" y1="94.8" x2="174" y2="94.8" stroke="#fef08a" stroke-width="1.8" stroke-linecap="round"/>
+  <polygon points="174,94.8 168.934,98.015 168.934,91.585" fill="#fef08a"/>
+  <line x1="102" y1="120" x2="174" y2="120" stroke="#fef08a" stroke-width="1.8" stroke-linecap="round"/>
+  <polygon points="174,120 168.934,123.215 168.934,116.785" fill="#fef08a"/>
+  <line x1="102" y1="145.2" x2="174" y2="145.2" stroke="#fef08a" stroke-width="1.8" stroke-linecap="round"/>
+  <polygon points="174,145.2 168.934,148.415 168.934,141.985" fill="#fef08a"/>
+  <line x1="102" y1="170.4" x2="174" y2="170.4" stroke="#fef08a" stroke-width="1.8" stroke-linecap="round"/>
+  <polygon points="174,170.4 168.934,173.615 168.934,167.185" fill="#fef08a"/>
+  <circle cx="258" cy="120" r="56" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2.2"/>
+  <path d="M 258 64 A 56 56 0 0 0 258 176 Z" fill="#2563eb"/>
+  <path d="M 232 96 Q 246 86 254 110 Q 242 134 226 124 Z" fill="#22c55e" fill-opacity="0.85"/>
+  <line x1="258" y1="46" x2="258" y2="194" stroke="#93c5fd" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="4 3"/>
+  <text x="54" y="176" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#fef08a">Sol</text>
+  <text x="230" y="125" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc">DIA</text>
+  <text x="286" y="125" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#cbd5e1">NOITE</text>
+  <text x="258" y="40" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#93c5fd">Eixo de rotação</text>
+  <text x="358" y="120" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc">Giro: 24 h</text>
+</svg>

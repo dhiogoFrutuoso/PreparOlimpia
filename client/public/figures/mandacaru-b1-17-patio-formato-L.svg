@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 270" width="380" height="270" role="img" aria-label="Pátio em formato de L formado por um retângulo de 10 m por 8 m do qual foi removido um quadrado de 4 m por 4 m no canto superior direito">
+  <rect width="380" height="270" fill="#fffdf5"/>
+  <rect x="205" y="55" width="80" height="80" fill="#fefce8" stroke="#57534e" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <polygon points="85,55 205,55 205,135 285,135 285,215 85,215" fill="#fef9c3" stroke="#1c1917" stroke-width="2.3" stroke-linejoin="round"/>
+  <text x="71" y="139" text-anchor="end" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c1917">8 m</text>
+  <text x="185" y="239" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c1917">10 m</text>
+  <text x="245" y="45" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#57534e">4 m</text>
+  <text x="297" y="99" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#57534e">4 m</text>
+  <text x="145" y="45" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#1c1917">6 m</text>
+  <text x="297" y="179" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#1c1917">4 m</text>
+</svg>

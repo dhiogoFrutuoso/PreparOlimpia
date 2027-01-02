@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="320" height="240" role="img" aria-label="Canteiro em formato de um quarto de círculo (ângulo central de 90 graus) com raio de 8 metros">
+  <rect width="320" height="240" fill="#fffdf5"/>
+  <path d="M 95.0 188.0 L 231.0 188.0 A 136.0 136.0 0 0 0 95.0 52.0 Z" fill="#dcfce7" stroke="#15803d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="109" y1="188" x2="109" y2="174" stroke="#1c1917" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="95" y1="174" x2="109" y2="174" stroke="#1c1917" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="163" y="210" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c1917">R = 8 m</text>
+  <text x="83" y="124" text-anchor="end" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c1917">R = 8 m</text>
+  <text x="129" y="166" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#c2410c">90°</text>
+</svg>

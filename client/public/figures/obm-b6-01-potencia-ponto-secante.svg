@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 290" width="520" height="290" role="img" aria-label="Circunferência de centro O, tangente PT e secante PAB com ponto médio M da corda AB">
+  <rect width="520" height="290" fill="#ffffff"/>
+  <circle cx="340" cy="155" r="92" fill="#f8fafc" stroke="#0f2452" stroke-width="2"/>
+  <line x1="340" y1="155" x2="293.733" y2="75.4803" stroke="#1d4ed8" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="5,4"/>
+  <line x1="340" y1="155" x2="340" y2="201" stroke="#b57c00" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="4,4"/>
+  <line x1="340" y1="155" x2="260.326" y2="201" stroke="#3d527d" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="4,4"/>
+  <line x1="78" y1="201" x2="419.674" y2="201" stroke="#0f2452" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="78" y1="201" x2="293.733" y2="75.4803" stroke="#1d4ed8" stroke-width="2.3" stroke-linecap="round"/>
+  <line x1="330" y1="201" x2="330" y2="191" stroke="#b57c00" stroke-width="1.4" stroke-linecap="round"/>
+  <line x1="330" y1="191" x2="340" y2="191" stroke="#b57c00" stroke-width="1.4" stroke-linecap="round"/>
+  <line x1="298.762" y1="84.1238" x2="290.119" y2="89.1528" stroke="#1d4ed8" stroke-width="1.4" stroke-linecap="round"/>
+  <line x1="290.119" y1="89.1528" x2="285.09" y2="80.5093" stroke="#1d4ed8" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="78" cy="201" r="3.8" fill="#0f2452"/>
+  <circle cx="260.326" cy="201" r="3.8" fill="#0f2452"/>
+  <circle cx="419.674" cy="201" r="3.8" fill="#0f2452"/>
+  <circle cx="340" cy="201" r="3.8" fill="#0f2452"/>
+  <circle cx="293.733" cy="75.4803" r="3.8" fill="#0f2452"/>
+  <circle cx="340" cy="155" r="3.8" fill="#0f2452"/>
+  <text x="64" y="206" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f2452">P</text>
+  <text x="248.326" y="221" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f2452">A</text>
+  <text x="340" y="221" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#b57c00">M</text>
+  <text x="431.674" y="221" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f2452">B</text>
+  <text x="287.733" y="63.4803" text-anchor="end" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#1d4ed8">T</text>
+  <text x="352" y="149" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f2452">O</text>
+  <text x="169.163" y="220" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">8</text>
+  <text x="300.163" y="193" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#3d527d">5</text>
+  <text x="379.837" y="193" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#3d527d">5</text>
+  <text x="354" y="182" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#b57c00">d</text>
+  <text x="330.867" y="119.24" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">R = 13</text>
+  <text x="171.867" y="128.24" text-anchor="end" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d4ed8">PT</text>
+</svg>

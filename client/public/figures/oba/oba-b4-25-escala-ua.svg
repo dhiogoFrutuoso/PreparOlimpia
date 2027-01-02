@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 220" width="420" height="220" role="img" aria-label="Linha de escala em Unidades Astronômicas mostrando Sol em 0 UA, Terra em 1 UA, Júpiter em 5,2 UA, Saturno em 9,5 UA e Netuno em 30 UA.">
+  <defs>
+    <linearGradient id="spaceBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#071026"/>
+      <stop offset="55%" stop-color="#0f1f44"/>
+      <stop offset="100%" stop-color="#172d5e"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="420" height="220" fill="url(#spaceBg)" rx="10"/>
+  <circle cx="24" cy="22" r="1.3" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="88" cy="34" r="1.1" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="176" cy="20" r="1.4" fill="#f8fafc" fill-opacity="0.85"/>
+  <circle cx="272" cy="26" r="1.2" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="352" cy="20" r="1.5" fill="#f8fafc" fill-opacity="0.85"/>
+  <circle cx="390" cy="58" r="1" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="42" cy="196" r="1.3" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="306" cy="206" r="1.4" fill="#f8fafc" fill-opacity="0.85"/>
+  <circle cx="376" cy="188" r="1.2" fill="#f8fafc" fill-opacity="0.55"/>
+  <text x="210" y="28" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc">Distâncias Médias ao Sol em Unidades Astronômicas (UA)</text>
+  <line x1="44" y1="126" x2="378" y2="126" stroke="#93c5fd" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="44" cy="126" r="11" fill="#fef08a" stroke="#f8fafc" stroke-width="1.1"/>
+  <text x="44" y="106" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#f8fafc">Sol</text>
+  <text x="44" y="154" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="600" fill="#93c5fd">0 UA</text>
+  <circle cx="108" cy="126" r="6" fill="#2563eb" stroke="#f8fafc" stroke-width="1.1"/>
+  <text x="108" y="106" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#f8fafc">Terra</text>
+  <text x="108" y="154" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="600" fill="#93c5fd">1 UA</text>
+  <circle cx="184" cy="126" r="9" fill="#f59e0b" stroke="#f8fafc" stroke-width="1.1"/>
+  <text x="184" y="106" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#f8fafc">Júpiter</text>
+  <text x="184" y="154" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="600" fill="#93c5fd">5,2 UA</text>
+  <circle cx="264" cy="126" r="8" fill="#f59e0b" stroke="#f8fafc" stroke-width="1.1"/>
+  <text x="264" y="106" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#f8fafc">Saturno</text>
+  <text x="264" y="154" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="600" fill="#93c5fd">9,5 UA</text>
+  <circle cx="368" cy="126" r="7" fill="#38bdf8" stroke="#f8fafc" stroke-width="1.1"/>
+  <text x="368" y="106" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#f8fafc">Netuno</text>
+  <text x="368" y="154" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="600" fill="#93c5fd">30 UA</text>
+  <text x="210" y="192" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="600" fill="#cbd5e1">1 UA ≈ 150 milhões de km (tempo-luz ≈ 8,33 min)</text>
+</svg>

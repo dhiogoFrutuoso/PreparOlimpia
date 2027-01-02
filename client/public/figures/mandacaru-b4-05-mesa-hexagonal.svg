@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 240" width="340" height="240" role="img" aria-label="Tampo de mesa em formato de hexágono regular com seis lados iguais medindo 30 centímetros cada">
+  <rect width="340" height="240" fill="#fffdf5"/>
+  <polygon points="248,118 209,185.55 131,185.55 92,118 131,50.45 209,50.45" fill="#ffedd5" stroke="#c2410c" stroke-width="2.6" stroke-linejoin="round"/>
+  <text x="170" y="123" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c1917">6 lados iguais</text>
+  <text x="170" y="30" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#dc2626">30 cm</text>
+  <text x="170" y="220" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#1c1917">Tampo hexagonal (lado = 30 cm)</text>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 250" width="420" height="250" role="img" aria-label="Plano cartesiano com parábola y = -x^2 + 4x + 5, vértice C(2,9), raiz A(-1,0) e ponto D(8,0), destacando o triângulo ACD.">
+  <rect width="420" height="250" fill="#f8fafc"/>
+  <line x1="28" y1="200.727" x2="396" y2="200.727" stroke="#475569" stroke-width="1.6" stroke-linecap="round"/>
+  <polygon points="396,200.727 390.09,204.478 390.09,196.976" fill="#475569"/>
+  <line x1="102.727" y1="232" x2="102.727" y2="18" stroke="#475569" stroke-width="1.6" stroke-linecap="round"/>
+  <polygon points="102.727,18 106.478,23.9103 98.9765,23.9103" fill="#475569"/>
+  <text x="398" y="216.727" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#475569">x</text>
+  <text x="90.7273" y="22" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#475569">y</text>
+  <polygon points="71.3636,200.727 165.455,45.2727 353.636,200.727" fill="#fef3c7" stroke="#d97706" stroke-width="1.8" stroke-linejoin="round" fill-opacity="0.65"/>
+  <polyline points="65.0909,222.145 68.2273,211.264 71.3636,200.727 74.5,190.536 77.6364,180.691 80.7727,171.191 83.9091,162.036 87.0455,153.227 90.1818,144.764 93.3182,136.645 96.4545,128.873 99.5909,121.445 102.727,114.364 105.864,107.627 109,101.236 112.136,95.1909 115.273,89.4909 118.409,84.1364 121.545,79.1273 124.682,74.4636 127.818,70.1455 130.955,66.1727 134.091,62.5455 137.227,59.2636 140.364,56.3273 143.5,53.7364 146.636,51.4909 149.773,49.5909 152.909,48.0364 156.045,46.8273 159.182,45.9636 162.318,45.4455 165.455,45.2727 168.591,45.4455 171.727,45.9636 174.864,46.8273 178,48.0364 181.136,49.5909 184.273,51.4909 187.409,53.7364 190.545,56.3273 193.682,59.2636 196.818,62.5455 199.955,66.1727 203.091,70.1455 206.227,74.4636 209.364,79.1273 212.5,84.1364 215.636,89.4909 218.773,95.1909 221.909,101.236 225.045,107.627 228.182,114.364 231.318,121.445 234.455,128.873 237.591,136.645 240.727,144.764 243.864,153.227 247,162.036 250.136,171.191 253.273,180.691 256.409,190.536 259.545,200.727 262.682,211.264 265.818,222.145" fill="none" stroke="#1d4ed8" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="165.455" y1="45.2727" x2="353.636" y2="200.727" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 3"/>
+  <circle cx="71.3636" cy="200.727" r="3.5" fill="#0f2452" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="259.545" cy="200.727" r="3.5" fill="#0f2452" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="165.455" cy="45.2727" r="3.5" fill="#0f2452" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="353.636" cy="200.727" r="3.5" fill="#0f2452" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="63.3636" y="218.727" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">A(-1,0)</text>
+  <text x="259.545" y="218.727" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#334155">B(5,0)</text>
+  <text x="205.455" y="39.2727" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">C(2,9)</text>
+  <text x="347.636" y="218.727" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">D(8,0)</text>
+</svg>

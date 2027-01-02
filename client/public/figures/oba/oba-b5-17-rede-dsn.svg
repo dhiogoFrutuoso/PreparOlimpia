@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" width="400" height="240" role="img" aria-label="Terra vista do polo com três estações de antenas parabólicas espaçadas em 120 graus de longitude para cobertura contínua.">
+  <defs>
+    <linearGradient id="spaceBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#071026"/>
+      <stop offset="55%" stop-color="#0f1f44"/>
+      <stop offset="100%" stop-color="#172d5e"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="400" height="240" fill="url(#spaceBg)" rx="10"/>
+  <circle cx="24" cy="22" r="1.2" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="88" cy="36" r="1.4" fill="#f8fafc" fill-opacity="0.85"/>
+  <circle cx="172" cy="20" r="1.1" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="268" cy="26" r="1.5" fill="#f8fafc" fill-opacity="0.85"/>
+  <circle cx="352" cy="22" r="1.2" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="42" cy="198" r="1.3" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="144" cy="212" r="1.1" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="306" cy="208" r="1.4" fill="#f8fafc" fill-opacity="0.85"/>
+  <circle cx="376" cy="190" r="1.2" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="200" cy="140" r="46" fill="#2563eb" stroke="#60a5fa" stroke-width="2"/>
+  <circle cx="200" cy="140" r="4" fill="#fef08a"/>
+  <line x1="200" y1="140" x2="200" y2="94" stroke="#93c5fd" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="3 2"/>
+  <line x1="200" y1="94" x2="200" y2="66" stroke="#fef08a" stroke-width="1.8" stroke-linecap="round"/>
+  <polygon points="200,66 203.215,71.066 196.785,71.066" fill="#fef08a"/>
+  <circle cx="200" cy="94" r="5" fill="#f59e0b" stroke="#f8fafc" stroke-width="1.1"/>
+  <text x="258" y="70" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#f8fafc">Espanha (Madri)</text>
+  <line x1="200" y1="140" x2="160.163" y2="163" stroke="#93c5fd" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="3 2"/>
+  <line x1="160.163" y1="163" x2="135.914" y2="177" stroke="#fef08a" stroke-width="1.8" stroke-linecap="round"/>
+  <polygon points="135.914,177 138.694,171.683 141.909,177.251" fill="#fef08a"/>
+  <circle cx="160.163" cy="163" r="5" fill="#f59e0b" stroke="#f8fafc" stroke-width="1.1"/>
+  <text x="103.914" y="199" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#f8fafc">Califórnia (EUA)</text>
+  <line x1="200" y1="140" x2="239.837" y2="163" stroke="#93c5fd" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="3 2"/>
+  <line x1="239.837" y1="163" x2="264.086" y2="177" stroke="#fef08a" stroke-width="1.8" stroke-linecap="round"/>
+  <polygon points="264.086,177 258.091,177.251 261.306,171.683" fill="#fef08a"/>
+  <circle cx="239.837" cy="163" r="5" fill="#f59e0b" stroke="#f8fafc" stroke-width="1.1"/>
+  <text x="296.086" y="199" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#f8fafc">Austrália (Camberra)</text>
+  <text x="200" y="26" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#fef08a">Rede de Espaço Profundo: 3 estações a 120°</text>
+  <text x="200" y="156" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#f8fafc">120°</text>
+</svg>

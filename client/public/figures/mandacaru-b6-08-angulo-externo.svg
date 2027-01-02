@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 220" width="390" height="220" role="img" aria-label="Triângulo com dois ângulos internos medindo 48 graus e 67 graus, e base prolongada à direita exibindo o ângulo externo desconhecido e">
+  <rect width="390" height="220" fill="#fffdf5"/>
+  <polygon points="64,174 242,174 176,52" fill="#fef9c3" stroke="#1c1917" stroke-width="2.3" stroke-linejoin="round"/>
+  <line x1="242" y1="174" x2="336" y2="174" stroke="#c2410c" stroke-width="2.6" stroke-linecap="round"/>
+  <text x="98" y="164" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#15803d">48°</text>
+  <text x="172" y="86" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#15803d">67°</text>
+  <text x="276" y="160" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#dc2626">e = ?</text>
+  <text x="195" y="202" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#57534e">Base prolongada em linha reta</text>
+</svg>

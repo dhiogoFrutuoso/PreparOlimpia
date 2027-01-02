@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 270" width="460" height="270" role="img" aria-label="Triângulo ABC com cevianas AD, BE e CF concorrentes em P">
+  <rect width="460" height="270" fill="#ffffff"/>
+  <polygon points="215,36 78,226 382,226" fill="#f8fafc" stroke="#0f2452" stroke-width="2.2" stroke-linejoin="round"/>
+  <line x1="215" y1="36" x2="287" y2="226" stroke="#1d4ed8" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="78" y1="226" x2="337.467" y2="175.333" stroke="#1d4ed8" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="382" y1="226" x2="138.889" y2="141.556" stroke="#1d4ed8" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="215" cy="36" r="3.6" fill="#0f2452"/>
+  <text x="215" y="26" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">A</text>
+  <circle cx="78" cy="226" r="3.6" fill="#0f2452"/>
+  <text x="64" y="240" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">B</text>
+  <circle cx="382" cy="226" r="3.6" fill="#0f2452"/>
+  <text x="396" y="240" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">C</text>
+  <circle cx="287" cy="226" r="3.6" fill="#0f2452"/>
+  <text x="287" y="244" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">D</text>
+  <circle cx="337.467" cy="175.333" r="3.6" fill="#0f2452"/>
+  <text x="351.467" y="171.333" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">E</text>
+  <circle cx="138.889" cy="141.556" r="3.6" fill="#0f2452"/>
+  <text x="124.889" y="137.556" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">F</text>
+  <circle cx="272.6" cy="188" r="3.6" fill="#b57c00"/>
+  <text x="282.6" y="178" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">P</text>
+</svg>

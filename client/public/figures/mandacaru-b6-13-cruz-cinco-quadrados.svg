@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 260" width="320" height="260" role="img" aria-label="Figura em cruz simétrica formada por cinco quadrados iguais de 4 cm de lado, um no centro e quatro acoplados em cada borda">
+  <rect width="320" height="260" fill="#fffdf5"/>
+  <rect x="133" y="95" width="54" height="54" fill="#ffedd5" stroke="#c2410c" stroke-width="2.4"/>
+  <rect x="79" y="95" width="54" height="54" fill="#ffedd5" stroke="#c2410c" stroke-width="2.4"/>
+  <rect x="187" y="95" width="54" height="54" fill="#ffedd5" stroke="#c2410c" stroke-width="2.4"/>
+  <rect x="133" y="41" width="54" height="54" fill="#ffedd5" stroke="#c2410c" stroke-width="2.4"/>
+  <rect x="133" y="149" width="54" height="54" fill="#ffedd5" stroke="#c2410c" stroke-width="2.4"/>
+  <text x="160" y="31" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#dc2626">4 cm</text>
+  <text x="253" y="126" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#dc2626">4 cm</text>
+  <text x="160" y="242" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#1c1917">5 quadrados congruentes de 4 cm</text>
+</svg>

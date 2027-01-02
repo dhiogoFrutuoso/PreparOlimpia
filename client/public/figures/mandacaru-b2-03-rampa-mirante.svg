@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 230" width="380" height="230" role="img" aria-label="Rampa inclinada de 14 metros formando ângulo de 30 graus com o solo horizontal, com altura vertical desconhecida h no lado direito">
+  <rect width="380" height="230" fill="#fffdf5"/>
+  <polygon points="62,184 282,184 282,57" fill="#fef9c3" stroke="#1c1917" stroke-width="2.3" stroke-linejoin="round"/>
+  <line x1="62" y1="184" x2="282" y2="57" stroke="#c2410c" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="269" y1="184" x2="269" y2="171" stroke="#1c1917" stroke-width="1.4" stroke-linecap="round"/>
+  <line x1="282" y1="171" x2="269" y2="171" stroke="#1c1917" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M 98.0 184.0 A 36.0 36.0 0 0 0 93.2 166.0" fill="none" stroke="#c2410c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="116" y="174" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#c2410c">30°</text>
+  <text x="158" y="106.5" text-anchor="end" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#c2410c">rampa = 14 m</text>
+  <text x="296" y="124.5" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#dc2626">h = ?</text>
+  <text x="172" y="208" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#57534e">solo horizontal</text>
+</svg>

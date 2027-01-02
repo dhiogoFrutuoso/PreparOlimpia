@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 240" width="380" height="240" role="img" aria-label="Losango ABCD com diagonais perpendiculares AC = 24 cm e BD = 10 cm se cruzando em O, com a altura OH traçada perpendicularmente ao lado AB">
+  <rect width="380" height="240" fill="#ffffff"/>
+  <polygon points="58,118 190,63 322,118 190,173" fill="#e0e7ff" stroke="#0f2452" stroke-width="2.2" stroke-linejoin="round" fill-opacity="0.55"/>
+  <line x1="58" y1="118" x2="322" y2="118" stroke="#3d527d" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="5,4"/>
+  <line x1="190" y1="63" x2="190" y2="173" stroke="#3d527d" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="5,4"/>
+  <line x1="190" y1="118" x2="170.473" y2="71.1361" stroke="#b57c00" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="200" y1="118" x2="200" y2="108" stroke="#3d527d" stroke-width="1.3" stroke-linecap="round"/>
+  <line x1="190" y1="108" x2="200" y2="108" stroke="#3d527d" stroke-width="1.3" stroke-linecap="round"/>
+  <circle cx="58" cy="118" r="3.4" fill="#0f2452"/>
+  <circle cx="190" cy="63" r="3.4" fill="#0f2452"/>
+  <circle cx="322" cy="118" r="3.4" fill="#0f2452"/>
+  <circle cx="190" cy="173" r="3.4" fill="#0f2452"/>
+  <circle cx="190" cy="118" r="3.4" fill="#0f2452"/>
+  <circle cx="170.473" cy="71.1361" r="3.4" fill="#0f2452"/>
+  <text x="46" y="123" text-anchor="end" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f2452">A</text>
+  <text x="190" y="51" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f2452">B</text>
+  <text x="334" y="123" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f2452">C</text>
+  <text x="190" y="193" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f2452">D</text>
+  <text x="202" y="134" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">O</text>
+  <text x="162.473" y="61.1361" text-anchor="end" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#b57c00">H</text>
+  <text x="256" y="110" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">12 cm</text>
+  <text x="204" y="149.5" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">5 cm</text>
+  <text x="190.237" y="102.568" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#b57c00">h</text>
+</svg>

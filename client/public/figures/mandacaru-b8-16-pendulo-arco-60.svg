@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 240" width="330" height="240" role="img" aria-label="Pêndulo de 18 centímetros de comprimento balançando em um setor circular de ângulo central 60 graus">
+  <rect width="330" height="240" fill="#fffdf5"/>
+  <path d="M 165.0 42.0 L 236.0 165.0 A 142.0 142.0 0 0 1 94.0 165.0 Z" fill="#e0f2fe" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 236.0 165.0 A 142.0 142.0 0 0 1 94.0 165.0" fill="none" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="165" cy="42" r="4" fill="#1c1917"/>
+  <circle cx="236" cy="164.976" r="6" fill="#c2410c" stroke="#1c1917" stroke-width="1.5"/>
+  <circle cx="94" cy="164.976" r="6" fill="#c2410c" stroke="#1c1917" stroke-width="1.5"/>
+  <text x="165" y="96" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#c2410c">60°</text>
+  <text x="218.5" y="103.488" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#1c1917">R = 18 cm</text>
+  <text x="165" y="200.976" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#dc2626">comprimento do arco = ?</text>
+</svg>

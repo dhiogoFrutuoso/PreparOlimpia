@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 260" width="460" height="260" role="img" aria-label="Retângulo ABCD de lados 18 e 10 com triângulo sombreado AMN">
+  <rect width="460" height="260" fill="#ffffff"/>
+  <rect x="80" y="50" width="300" height="160" fill="#f8fafc" stroke="#0f2452" stroke-width="2.2"/>
+  <polygon points="80,210 180,50 380,146" fill="#e0e7ff" stroke="#1d4ed8" stroke-width="2.4" stroke-linejoin="round"/>
+  <circle cx="80" cy="210" r="3.8" fill="#0f2452"/>
+  <text x="66" y="226" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">A</text>
+  <circle cx="380" cy="210" r="3.8" fill="#0f2452"/>
+  <text x="394" y="226" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">B</text>
+  <circle cx="380" cy="50" r="3.8" fill="#0f2452"/>
+  <text x="394" y="42" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">C</text>
+  <circle cx="80" cy="50" r="3.8" fill="#0f2452"/>
+  <text x="66" y="42" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">D</text>
+  <circle cx="180" cy="50" r="3.8" fill="#0f2452"/>
+  <text x="180" y="38" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">M</text>
+  <circle cx="380" cy="146" r="3.8" fill="#0f2452"/>
+  <text x="396" y="150" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">N</text>
+  <text x="130" y="40" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#b57c00">6</text>
+  <text x="280" y="40" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#3d527d">12</text>
+  <text x="400" y="102" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#3d527d">6</text>
+  <text x="400" y="182" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#b57c00">4</text>
+  <text x="230" y="236" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f2452">18</text>
+  <text x="56" y="134" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f2452">10</text>
+</svg>

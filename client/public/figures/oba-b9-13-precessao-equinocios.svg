@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 280" width="520" height="280" role="img" aria-label="Cone de precessão do eixo de rotação terrestre apontando para diferentes estrelas ao longo de 25800 anos">
+  <rect width="520" height="280" fill="#071026"/>
+  <ellipse cx="260" cy="78" rx="92" ry="24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5,4"/>
+  <line x1="260" y1="200" x2="168" y2="78" stroke="#93c5fd" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="260" y1="200" x2="352" y2="78" stroke="#93c5fd" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="260" y1="245" x2="260" y2="50" stroke="#cbd5e1" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="4,4"/>
+  <circle cx="260" cy="200" r="28" fill="#2563eb" stroke="#60a5fa" stroke-width="2"/>
+  <circle cx="168" cy="78" r="5" fill="#fef08a"/>
+  <text x="150" y="62" text-anchor="end" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#fef08a">Polaris (atual)</text>
+  <circle cx="352" cy="78" r="5" fill="#7dd3fc"/>
+  <text x="368" y="62" text-anchor="start" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#7dd3fc">Vega (~14.000 d.C.)</text>
+  <text x="260" y="28" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc">Ciclo de precessão ≈ 25.800 anos</text>
+  <text x="260" y="258" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="600" fill="#cbd5e1">Eixo inclinado a 23,5° em relação à eclíptica</text>
+</svg>

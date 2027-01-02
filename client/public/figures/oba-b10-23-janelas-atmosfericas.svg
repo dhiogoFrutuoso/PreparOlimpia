@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 260" width="540" height="260" role="img" aria-label="Gráfico simplificado da transparência atmosférica por faixa eletromagnética destacando as janelas óptica e de rádio">
+  <rect width="540" height="260" fill="#071026"/>
+  <text x="270" y="24" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc">Transparência da atmosfera terrestre por faixa espectral</text>
+  <line x1="24" y1="205" x2="518" y2="205" stroke="#cbd5e1" stroke-width="1.6" stroke-linecap="round"/>
+  <rect x="32" y="190" width="84" height="15" fill="#ef4444" fill-opacity="0.75" stroke="#f8fafc" stroke-width="1.2" rx="4"/>
+  <text x="74" y="223" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#f8fafc">Raios γ / X</text>
+  <text x="74" y="182" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#cbd5e1">Bloqueado</text>
+  <rect x="124" y="183" width="62" height="22" fill="#f97316" fill-opacity="0.75" stroke="#f8fafc" stroke-width="1.2" rx="4"/>
+  <text x="155" y="223" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#f8fafc">UV</text>
+  <text x="155" y="175" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#cbd5e1">Quase bloq.</text>
+  <rect x="194" y="75" width="72" height="130" fill="#22c55e" fill-opacity="0.75" stroke="#f8fafc" stroke-width="1.2" rx="4"/>
+  <text x="230" y="223" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#f8fafc">Visível</text>
+  <text x="230" y="67" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#cbd5e1">Janela</text>
+  <rect x="274" y="157" width="84" height="48" fill="#eab308" fill-opacity="0.75" stroke="#f8fafc" stroke-width="1.2" rx="4"/>
+  <text x="316" y="223" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#f8fafc">Infraverm.</text>
+  <text x="316" y="149" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#cbd5e1">Parcial</text>
+  <rect x="366" y="69" width="142" height="136" fill="#38bdf8" fill-opacity="0.75" stroke="#f8fafc" stroke-width="1.2" rx="4"/>
+  <text x="437" y="223" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#f8fafc">Rádio</text>
+  <text x="437" y="61" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#cbd5e1">Janela ampla</text>
+  <text x="270" y="246" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="600" fill="#cbd5e1">Menor comprimento de onda  ←   →  Maior comprimento de onda</text>
+</svg>

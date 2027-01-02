@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 230" width="420" height="230" role="img" aria-label="Esquema de maré de sizígia com Sol, Terra e Lua alinhados, destacando os bojos oceânicos alongados.">
+  <defs>
+    <linearGradient id="spaceBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#071026"/>
+      <stop offset="55%" stop-color="#0f1f44"/>
+      <stop offset="100%" stop-color="#172d5e"/>
+    </linearGradient>
+    <radialGradient id="sunM" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="70%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </radialGradient>
+  </defs>
+  <rect x="0" y="0" width="420" height="230" fill="url(#spaceBg)" rx="10"/>
+  <circle cx="28" cy="24" r="1.3" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="74" cy="42" r="1" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="140" cy="18" r="1.5" fill="#f8fafc" fill-opacity="0.85"/>
+  <circle cx="210" cy="32" r="1.1" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="295" cy="22" r="1.6" fill="#f8fafc" fill-opacity="0.85"/>
+  <circle cx="362" cy="40" r="1.2" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="388" cy="92" r="1" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="42" cy="188" r="1.4" fill="#f8fafc" fill-opacity="0.85"/>
+  <circle cx="118" cy="204" r="1" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="268" cy="208" r="1.3" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="344" cy="186" r="1.5" fill="#f8fafc" fill-opacity="0.85"/>
+  <circle cx="392" cy="212" r="1.1" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="54" cy="115" r="30" fill="url(#sunM)"/>
+  <ellipse cx="216" cy="115" rx="54" ry="30" fill="#60a5fa" fill-opacity="0.38" stroke="#93c5fd" stroke-width="1.6"/>
+  <circle cx="216" cy="115" r="24" fill="#2563eb" stroke="#f8fafc" stroke-width="1.4"/>
+  <circle cx="344" cy="115" r="13" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+  <line x1="88" y1="115" x2="326" y2="115" stroke="#93c5fd" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="4 3"/>
+  <text x="54" y="164" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#fef08a">Sol</text>
+  <text x="216" y="167" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc">Terra + bojos de maré</text>
+  <text x="344" y="148" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#f1f5f9">Lua Cheia</text>
+  <text x="216" y="36" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#fef08a">Alinhamento de Sizígia (Maré Viva)</text>
+</svg>

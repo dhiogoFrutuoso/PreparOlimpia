@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220" width="360" height="220" role="img" aria-label="Terreno triangular escaleno com lados medindo 11 metros na base, 7 metros à esquerda e 9 metros à direita">
+  <rect width="360" height="220" fill="#fffdf5"/>
+  <polygon points="70,174 290,174 151,60" fill="#dcfce7" stroke="#15803d" stroke-width="2.6" stroke-linejoin="round"/>
+  <text x="180" y="198" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c1917">11 m</text>
+  <text x="96.5" y="113" text-anchor="end" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c1917">7 m</text>
+  <text x="234.5" y="113" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c1917">9 m</text>
+</svg>

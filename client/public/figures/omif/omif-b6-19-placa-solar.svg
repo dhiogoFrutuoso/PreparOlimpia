@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 240" width="380" height="240" role="img" aria-label="Quadrado externo de lado 14 cm com quadrado interno rotacionado dividindo cada aresta em 5 cm e 9 cm.">
+  <rect width="380" height="240" fill="#f8fafc"/>
+  <rect x="110" y="38" width="160" height="160" fill="#ffffff" stroke="#0f172a" stroke-width="2.3"/>
+  <polygon points="167.143,38 270,95.1429 212.857,198 110,140.857" fill="#d1fae5" stroke="#059669" stroke-width="2.3" stroke-linejoin="round"/>
+  <circle cx="167.143" cy="38" r="3.5" fill="#059669" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="270" cy="95.1429" r="3.5" fill="#059669" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="212.857" cy="198" r="3.5" fill="#059669" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="110" cy="140.857" r="3.5" fill="#059669" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="138.571" y="28" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#d97706">5 cm</text>
+  <text x="218.571" y="28" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">9 cm</text>
+  <text x="292" y="70.5714" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#d97706">5 cm</text>
+  <text x="292" y="150.571" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">9 cm</text>
+  <text x="190" y="123" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#059669">Núcleo</text>
+  <text x="190" y="220" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#334155">Moldura 14 cm × 14 cm</text>
+</svg>

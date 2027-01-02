@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 230" width="420" height="230" role="img" aria-label="Chapa retangular de 24 cm por 12 cm com dois furos circulares tangentes de raio 6 cm cada.">
+  <rect width="420" height="230" fill="#f8fafc"/>
+  <rect x="60" y="48" width="288" height="144" fill="#dbeafe" stroke="#0f172a" stroke-width="2.3"/>
+  <circle cx="132" cy="120" r="72" fill="#f8fafc" stroke="#1d4ed8" stroke-width="2.1"/>
+  <circle cx="276" cy="120" r="72" fill="#f8fafc" stroke="#1d4ed8" stroke-width="2.1"/>
+  <line x1="132" y1="120" x2="204" y2="120" stroke="#d97706" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="132" cy="120" r="3.5" fill="#0f2452" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="276" cy="120" r="3.5" fill="#0f2452" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="168" y="112" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#d97706">6 cm</text>
+  <text x="204" y="36" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">24 cm</text>
+  <text x="36" y="125" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">12 cm</text>
+  <text x="204" y="214" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="600" fill="#334155">Dois furos circulares tangentes</text>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" width="400" height="240" role="img" aria-label="Aclive reto de viaduto com 10 metros de extensão horizontal, pilar intermediário de 3 metros a 2 metros do início e altura máxima H na extremidade direita">
+  <rect width="400" height="240" fill="#fffdf5"/>
+  <polygon points="56,188 316,188 316,48" fill="#fef9c3" stroke="#1c1917" stroke-width="2.2" stroke-linejoin="round"/>
+  <line x1="56" y1="188" x2="316" y2="48" stroke="#c2410c" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="108" y1="188" x2="108" y2="160" stroke="#15803d" stroke-width="3" stroke-linecap="round"/>
+  <line x1="306" y1="188" x2="306" y2="178" stroke="#1c1917" stroke-width="1.4" stroke-linecap="round"/>
+  <line x1="316" y1="178" x2="306" y2="178" stroke="#1c1917" stroke-width="1.4" stroke-linecap="round"/>
+  <text x="82" y="208" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#15803d">2 m</text>
+  <text x="116" y="178" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#15803d">3 m</text>
+  <text x="328" y="122" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#dc2626">H = ?</text>
+  <text x="186" y="228" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#1c1917">extensão horizontal total = 10 m</text>
+</svg>

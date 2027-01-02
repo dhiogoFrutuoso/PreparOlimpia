@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" width="480" height="240" role="img" aria-label="Retângulo PQRS de dimensões 24 cm por 10 cm com o losango interno EFGH cujos vértices são os pontos médios dos quatro lados do retângulo">
+  <rect width="480" height="240" fill="#ffffff"/>
+  <polygon points="72,48 408,48 408,188 72,188" fill="#f8fafc" stroke="#0f2452" stroke-width="2.1" stroke-linejoin="round"/>
+  <polygon points="240,48 408,118 240,188 72,118" fill="#fef3c7" stroke="#b57c00" stroke-width="2.3" stroke-linejoin="round" fill-opacity="0.75"/>
+  <line x1="240" y1="48" x2="240" y2="188" stroke="#3d527d" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="4,4"/>
+  <line x1="72" y1="118" x2="408" y2="118" stroke="#3d527d" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="4,4"/>
+  <circle cx="72" cy="48" r="3.5" fill="#0f2452"/>
+  <circle cx="408" cy="48" r="3.5" fill="#0f2452"/>
+  <circle cx="408" cy="188" r="3.5" fill="#0f2452"/>
+  <circle cx="72" cy="188" r="3.5" fill="#0f2452"/>
+  <circle cx="240" cy="48" r="3.5" fill="#0f2452"/>
+  <circle cx="408" cy="118" r="3.5" fill="#0f2452"/>
+  <circle cx="240" cy="188" r="3.5" fill="#0f2452"/>
+  <circle cx="72" cy="118" r="3.5" fill="#0f2452"/>
+  <text x="60" y="52" text-anchor="end" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">P</text>
+  <text x="420" y="52" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">Q</text>
+  <text x="420" y="194" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">R</text>
+  <text x="60" y="194" text-anchor="end" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">S</text>
+  <text x="240" y="38" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#b57c00">E</text>
+  <text x="422" y="122" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#b57c00">F</text>
+  <text x="240" y="206" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#b57c00">G</text>
+  <text x="58" y="122" text-anchor="end" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#b57c00">H</text>
+  <text x="156" y="38" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f2452">12 cm</text>
+  <text x="54" y="87" text-anchor="end" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f2452">5 cm</text>
+  <text x="54" y="157" text-anchor="end" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f2452">5 cm</text>
+  <text x="240" y="224" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">SR = 24 cm</text>
+</svg>

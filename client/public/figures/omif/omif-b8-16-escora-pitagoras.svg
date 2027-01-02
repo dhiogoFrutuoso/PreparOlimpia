@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 230" width="380" height="230" role="img" aria-label="Triângulo retângulo com cateto vertical 8 m, base horizontal 6 m e hipotenusa desconhecida.">
+  <rect width="380" height="230" fill="#f8fafc"/>
+  <polygon points="86,185 240,185 86,48" fill="#fef3c7" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round" fill-opacity="0.45"/>
+  <rect x="86" y="173" width="12" height="12" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+  <circle cx="86" cy="185" r="3.5" fill="#0f2452" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="72" y="199" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">B</text>
+  <circle cx="240" cy="185" r="3.5" fill="#0f2452" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="254" y="199" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">C</text>
+  <circle cx="86" cy="48" r="3.5" fill="#0f2452" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="72" y="44" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">A</text>
+  <text x="56" y="118" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">8 m</text>
+  <text x="163" y="206" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">6 m</text>
+  <text x="184" y="108" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#d97706">AC = ?</text>
+  <text x="308" y="120" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#334155">Escora diagonal</text>
+</svg>

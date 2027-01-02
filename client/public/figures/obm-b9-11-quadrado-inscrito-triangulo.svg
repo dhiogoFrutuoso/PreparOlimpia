@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" width="480" height="260" role="img" aria-label="Triângulo retângulo ABC com ângulo reto em A, catetos AB = 12 cm e AC = 6 cm, contendo o quadrado inscrito AQRS de lado x">
+  <rect width="480" height="260" fill="#ffffff"/>
+  <polygon points="75,210 411,210 75,42" fill="#f8fafc" stroke="#0f2452" stroke-width="2.2" stroke-linejoin="round"/>
+  <polygon points="75,210 187,210 187,98 75,98" fill="#e0e7ff" stroke="#1d4ed8" stroke-width="2.2" stroke-linejoin="round" fill-opacity="0.85"/>
+  <line x1="87" y1="210" x2="87" y2="198" stroke="#0f2452" stroke-width="1.4" stroke-linecap="round"/>
+  <line x1="87" y1="198" x2="75" y2="198" stroke="#0f2452" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="75" cy="210" r="3.6" fill="#0f2452"/>
+  <circle cx="411" cy="210" r="3.6" fill="#0f2452"/>
+  <circle cx="75" cy="42" r="3.6" fill="#0f2452"/>
+  <circle cx="187" cy="210" r="3.6" fill="#0f2452"/>
+  <circle cx="187" cy="98" r="3.6" fill="#0f2452"/>
+  <circle cx="75" cy="98" r="3.6" fill="#0f2452"/>
+  <text x="61" y="216" text-anchor="end" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f2452">A</text>
+  <text x="423" y="216" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f2452">B</text>
+  <text x="61" y="46" text-anchor="end" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f2452">C</text>
+  <text x="187" y="230" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d4ed8">Q</text>
+  <text x="199" y="90" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d4ed8">R</text>
+  <text x="61" y="102" text-anchor="end" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d4ed8">S</text>
+  <text x="131" y="202" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d4ed8">x</text>
+  <text x="201" y="158" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d4ed8">x</text>
+  <text x="53" y="130" text-anchor="end" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">6</text>
+  <text x="243" y="246" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">AB = 12 cm</text>
+</svg>

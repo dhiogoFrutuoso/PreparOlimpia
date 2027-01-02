@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 230" width="380" height="230" role="img" aria-label="Praça retangular de 15 metros por 8 metros com um caminho diagonal reto ligando dois cantos opostos">
+  <rect width="380" height="230" fill="#fffdf5"/>
+  <rect x="76" y="46" width="225" height="120" fill="#dcfce7" stroke="#1c1917" stroke-width="2.2"/>
+  <line x1="76" y1="166" x2="301" y2="46" stroke="#c2410c" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="8,4"/>
+  <circle cx="76" cy="166" r="4.2" fill="#dc2626"/>
+  <circle cx="301" cy="46" r="4.2" fill="#dc2626"/>
+  <text x="188.5" y="190" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c1917">15 m</text>
+  <text x="315" y="110" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c1917">8 m</text>
+  <text x="174.5" y="92" text-anchor="end" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#c2410c">atalho</text>
+</svg>

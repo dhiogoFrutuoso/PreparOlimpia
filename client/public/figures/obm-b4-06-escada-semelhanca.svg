@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" width="480" height="260" role="img" aria-label="Dois postes verticais de alturas 6 e 12 ligados por cabos cruzados que se interceptam à altura H">
+  <rect width="480" height="260" fill="#ffffff"/>
+  <line x1="40" y1="220" x2="440" y2="220" stroke="#0f2452" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="90" y1="220" x2="90" y2="136" stroke="#0f2452" stroke-width="2.8" stroke-linecap="round"/>
+  <line x1="390" y1="220" x2="390" y2="52" stroke="#0f2452" stroke-width="2.8" stroke-linecap="round"/>
+  <line x1="90" y1="220" x2="390" y2="52" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round"/>
+  <line x1="390" y1="220" x2="90" y2="136" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round"/>
+  <line x1="190" y1="164" x2="190" y2="220" stroke="#b57c00" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="5,4"/>
+  <circle cx="90" cy="220" r="3.5" fill="#0f2452"/>
+  <text x="76" y="236" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">A</text>
+  <circle cx="390" cy="220" r="3.5" fill="#0f2452"/>
+  <text x="404" y="236" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">B</text>
+  <circle cx="90" cy="136" r="3.5" fill="#0f2452"/>
+  <text x="76" y="128" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">C</text>
+  <circle cx="390" cy="52" r="3.5" fill="#0f2452"/>
+  <text x="404" y="44" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">D</text>
+  <circle cx="190" cy="164" r="3.5" fill="#b57c00"/>
+  <text x="190" y="152" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">E</text>
+  <circle cx="190" cy="220" r="3.5" fill="#0f2452"/>
+  <text x="190" y="238" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">F</text>
+  <text x="68" y="178" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">6</text>
+  <text x="412" y="136" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">12</text>
+  <text x="204" y="194" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#b57c00">H</text>
+</svg>

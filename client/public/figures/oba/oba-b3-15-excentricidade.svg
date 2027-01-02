@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 230" width="420" height="230" role="img" aria-label="Órbita elíptica com periélio de 2 UA e afélio de 8 UA, eixo maior total de 10 UA e Sol no foco.">
+  <defs>
+    <linearGradient id="spaceBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#071026"/>
+      <stop offset="55%" stop-color="#0f1f44"/>
+      <stop offset="100%" stop-color="#172d5e"/>
+    </linearGradient>
+    <radialGradient id="sunEx" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="70%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </radialGradient>
+  </defs>
+  <rect x="0" y="0" width="420" height="230" fill="url(#spaceBg)" rx="10"/>
+  <circle cx="24" cy="24" r="1.2" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="90" cy="34" r="1.4" fill="#f8fafc" fill-opacity="0.85"/>
+  <circle cx="170" cy="20" r="1.1" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="260" cy="26" r="1.5" fill="#f8fafc" fill-opacity="0.85"/>
+  <circle cx="348" cy="22" r="1.2" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="392" cy="54" r="1" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="42" cy="200" r="1.4" fill="#f8fafc" fill-opacity="0.85"/>
+  <circle cx="144" cy="212" r="1.1" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="306" cy="208" r="1.3" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="376" cy="190" r="1.5" fill="#f8fafc" fill-opacity="0.85"/>
+  <ellipse cx="210" cy="118" rx="148" ry="70" fill="none" stroke="#93c5fd" stroke-width="2"/>
+  <line x1="62" y1="118" x2="358" y2="118" stroke="#93c5fd" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="4 3"/>
+  <circle cx="121" cy="118" r="15" fill="url(#sunEx)"/>
+  <circle cx="62" cy="118" r="7" fill="#60a5fa" stroke="#f8fafc" stroke-width="1.2"/>
+  <circle cx="358" cy="118" r="7" fill="#60a5fa" stroke="#f8fafc" stroke-width="1.2"/>
+  <text x="121" y="148" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#fef08a">Sol</text>
+  <text x="91.5" y="106" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#f59e0b">2 UA</text>
+  <text x="239.5" y="106" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#93c5fd">8 UA</text>
+  <text x="210" y="28" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc">Eixo maior: 2a = 2 + 8 = 10 UA</text>
+</svg>

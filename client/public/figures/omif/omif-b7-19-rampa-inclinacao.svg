@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="Rampa retilínea de 18 m inclinada a 30 graus em relação ao piso horizontal.">
+  <rect width="400" height="230" fill="#f8fafc"/>
+  <polygon points="60,185 330,185 330,62" fill="#dbeafe" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round" fill-opacity="0.45"/>
+  <rect x="318" y="173" width="12" height="12" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+  <circle cx="60" cy="185" r="3.5" fill="#0f2452" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="46" y="191" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">P</text>
+  <circle cx="330" cy="185" r="3.5" fill="#0f2452" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="344" y="191" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Q</text>
+  <circle cx="330" cy="62" r="3.5" fill="#0f2452" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="344" y="58" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">R</text>
+  <text x="114" y="174" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">30°</text>
+  <text x="182" y="108" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#d97706">18 m</text>
+  <text x="356" y="126" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">h</text>
+  <text x="195" y="208" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#334155">Base horizontal PQ</text>
+</svg>

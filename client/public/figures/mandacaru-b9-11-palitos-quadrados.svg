@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 165" width="400" height="165" role="img" aria-label="Três etapas de figuras com palitos: 1 quadrado (4 palitos), 2 quadrados colados (7 palitos) e 3 quadrados colados (10 palitos)">
+  <rect width="400" height="165" fill="#fffdf5"/>
+  <rect x="32" y="44" width="40" height="40" fill="#fef9c3" stroke="#c2410c" stroke-width="3"/>
+  <text x="52" y="110" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#1c1917">1 quad. (4)</text>
+  <rect x="116" y="44" width="40" height="40" fill="#fef9c3" stroke="#c2410c" stroke-width="3"/>
+  <rect x="156" y="44" width="40" height="40" fill="#fef9c3" stroke="#c2410c" stroke-width="3"/>
+  <text x="156" y="110" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#1c1917">2 quad. (7)</text>
+  <rect x="240" y="44" width="40" height="40" fill="#fef9c3" stroke="#c2410c" stroke-width="3"/>
+  <rect x="280" y="44" width="40" height="40" fill="#fef9c3" stroke="#c2410c" stroke-width="3"/>
+  <rect x="320" y="44" width="40" height="40" fill="#fef9c3" stroke="#c2410c" stroke-width="3"/>
+  <text x="300" y="110" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#1c1917">3 quad. (10)</text>
+  <text x="200" y="144" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#dc2626">Cada novo quadrado acrescenta +3 palitos</text>
+</svg>

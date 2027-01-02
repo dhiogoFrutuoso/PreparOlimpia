@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 270" width="460" height="270" role="img" aria-label="Triângulo DEF com base EF = 20 cm e segmento MN paralelo à base EF, dividindo o lado DE em DM = 6 cm e ME = 9 cm">
+  <rect width="460" height="270" fill="#ffffff"/>
+  <polygon points="195,42 70,222 390,222" fill="#f8fafc" stroke="#0f2452" stroke-width="2.2" stroke-linejoin="round"/>
+  <polygon points="195,42 145,114 273,114" fill="#e0e7ff" fill-opacity="0.8"/>
+  <line x1="145" y1="114" x2="273" y2="114" stroke="#1d4ed8" stroke-width="2.3" stroke-linecap="round"/>
+  <polygon points="195,42 70,222 390,222" fill="none" stroke="#0f2452" stroke-width="2.2" stroke-linejoin="round"/>
+  <circle cx="195" cy="42" r="3.6" fill="#0f2452"/>
+  <circle cx="70" cy="222" r="3.6" fill="#0f2452"/>
+  <circle cx="390" cy="222" r="3.6" fill="#0f2452"/>
+  <circle cx="145" cy="114" r="3.6" fill="#0f2452"/>
+  <circle cx="273" cy="114" r="3.6" fill="#0f2452"/>
+  <text x="195" y="30" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f2452">D</text>
+  <text x="58" y="228" text-anchor="end" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f2452">E</text>
+  <text x="402" y="228" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f2452">F</text>
+  <text x="131" y="118" text-anchor="end" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d4ed8">M</text>
+  <text x="287" y="118" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d4ed8">N</text>
+  <text x="156" y="78" text-anchor="end" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d4ed8">6</text>
+  <text x="93.5" y="172" text-anchor="end" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">9</text>
+  <text x="209" y="104" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">MN</text>
+  <text x="230" y="246" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">EF = 20 cm</text>
+</svg>

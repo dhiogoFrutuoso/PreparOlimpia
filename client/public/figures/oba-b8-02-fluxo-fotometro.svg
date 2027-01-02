@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 260" width="520" height="260" role="img" aria-label="Diluição geométrica da luz estelar">
+  <defs>
+<radialGradient id="starGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fef08a"/><stop offset="60%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#f97316" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="520" height="260" fill="#071026"/>
+  <circle cx="70" cy="135" r="34" fill="url(#starGlow)"/>
+  <circle cx="70" cy="135" r="14" fill="#fef08a" stroke="#f59e0b" stroke-width="2"/>
+  <text x="70" y="185" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="bold" fill="#f8fafc">Estrela</text>
+  <line x1="84" y1="128" x2="430" y2="52" stroke="#f59e0b" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="5,4"/>
+  <line x1="84" y1="142" x2="430" y2="218" stroke="#f59e0b" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="5,4"/>
+  <rect x="185" y="108" width="36" height="54" fill="#0f1f44" stroke="#93c5fd" stroke-width="2" rx="3"/>
+  <text x="203" y="140" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#fef08a">A</text>
+  <text x="203" y="88" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="bold" fill="#93c5fd">Distância d</text>
+  <text x="203" y="185" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#cbd5e1">1 painel</text>
+  <rect x="365" y="58" width="22" height="51" fill="#0f1f44" stroke="#93c5fd" stroke-width="1.4"/>
+  <rect x="387" y="58" width="22" height="51" fill="#0f1f44" stroke="#93c5fd" stroke-width="1.4"/>
+  <rect x="409" y="58" width="22" height="51" fill="#0f1f44" stroke="#93c5fd" stroke-width="1.4"/>
+  <rect x="365" y="109" width="22" height="51" fill="#0f1f44" stroke="#93c5fd" stroke-width="1.4"/>
+  <rect x="387" y="109" width="22" height="51" fill="#0f1f44" stroke="#93c5fd" stroke-width="1.4"/>
+  <rect x="409" y="109" width="22" height="51" fill="#0f1f44" stroke="#93c5fd" stroke-width="1.4"/>
+  <rect x="365" y="160" width="22" height="51" fill="#0f1f44" stroke="#93c5fd" stroke-width="1.4"/>
+  <rect x="387" y="160" width="22" height="51" fill="#0f1f44" stroke="#93c5fd" stroke-width="1.4"/>
+  <rect x="409" y="160" width="22" height="51" fill="#0f1f44" stroke="#93c5fd" stroke-width="1.4"/>
+  <text x="398" y="42" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="bold" fill="#93c5fd">Distância 3d</text>
+  <text x="398" y="232" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#cbd5e1">Grade 3 × 3 = 9 painéis</text>
+</svg>

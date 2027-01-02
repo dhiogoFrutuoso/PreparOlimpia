@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 250" width="380" height="250" role="img" aria-label="Perfil lateral de escadaria com três degraus, medindo 12 metros na base inferior e 9 metros na parede vertical direita">
+  <rect width="380" height="250" fill="#fffdf5"/>
+  <polygon points="68,198 308,198 308,48 228,48 228,98 148,98 148,148 68,148" fill="#ffedd5" stroke="#c2410c" stroke-width="2.5" stroke-linejoin="round"/>
+  <text x="188" y="222" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c1917">base = 12 m</text>
+  <text x="322" y="127" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c1917">9 m</text>
+  <text x="156" y="80.5" text-anchor="end" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#c2410c">3 degraus</text>
+</svg>

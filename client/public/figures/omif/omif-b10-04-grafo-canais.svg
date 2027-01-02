@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="Grafo de 4 servidores A, B, C e D formando um quadrado com diagonal AC para coloração de canais.">
+  <rect width="400" height="230" fill="#f8fafc"/>
+  <line x1="110" y1="62" x2="270" y2="62" stroke="#0f172a" stroke-width="2.3" stroke-linecap="round"/>
+  <line x1="270" y1="62" x2="270" y2="174" stroke="#0f172a" stroke-width="2.3" stroke-linecap="round"/>
+  <line x1="270" y1="174" x2="110" y2="174" stroke="#0f172a" stroke-width="2.3" stroke-linecap="round"/>
+  <line x1="110" y1="174" x2="110" y2="62" stroke="#0f172a" stroke-width="2.3" stroke-linecap="round"/>
+  <line x1="110" y1="62" x2="270" y2="174" stroke="#0f172a" stroke-width="2.3" stroke-linecap="round"/>
+  <circle cx="110" cy="62" r="20" fill="#dbeafe" stroke="#0f172a" stroke-width="2.2"/>
+  <text x="110" y="67" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">A</text>
+  <circle cx="270" cy="62" r="20" fill="#cffafe" stroke="#0f172a" stroke-width="2.2"/>
+  <text x="270" y="67" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">B</text>
+  <circle cx="270" cy="174" r="20" fill="#fef3c7" stroke="#0f172a" stroke-width="2.2"/>
+  <text x="270" y="179" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">C</text>
+  <circle cx="110" cy="174" r="20" fill="#d1fae5" stroke="#0f172a" stroke-width="2.2"/>
+  <text x="110" y="179" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">D</text>
+  <text x="190" y="210" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#334155">Vizinhos ligados devem usar canais distintos (4 canais)</text>
+</svg>

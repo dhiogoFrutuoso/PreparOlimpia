@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 270" width="520" height="270" role="img" aria-label="Segunda Lei de Kepler — áreas iguais">
+  <rect width="520" height="270" fill="#071026"/>
+  <ellipse cx="260" cy="138" rx="200" ry="96" fill="none" stroke="#93c5fd" stroke-width="2.2"/>
+  <polygon points="140,138 60,138 94,72" fill="#3b82f6" stroke="#93c5fd" stroke-width="1.4" stroke-linejoin="round" fill-opacity="0.45"/>
+  <polygon points="140,138 456,118 456,158" fill="#f59e0b" stroke="#f59e0b" stroke-width="1.4" stroke-linejoin="round" fill-opacity="0.4"/>
+  <circle cx="140" cy="138" r="16" fill="#fef08a" stroke="#f59e0b" stroke-width="2.2"/>
+  <text x="140" y="172" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="bold" fill="#fef08a">Estrela</text>
+  <circle cx="60" cy="138" r="6" fill="#60a5fa" stroke="#f8fafc" stroke-width="1.5"/>
+  <circle cx="94" cy="72" r="6" fill="#60a5fa" stroke="#f8fafc" stroke-width="1.5"/>
+  <circle cx="456" cy="118" r="6" fill="#60a5fa" stroke="#f8fafc" stroke-width="1.5"/>
+  <circle cx="456" cy="158" r="6" fill="#60a5fa" stroke="#f8fafc" stroke-width="1.5"/>
+  <text x="98" y="120" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#f8fafc">S₁</text>
+  <text x="365" y="143" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="bold" fill="#fef08a">S₂</text>
+  <text x="44" y="162" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="bold" fill="#93c5fd">P</text>
+  <text x="476" y="142" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="bold" fill="#f59e0b">Q</text>
+  <text x="260" y="24" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="bold" fill="#f8fafc">S₁ = S₂ (mesmo intervalo de tempo Δt)</text>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 260" width="330" height="260" role="img" aria-label="Prato circular de centro O com ângulo central AOB medindo 116 graus e ângulo inscrito ACB medindo x subtendendo o mesmo arco AB">
+  <rect width="330" height="260" fill="#fffdf5"/>
+  <circle cx="165" cy="130" r="92" fill="#fef9c3" stroke="#c2410c" stroke-width="2.5"/>
+  <line x1="165" y1="130" x2="243.02" y2="178.753" stroke="#c2410c" stroke-width="2" stroke-linecap="round"/>
+  <line x1="165" y1="130" x2="86.9796" y2="178.753" stroke="#c2410c" stroke-width="2" stroke-linecap="round"/>
+  <line x1="165" y1="38" x2="243.02" y2="178.753" stroke="#1c1917" stroke-width="2" stroke-linecap="round"/>
+  <line x1="165" y1="38" x2="86.9796" y2="178.753" stroke="#1c1917" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="165" cy="130" r="3.8" fill="#1c1917"/>
+  <circle cx="243.02" cy="178.753" r="3.8" fill="#1c1917"/>
+  <circle cx="86.9796" cy="178.753" r="3.8" fill="#1c1917"/>
+  <circle cx="165" cy="38" r="3.8" fill="#1c1917"/>
+  <text x="177" y="124" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#c2410c">O</text>
+  <text x="255.02" y="186.753" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#1c1917">A</text>
+  <text x="74.9796" y="186.753" text-anchor="end" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#1c1917">B</text>
+  <text x="165" y="26" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#1c1917">C</text>
+  <text x="165" y="162" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#c2410c">116°</text>
+  <text x="165" y="72" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#dc2626">x = ?</text>
+</svg>

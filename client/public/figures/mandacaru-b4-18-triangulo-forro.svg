@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="320" height="240" role="img" aria-label="Instrumento musical triângulo de forró com os três lados congruentes medindo 18 centímetros cada">
+  <rect width="320" height="240" fill="#fffdf5"/>
+  <polygon points="76,186 244,186 160,42" fill="#fef9c3" stroke="#1c1917" stroke-width="4" stroke-linejoin="round" fill-opacity="0.65"/>
+  <line x1="238" y1="60" x2="286" y2="134" stroke="#c2410c" stroke-width="3.2" stroke-linecap="round"/>
+  <text x="160" y="212" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c1917">18 cm</text>
+  <text x="102" y="108" text-anchor="end" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c1917">18 cm</text>
+  <text x="218" y="108" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c1917">18 cm</text>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 230" width="420" height="230" role="img" aria-label="Sonda espacial realizando manobra de assistência gravitacional ao passar próxima a Júpiter para ganhar velocidade.">
+  <defs>
+    <linearGradient id="spaceBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#071026"/>
+      <stop offset="55%" stop-color="#0f1f44"/>
+      <stop offset="100%" stop-color="#172d5e"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="420" height="230" fill="url(#spaceBg)" rx="10"/>
+  <circle cx="24" cy="22" r="1.3" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="88" cy="36" r="1.1" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="172" cy="20" r="1.4" fill="#f8fafc" fill-opacity="0.85"/>
+  <circle cx="268" cy="26" r="1.2" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="352" cy="20" r="1.5" fill="#f8fafc" fill-opacity="0.85"/>
+  <circle cx="390" cy="56" r="1" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="42" cy="198" r="1.3" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="144" cy="212" r="1.1" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="306" cy="208" r="1.4" fill="#f8fafc" fill-opacity="0.85"/>
+  <circle cx="376" cy="190" r="1.2" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="210" cy="120" r="32" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/>
+  <line x1="182" y1="112" x2="238" y2="112" stroke="#b45309" stroke-width="4" stroke-linecap="round"/>
+  <line x1="180" y1="128" x2="240" y2="128" stroke="#92400e" stroke-width="4" stroke-linecap="round"/>
+  <path d="M 48 184 Q 190 198 258 112 Q 290 66 376 48" fill="none" stroke="#93c5fd" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 3"/>
+  <line x1="320" y1="62" x2="368" y2="50" stroke="#fef08a" stroke-width="2.4" stroke-linecap="round"/>
+  <polygon points="368,50 363.176,55.0723 361.356,47.7947" fill="#fef08a"/>
+  <circle cx="78" cy="184" r="5" fill="#f8fafc" stroke="#93c5fd" stroke-width="1.2"/>
+  <text x="210" y="172" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#fef08a">Júpiter em movimento</text>
+  <text x="84" y="168" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#93c5fd">Sonda (chegada)</text>
+  <text x="328" y="36" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#fef08a">Saída acelerada</text>
+  <text x="210" y="24" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc">Assistência Gravitacional (Estilingue)</text>
+</svg>

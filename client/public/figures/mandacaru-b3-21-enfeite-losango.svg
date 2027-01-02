@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 250" width="340" height="250" role="img" aria-label="Enfeite junino em formato de losango com diagonal horizontal de 18 cm e diagonal vertical de 12 cm">
+  <rect width="340" height="250" fill="#fffdf5"/>
+  <polygon points="62,120 170,48 278,120 170,192" fill="#fef9c3" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round"/>
+  <line x1="62" y1="120" x2="278" y2="120" stroke="#c2410c" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="5,4"/>
+  <line x1="170" y1="48" x2="170" y2="192" stroke="#c2410c" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="5,4"/>
+  <text x="224" y="112" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#c2410c">D = 18 cm</text>
+  <text x="180" y="160" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#dc2626">d = 12 cm</text>
+  <text x="170" y="220" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#1c1917">Diagonais perpendiculares</text>
+</svg>

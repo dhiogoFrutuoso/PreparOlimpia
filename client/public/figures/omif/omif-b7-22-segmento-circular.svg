@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 240" width="380" height="240" role="img" aria-label="Setor circular de raio 12 cm e ângulo central de 90 graus com corda AB delimitando um segmento circular sombreado.">
+  <rect width="380" height="240" fill="#f8fafc"/>
+  <path d="M 100 190 L 232 190 A 132 132 0 0 0 100 58 Z" fill="#fef3c7" stroke="#0f172a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="100,190 232,190 100,58" fill="#ffffff" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="100" y="178" width="12" height="12" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+  <circle cx="100" cy="190" r="3.5" fill="#0f2452" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="86" y="204" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">O</text>
+  <circle cx="232" cy="190" r="3.5" fill="#0f2452" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="246" y="196" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">A</text>
+  <circle cx="100" cy="58" r="3.5" fill="#0f2452" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="86" y="54" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">B</text>
+  <text x="166" y="210" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#334155">12 cm</text>
+  <text x="72" y="128" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#334155">12 cm</text>
+  <text x="286" y="110" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Região destacada:</text>
+  <text x="286" y="130" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="600" fill="#d97706">segmento circular</text>
+</svg>

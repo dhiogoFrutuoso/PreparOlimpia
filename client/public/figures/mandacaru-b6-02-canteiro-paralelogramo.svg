@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 220" width="390" height="220" role="img" aria-label="Canteiro em formato de paralelogramo com base inferior de 14 m, altura vertical tracejada de 6 m e borda lateral inclinada de 7 m">
+  <rect width="390" height="220" fill="#fffdf5"/>
+  <polygon points="54,170 278,170 328,74 104,74" fill="#dcfce7" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round"/>
+  <line x1="104" y1="74" x2="104" y2="170" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-dasharray="5,4"/>
+  <line x1="114" y1="170" x2="114" y2="160" stroke="#dc2626" stroke-width="1.4" stroke-linecap="round"/>
+  <line x1="104" y1="160" x2="114" y2="160" stroke="#dc2626" stroke-width="1.4" stroke-linecap="round"/>
+  <text x="166" y="194" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c1917">base = 14 m</text>
+  <text x="114" y="126" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#dc2626">h = 6 m</text>
+  <text x="319" y="126" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#57534e">7 m</text>
+</svg>

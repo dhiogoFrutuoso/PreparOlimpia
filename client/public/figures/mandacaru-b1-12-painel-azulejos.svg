@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 250" width="340" height="250" role="img" aria-label="Painel retangular de 4 linhas por 5 colunas de azulejos quadrados de 10 cm de lado, com 7 azulejos pintados formando um L">
+  <rect width="340" height="250" fill="#fffdf5"/>
+  <rect x="75" y="34" width="38" height="38" fill="#c2410c" stroke="#fde68a" stroke-width="1.6"/>
+  <rect x="113" y="34" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.6"/>
+  <rect x="151" y="34" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.6"/>
+  <rect x="189" y="34" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.6"/>
+  <rect x="227" y="34" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.6"/>
+  <rect x="75" y="72" width="38" height="38" fill="#c2410c" stroke="#fde68a" stroke-width="1.6"/>
+  <rect x="113" y="72" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.6"/>
+  <rect x="151" y="72" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.6"/>
+  <rect x="189" y="72" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.6"/>
+  <rect x="227" y="72" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.6"/>
+  <rect x="75" y="110" width="38" height="38" fill="#c2410c" stroke="#fde68a" stroke-width="1.6"/>
+  <rect x="113" y="110" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.6"/>
+  <rect x="151" y="110" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.6"/>
+  <rect x="189" y="110" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.6"/>
+  <rect x="227" y="110" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.6"/>
+  <rect x="75" y="148" width="38" height="38" fill="#c2410c" stroke="#fde68a" stroke-width="1.6"/>
+  <rect x="113" y="148" width="38" height="38" fill="#c2410c" stroke="#fde68a" stroke-width="1.6"/>
+  <rect x="151" y="148" width="38" height="38" fill="#c2410c" stroke="#fde68a" stroke-width="1.6"/>
+  <rect x="189" y="148" width="38" height="38" fill="#c2410c" stroke="#fde68a" stroke-width="1.6"/>
+  <rect x="227" y="148" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.6"/>
+  <text x="94" y="24" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#c2410c">10 cm</text>
+  <text x="65" y="57" text-anchor="end" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#c2410c">10 cm</text>
+  <text x="170" y="214" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#1c1917">Painel 4 × 5 azulejos (7 pintados)</text>
+</svg>

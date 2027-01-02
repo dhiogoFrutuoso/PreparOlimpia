@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 260" width="520" height="260" role="img" aria-label="Trajetória hiperbólica de uma sonda passando atrás de um planeta em movimento para ganhar velocidade">
+  <rect width="520" height="260" fill="#071026"/>
+  <text x="260" y="24" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc">Manobra de assistência gravitacional (estilingue)</text>
+  <line x1="70" y1="120" x2="450" y2="120" stroke="#cbd5e1" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="6,4"/>
+  <circle cx="260" cy="120" r="24" fill="#d97706" stroke="#fef08a" stroke-width="2"/>
+  <text x="260" y="124" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#f8fafc">J</text>
+  <line x1="228" y1="86" x2="168" y2="86" stroke="#fef08a" stroke-width="2.4" stroke-linecap="round"/>
+  <polygon points="168,86 178,81 178,91" fill="#fef08a"/>
+  <text x="198" y="76" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#fef08a">v_planeta</text>
+  <path d="M 445,215 Q 325,185 295,120 Q 275,65 100,62" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="100,62 112,57 111,67" fill="#38bdf8"/>
+  <text x="405" y="232" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#7dd3fc">Entrada (v_inicial)</text>
+  <text x="145" y="50" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#7dd3fc">Saída (v_final &gt; v_inicial)</text>
+</svg>

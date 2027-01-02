@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 270" width="420" height="270" role="img" aria-label="Quadrado PQRS com triângulo equilátero interno PQT sobre a base PQ e triângulo sombreado TRS">
+  <rect width="420" height="270" fill="#ffffff"/>
+  <rect x="120" y="35" width="180" height="180" fill="#f8fafc" stroke="#0f2452" stroke-width="2.2"/>
+  <polygon points="120,215 300,215 210,59.1154" fill="#e0e7ff" stroke="#1d4ed8" stroke-width="1.8" stroke-linejoin="round"/>
+  <polygon points="210,59.1154 300,35 120,35" fill="#fef3c7" stroke="#b57c00" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="120" cy="215" r="3.5" fill="#0f2452"/>
+  <text x="106" y="229" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">P</text>
+  <circle cx="300" cy="215" r="3.5" fill="#0f2452"/>
+  <text x="314" y="229" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">Q</text>
+  <circle cx="300" cy="35" r="3.5" fill="#0f2452"/>
+  <text x="314" y="27" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">R</text>
+  <circle cx="120" cy="35" r="3.5" fill="#0f2452"/>
+  <text x="106" y="27" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">S</text>
+  <circle cx="210" cy="59.1154" r="3.5" fill="#0f2452"/>
+  <text x="210" y="77.1154" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">T</text>
+  <text x="210" y="237" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f2452">10</text>
+  <text x="100" y="125" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f2452">10</text>
+</svg>

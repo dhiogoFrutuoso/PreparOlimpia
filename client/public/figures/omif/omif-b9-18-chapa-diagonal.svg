@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="Chapa retangular ABCD de 16 cm por 12 cm com diagonal AC e triângulo interno formado por corte paralelo.">
+  <rect width="400" height="230" fill="#f8fafc"/>
+  <rect x="76" y="42" width="240" height="144" fill="#ffffff" stroke="#0f172a" stroke-width="2.3"/>
+  <line x1="76" y1="186" x2="316" y2="42" stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="316" y1="186" x2="252.471" y2="80.1176" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="5 3"/>
+  <circle cx="76" cy="186" r="3.5" fill="#0f2452" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="62" y="196" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">A</text>
+  <circle cx="316" cy="186" r="3.5" fill="#0f2452" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="330" y="196" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">B</text>
+  <circle cx="316" cy="42" r="3.5" fill="#0f2452" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="330" y="38" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">C</text>
+  <circle cx="76" cy="42" r="3.5" fill="#0f2452" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="62" y="38" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">D</text>
+  <circle cx="252.471" cy="80.1176" r="3.5" fill="#0f2452" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="242.471" y="70.1176" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">H</text>
+  <text x="196" y="208" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">16 cm</text>
+  <text x="50" y="118" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">12 cm</text>
+  <text x="300.235" y="139.059" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#d97706">BH</text>
+</svg>

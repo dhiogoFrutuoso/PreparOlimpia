@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 240" width="380" height="240" role="img" aria-label="Circunferência de raio 5 cm inscrita em quadrado de lado 10 cm e círculo menor tangente no canto.">
+  <rect width="380" height="240" fill="#f8fafc"/>
+  <circle cx="155" cy="120" r="78" fill="#dbeafe" fill-opacity="0.4" stroke="#0f172a" stroke-width="2.3"/>
+  <polygon points="99.8457,64.8457 210.154,64.8457 210.154,175.154 99.8457,175.154" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2" stroke-linejoin="round"/>
+  <line x1="99.8457" y1="64.8457" x2="210.154" y2="175.154" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 3"/>
+  <circle cx="155" cy="120" r="3.5" fill="#0f2452" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="99.8457" cy="64.8457" r="3.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="210.154" cy="64.8457" r="3.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="210.154" cy="175.154" r="3.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="99.8457" cy="175.154" r="3.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="171" y="110" text-anchor="start" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#d97706">d = 20 cm</text>
+  <text x="155" y="195.154" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d4ed8">L</text>
+  <rect x="256" y="66" width="112" height="108" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3" rx="8"/>
+  <text x="312" y="92" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Fresa Circular</text>
+  <text x="312" y="118" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="600" fill="#334155">Raio R = 10 cm</text>
+  <text x="312" y="140" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="600" fill="#1d4ed8">Quadrado</text>
+  <text x="312" y="158" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="600" fill="#1d4ed8">inscrito</text>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 260" width="520" height="260" role="img" aria-label="Elipse orbital com centro O, foco F, distância focal c e semieixo maior a">
+  <rect width="520" height="260" fill="#071026"/>
+  <ellipse cx="260" cy="138" rx="180" ry="100" fill="none" stroke="#93c5fd" stroke-width="2.2"/>
+  <line x1="80" y1="138" x2="440" y2="138" stroke="#cbd5e1" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="5,4"/>
+  <circle cx="260" cy="138" r="4.5" fill="#f8fafc"/>
+  <text x="260" y="158" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc">O</text>
+  <circle cx="152" cy="138" r="13" fill="#fef08a" stroke="#f59e0b" stroke-width="2"/>
+  <text x="152" y="168" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#fef08a">F (Sol)</text>
+  <line x1="152" y1="108" x2="260" y2="108" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>
+  <text x="206" y="100" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#fef08a">c = 3 UA</text>
+  <line x1="260" y1="83" x2="440" y2="83" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+  <text x="350" y="75" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#7dd3fc">a = 5 UA</text>
+  <text x="260" y="24" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc">Órbita elíptica de um cometa periódico</text>
+</svg>

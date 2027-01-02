@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 240" width="380" height="240" role="img" aria-label="Estandarte retangular de 16 cm de largura por 10 cm de altura contendo um triângulo dourado que liga toda a base inferior ao ponto médio da borda superior">
+  <rect width="380" height="240" fill="#fffdf5"/>
+  <rect x="74" y="46" width="232" height="145" fill="#e0f2fe" stroke="#1c1917" stroke-width="2.2"/>
+  <polygon points="74,191 306,191 190,46" fill="#eab308" stroke="#c2410c" stroke-width="2.4" stroke-linejoin="round" fill-opacity="0.82"/>
+  <circle cx="190" cy="46" r="3.8" fill="#dc2626"/>
+  <text x="190" y="215" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c1917">16 cm</text>
+  <text x="60" y="122.5" text-anchor="end" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c1917">10 cm</text>
+  <text x="190" y="34" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#dc2626">ponto médio</text>
+</svg>

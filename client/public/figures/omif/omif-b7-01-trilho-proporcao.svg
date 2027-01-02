@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 210" width="420" height="210" role="img" aria-label="Trilho horizontal AE de 96 cm dividido em quatro trechos proporcionais a 2, 3, 4 e 7.">
+  <rect width="420" height="210" fill="#f8fafc"/>
+  <rect x="36" y="94" width="43.5" height="32" fill="#dbeafe" stroke="#0f172a" stroke-width="2"/>
+  <text x="57.75" y="115" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">2k</text>
+  <rect x="79.5" y="94" width="65.25" height="32" fill="#cffafe" stroke="#0f172a" stroke-width="2"/>
+  <text x="112.125" y="115" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">3k</text>
+  <rect x="144.75" y="94" width="87" height="32" fill="#d1fae5" stroke="#0f172a" stroke-width="2"/>
+  <text x="188.25" y="115" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">4k</text>
+  <rect x="231.75" y="94" width="152.25" height="32" fill="#fef3c7" stroke="#0f172a" stroke-width="2"/>
+  <text x="307.875" y="115" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">7k</text>
+  <circle cx="36" cy="94" r="3.5" fill="#0f2452" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="36" y="82" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">A</text>
+  <circle cx="79.5" cy="94" r="3.5" fill="#0f2452" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="79.5" y="82" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">B</text>
+  <circle cx="144.75" cy="94" r="3.5" fill="#0f2452" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="144.75" y="82" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">C</text>
+  <circle cx="231.75" cy="94" r="3.5" fill="#0f2452" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="231.75" y="82" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">D</text>
+  <circle cx="384" cy="94" r="3.5" fill="#0f2452" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="384" y="82" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">E</text>
+  <line x1="36" y1="152" x2="384" y2="152" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="36" y1="146" x2="36" y2="158" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="384" y1="146" x2="384" y2="158" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="210" y="172" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#334155">Comprimento total AE = 96 cm</text>
+</svg>

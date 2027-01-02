@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 230" width="380" height="230" role="img" aria-label="Planta de um palco em formato de trapézio com base inferior de 14 metros, base superior de 6 metros e altura perpendicular de 5 metros">
+  <rect width="380" height="230" fill="#fffdf5"/>
+  <polygon points="64,172 316,172 244,82 136,82" fill="#fef9c3" stroke="#c2410c" stroke-width="2.5" stroke-linejoin="round"/>
+  <line x1="136" y1="82" x2="136" y2="172" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-dasharray="5,4"/>
+  <line x1="146" y1="172" x2="146" y2="162" stroke="#dc2626" stroke-width="1.4" stroke-linecap="round"/>
+  <line x1="136" y1="162" x2="146" y2="162" stroke="#dc2626" stroke-width="1.4" stroke-linecap="round"/>
+  <text x="190" y="68" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c1917">b = 6 m</text>
+  <text x="190" y="198" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c1917">B = 14 m</text>
+  <text x="146" y="131" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#dc2626">h = 5 m</text>
+</svg>
