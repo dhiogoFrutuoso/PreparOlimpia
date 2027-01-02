@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 300" width="540" height="300" role="img" aria-label="Faixa de três quadrados">
+  <rect width="540" height="300" rx="14" fill="#fffdf5"/>
+  <rect x="14" y="14" width="512" height="272" fill="#fffdf5" stroke="#fde68a" stroke-width="1.5" rx="14"/>
+  <text x="270" y="42" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#1c1917">Faixa decorativa montada com 3 quadrados idênticos</text>
+  <rect x="105" y="88" width="110" height="110" fill="#fef9c3" stroke="#c2410c" stroke-width="2.6"/>
+  <text x="160" y="148" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Q1</text>
+  <rect x="215" y="88" width="110" height="110" fill="#dcfce7" stroke="#c2410c" stroke-width="2.6"/>
+  <text x="270" y="148" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Q2</text>
+  <rect x="325" y="88" width="110" height="110" fill="#e0f2fe" stroke="#c2410c" stroke-width="2.6"/>
+  <text x="380" y="148" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#1c1917">Q3</text>
+  <line x1="105" y1="220" x2="435" y2="220" stroke="#1c1917" stroke-width="1.6" stroke-linecap="round"/>
+  <line x1="105" y1="214" x2="105" y2="226" stroke="#1c1917" stroke-width="1.6" stroke-linecap="round"/>
+  <line x1="435" y1="214" x2="435" y2="226" stroke="#1c1917" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="270" y="240" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#dc2626">Contorno externo completo = 40 cm</text>
+</svg>

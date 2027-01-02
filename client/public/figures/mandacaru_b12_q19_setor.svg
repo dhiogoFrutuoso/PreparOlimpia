@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 320" width="540" height="320" role="img" aria-label="Peça de madeira em setor circular de raio 12 cm e 60 graus">
+  <rect width="540" height="320" rx="14" fill="#fffdf5"/>
+  <rect x="14" y="14" width="512" height="292" fill="#fffdf5" stroke="#fde68a" stroke-width="1.5" rx="14"/>
+  <text x="270" y="38" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#1c1917">Peça de madeira em setor circular de abertura 60°</text>
+  <path d="M 170 244 L 345.0 244.0 A 175 175 0 0 0 257.5 92.4 Z" fill="#dcfce7" stroke="#15803d" stroke-width="2.6" />
+  <circle cx="170" cy="244" r="4.5" fill="#1c1917"/>
+  <text x="218" y="222" text-anchor="start" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#dc2626">60°</text>
+  <text x="262" y="266" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#c2410c">R = 12 cm</text>
+  <text x="270" y="294" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#57534e">Abertura equivalente a 1/6 da volta completa</text>
+</svg>

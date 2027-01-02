@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 320" width="540" height="320" role="img" aria-label="Planta de pátio escolar em formato de L">
+  <rect width="540" height="320" rx="14" fill="#fffdf5"/>
+  <rect x="14" y="14" width="512" height="292" fill="#fffdf5" stroke="#fde68a" stroke-width="1.5" rx="14"/>
+  <text x="270" y="40" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#1c1917">Planta do pátio em formato de L</text>
+  <polygon points="155,256 375,256 375,190 243,190 243,80 155,80" fill="#fef9c3" stroke="#c2410c" stroke-width="2.6" stroke-linejoin="round"/>
+  <line x1="243" y1="190" x2="243" y2="256" stroke="#0369a1" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="5,4"/>
+  <text x="265" y="278" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c1917">10 m</text>
+  <text x="139" y="168" text-anchor="end" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c1917">8 m</text>
+  <text x="199" y="70" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#c2410c">4 m</text>
+  <text x="391" y="226" text-anchor="start" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#c2410c">3 m</text>
+  <text x="270" y="294" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#57534e">Todos os cantos formam ângulos retos</text>
+</svg>

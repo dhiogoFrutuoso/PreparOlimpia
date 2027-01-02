@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 310" width="540" height="310" role="img" aria-label="Escadinha de bloquinhos com alturas 1, 2, 3 e 4 quadradinhos">
+  <rect width="540" height="310" rx="14" fill="#fffdf5"/>
+  <rect x="14" y="14" width="512" height="282" fill="#fffdf5" stroke="#fde68a" stroke-width="1.5" rx="14"/>
+  <text x="270" y="38" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#1c1917">Escadinha montada com bloquinhos quadrados</text>
+  <rect x="182" y="206" width="44" height="44" fill="#fef9c3" stroke="#1c1917" stroke-width="2"/>
+  <rect x="226" y="206" width="44" height="44" fill="#dcfce7" stroke="#1c1917" stroke-width="2"/>
+  <rect x="226" y="162" width="44" height="44" fill="#dcfce7" stroke="#1c1917" stroke-width="2"/>
+  <rect x="270" y="206" width="44" height="44" fill="#e0f2fe" stroke="#1c1917" stroke-width="2"/>
+  <rect x="270" y="162" width="44" height="44" fill="#e0f2fe" stroke="#1c1917" stroke-width="2"/>
+  <rect x="270" y="118" width="44" height="44" fill="#e0f2fe" stroke="#1c1917" stroke-width="2"/>
+  <rect x="314" y="206" width="44" height="44" fill="#ffedd5" stroke="#1c1917" stroke-width="2"/>
+  <rect x="314" y="162" width="44" height="44" fill="#ffedd5" stroke="#1c1917" stroke-width="2"/>
+  <rect x="314" y="118" width="44" height="44" fill="#ffedd5" stroke="#1c1917" stroke-width="2"/>
+  <rect x="314" y="74" width="44" height="44" fill="#ffedd5" stroke="#1c1917" stroke-width="2"/>
+  <text x="270" y="280" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="600" fill="#57534e">Quatro colunas com 1, 2, 3 e 4 bloquinhos de altura</text>
+</svg>

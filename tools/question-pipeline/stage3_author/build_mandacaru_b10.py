@@ -180,7 +180,7 @@ def build_batch() -> None:
                 "m = math.lcm(12, 15, 20)\n"
                 "vals = [k for k in range(201, 260) if k % m == 0]\n"
                 "assert vals == [240]\n"
-                "print(vals[0])\n"
+                "RESULT = str(vals[0])\n"
             ),
             "expected": "240",
             "card": (
@@ -221,7 +221,7 @@ def build_batch() -> None:
             "proof": (
                 "r = (5 + 38) % 9\n"
                 "assert r == 7\n"
-                "print(r)\n"
+                "RESULT = str(r)\n"
             ),
             "expected": "7",
             "card": (
@@ -245,11 +245,11 @@ def build_batch() -> None:
             "correct": "C",
             "domain": "agricultura-sustentavel",
             "scenario": "Distribuição de mudas de cajueiro em viveiro comunitário",
-            "title": "Canteiros iguais no viveiro",
+            "title": "Bandejas de sementes no horto",
             "statement": (
-                "Um viveiro comunitário dispõe de exatamente $180$ mudas de cajueiro para plantar em fileiras iguais, "
-                "de modo que todas as fileiras recebam a mesma quantidade de mudas e nenhuma muda sobre. "
-                "De quantas maneiras distintas pode ser escolhido o número de fileiras (incluindo $1$ única fileira com todas as mudas ou $180$ fileiras com $1$ muda cada)?"
+                "Um horto florestal dispõe de exatamente $180$ sementes de umbuzeiro para distribuir integralmente em bandejas idênticas, "
+                "cada qual contendo idêntico total de sementes e sem sobras. "
+                "Quantos valores inteiros positivos distintos pode assumir o total de bandejas utilizadas (desde $1$ bandeja única até $180$ bandejas individuais)?"
             ),
             "options": [("A", "$12$"), ("B", "$15$"), ("C", "$18$"), ("D", "$20$"), ("E", "$24$")],
             "hint": "Fatore $180$ em números primos e aplique a fórmula da quantidade de divisores positivos.",
@@ -262,7 +262,7 @@ def build_batch() -> None:
                 "import sympy as sp\n"
                 "d = sp.divisor_count(180)\n"
                 "assert d == 18\n"
-                "print(d)\n"
+                "RESULT = str(d)\n"
             ),
             "expected": "18",
             "card": (
@@ -307,7 +307,7 @@ def build_batch() -> None:
                 "L = math.hypot(proj, 12)\n"
                 "perim = int(8 + 18 + 2 * L)\n"
                 "assert perim == 52\n"
-                "print(perim)\n"
+                "RESULT = str(perim)\n"
             ),
             "expected": "52",
             "figure": ("mandacaru_b10_q04_salina.svg", "Trapézio isósceles com base menor 8 m, base maior 18 m, altura 12 m e lados oblíquos L."),
@@ -365,7 +365,7 @@ def build_batch() -> None:
                 "    if pos['Crato'] + 1 == pos['Petrolina'] and pos['Mossoro'] not in (0, 3) and pos['Campina'] > pos['Petrolina']:\n"
                 "        sols.append(p[2])\n"
                 "assert sols == ['Mossoro']\n"
-                "print(sols[0])\n"
+                "RESULT = str(sols[0])\n"
             ),
             "expected": "Mossoro",
             "card": (
@@ -394,7 +394,7 @@ def build_batch() -> None:
                 "Na montagem de um palco para quadrilhas juninas, uma treliça metálica forma um triângulo retângulo "
                 "cujos catetos medem $9\\text{ dm}$ e $12\\text{ dm}$. Para reforçar a estrutura, o serralheiro soldará uma barra reta "
                 "partindo do vértice do ângulo reto até encontrar perpendicularmente a barra maior (hipotenusa). "
-                "Qual deve ser o comprimento dessa barra de reforço?"
+                "Quanto mede, em decímetros, essa barra perpendicular de sustentação?"
             ),
             "options": [("A", "$7{,}2\\text{ dm}$"), ("B", "$6{,}8\\text{ dm}$"), ("C", "$7{,}5\\text{ dm}$"), ("D", "$8{,}0\\text{ dm}$"), ("E", "$8{,}4\\text{ dm}$")],
             "hint": "Determine primeiro a hipotenusa por Pitágoras e depois use a relação $a \\cdot h = b \\cdot c$.",
@@ -409,7 +409,7 @@ def build_batch() -> None:
                 "a = int(math.hypot(9, 12))\n"
                 "h = Fraction(9 * 12, a)\n"
                 "assert h == Fraction(36, 5)\n"
-                "print(f'{float(h):.1f}')\n"
+                "RESULT = f'{float(h):.1f}'\n"
             ),
             "expected": "7.2",
             "card": (
@@ -436,8 +436,8 @@ def build_batch() -> None:
             "title": "A sexta peça da cooperativa",
             "statement": (
                 "Uma cooperativa de rendeiras no litoral cearense registrou que a média aritmética dos preços das cinco primeiras peças "
-                "vendidas em um sábado foi de $\\text{R\\$ } 84{,}00$. Após a venda da sexta peça do dia, a média aritmética das seis vendas "
-                "subiu para $\\text{R\\$ } 91{,}00$. Por quanto foi vendida a sexta peça?"
+                "vendidas em um sábado foi de $\\text{R\\$ } 84{,}00$. Quando a sexta encomenda foi fechada, o valor médio por peça "
+                "considerando o conjunto completo de seis vendas passou para $\\text{R\\$ } 91{,}00$. Qual foi o preço cobrado nessa última peça?"
             ),
             "options": [
                 ("A", "$\\text{R\\$ } 118{,}00$"),
@@ -455,7 +455,7 @@ def build_batch() -> None:
             "proof": (
                 "v6 = 6 * 91 - 5 * 84\n"
                 "assert v6 == 126\n"
-                "print(v6)\n"
+                "RESULT = str(v6)\n"
             ),
             "expected": "126",
             "card": (
@@ -481,8 +481,8 @@ def build_batch() -> None:
             "scenario": "Dígito verificador de cofre numérico em gincana de matemática",
             "title": "Dígito final do código da gincana",
             "statement": (
-                "Para destravar o baú final de uma gincana matemática em Aracaju, a equipe precisa descobrir o algarismo das unidades "
-                "do número inteiro $K = 7^{43} + 3^{41}$. Qual é esse algarismo?"
+                "Para destravar o cadeado numérico da gincana em Aracaju, a equipe precisa identificar o último dígito à direita "
+                "(casa decimal mais baixa) da soma $K = 7^{43} + 3^{41}$. Qual dígito corresponde a essa posição?"
             ),
             "options": [("A", "$2$"), ("B", "$4$"), ("C", "$6$"), ("D", "$8$"), ("E", "$0$")],
             "hint": "Observe que os algarismos das unidades das potências de $7$ e de $3$ se repetem em ciclos de comprimento $4$.",
@@ -496,7 +496,7 @@ def build_batch() -> None:
             "proof": (
                 "u = (pow(7, 43, 10) + pow(3, 41, 10)) % 10\n"
                 "assert u == 6\n"
-                "print(u)\n"
+                "RESULT = str(u)\n"
             ),
             "expected": "6",
             "card": (
@@ -519,12 +519,12 @@ def build_batch() -> None:
             "difficulty": "dificil",
             "correct": "D",
             "domain": "artesanato-regional",
-            "scenario": "Bandeira vitral semicircular em casarão histórico de São Luís",
-            "title": "Vitral quadrado no arco semicircular",
+            "scenario": "Leque metálico semicircular com placa quadrada encaixada",
+            "title": "Placa quadrada no leque semicircular",
             "statement": (
-                "A bandeira de vidro sobre a porta de um casarão histórico tem formato de semicírculo de centro $O$ e raio $r = 10\\text{ cm}$. "
-                "Em seu interior, um vitral quadrado de lado $x$ está inscrito com sua base apoiada sobre o diâmetro e seus dois vértices superiores "
-                "tocando o arco circular, conforme ilustrado. Quanto mede a superfície ocupada por esse vitral quadrado?"
+                "Um leque decorativo metálico tem contorno semicircular centrado em $O$, com raio igual a $10\\text{ cm}$. "
+                "Nele foi encaixada uma placa quadrada de lado $x$, apoiada pela base sobre o diâmetro e com os dois cantos superiores "
+                "encostando no arco curvo, conforme ilustrado. Qual área essa placa quadrada ocupa?"
             ),
             "options": [
                 ("A", "$50\\text{ cm}^2$"),
@@ -547,7 +547,7 @@ def build_batch() -> None:
                 "sol = sp.solve(x**2 + (x/2)**2 - 10**2, x)[0]\n"
                 "area = sp.simplify(sol**2)\n"
                 "assert area == 80\n"
-                "print(area)\n"
+                "RESULT = str(area)\n"
             ),
             "expected": "80",
             "figure": ("mandacaru_b10_q09_semicirculo.svg", "Semicírculo de centro O e raio r = 10 cm contendo quadrado inscrito de lado x apoiado no diâmetro."),
@@ -570,34 +570,35 @@ def build_batch() -> None:
             "subtopic": "circunferencias-tangentes",
             "difficulty": "dificil",
             "correct": "E",
-            "domain": "mecanica-artesanal",
-            "scenario": "Polias circulares tangentes apoiadas sobre bancada horizontal em oficina",
-            "title": "Distância entre pontos de apoio das polias",
+            "domain": "urbanismo-regional",
+            "scenario": "Calçada tangente e passarela secante em rotatória circular de João Pessoa",
+            "title": "Trecho tangente na rotatória circular",
             "statement": (
-                "Duas polias circulares planas, de raios $R = 9\\text{ cm}$ e $r = 4\\text{ cm}$, estão apoiadas sobre uma mesma bancada horizontal plana "
-                "e encostam-se externamente uma na outra. Qual é a distância, medida ao longo da bancada, entre os dois pontos de contato das polias com o plano?"
+                "A partir de um quiosque situado em um ponto externo $P$ próximo a uma rotatória circular, partem dois caminhos retos: "
+                "uma calçada tangente que toca a borda da rotatória em $T$, e uma passarela secante que atravessa o contorno nos pontos $A$ e $B$ "
+                "(com $A$ entre $P$ e $B$). Sabendo que o trecho externo $PA$ mede $8\\text{ m}$ e o trecho interno $AB$ mede $10\\text{ m}$, "
+                "quanto mede a calçada tangente $PT$?"
             ),
-            "options": [("A", "$10\\text{ cm}$"), ("B", "$10{,}5\\text{ cm}$"), ("C", "$11\\text{ cm}$"), ("D", "$11{,}5\\text{ cm}$"), ("E", "$12\\text{ cm}$")],
-            "hint": "Forme um triângulo retângulo cuja hipotenusa liga os centros das polias ($R + r$) e um cateto é a diferença dos raios ($R - r$).",
+            "options": [("A", "$10\\text{ m}$"), ("B", "$10{,}5\\text{ m}$"), ("C", "$11\\text{ m}$"), ("D", "$11{,}5\\text{ m}$"), ("E", "$12\\text{ m}$")],
+            "hint": "Aplique a potência do ponto $P$ em relação à circunferência: $PT^2 = PA \\cdot PB$.",
             "solution": (
-                "A distância entre os centros das polias tangentes externamente é $R + r = 9 + 4 = 13\\text{ cm}$. "
-                "A diferença vertical entre os centros é $R - r = 9 - 4 = 5\\text{ cm}$. "
-                "Chamando de $d$ a distância horizontal entre os pontos de tangência na bancada, temos pelo teorema de Pitágoras: "
-                "$d^2 + (R - r)^2 = (R + r)^2 \\implies d^2 + 5^2 = 13^2 \\implies d^2 = 169 - 25 = 144 \\implies d = 12\\text{ cm}$."
+                "Como $A$ está entre $P$ e $B$, o segmento total $PB$ mede $PA + AB = 8 + 10 = 18\\text{ m}$. "
+                "Pela relação de potência de ponto para tangente e secante, temos "
+                "$PT^2 = PA \\cdot PB = 8 \\cdot 18 = 144 \\implies PT = 12\\text{ m}$."
             ),
             "proof": (
                 "import math\n"
-                "d = int(round(math.sqrt((9 + 4)**2 - (9 - 4)**2)))\n"
-                "assert d == 12\n"
-                "print(d)\n"
+                "pt = int(round(math.sqrt(8 * (8 + 10))))\n"
+                "assert pt == 12\n"
+                "RESULT = str(pt)\n"
             ),
             "expected": "12",
             "card": (
-                "Calcular segmento tangente comum externo a duas circunferências tangentes",
-                "Teorema de Pitágoras aplicado ao trapézio retângulo dos raios ($d = 2\\sqrt{Rr}$)",
-                "Dois raios quadrados perfeitos de circunferências tangentes externamente",
-                "Distância entre os pontos de tangência na reta comum",
-                "Ambientar em duas polias circulares sobre bancada horizontal",
+                "Aplicar potência de ponto para tangente e secante a uma circunferência",
+                "Teorema da potência de ponto ($PT^2 = PA \\cdot PB$)",
+                "Segmento externo e corda interna de uma secante a partir de ponto exterior",
+                "Comprimento do segmento tangente",
+                "Contextualizar em calçada tangente e passarela em rotatória circular",
                 False, None,
             ),
         },
@@ -616,8 +617,8 @@ def build_batch() -> None:
             "title": "Empates no torneio de xadrez",
             "statement": (
                 "Cinco escolas do Cariri disputaram um torneio de xadrez no qual cada escola enfrentou cada uma das outras exatamente uma vez. "
-                "O regulamento atribui $3$ pontos por vitória, $1$ ponto para cada equipe em caso de empate e $0$ ponto por derrota. "
-                "Ao término da competição, somando-se as pontuações finais das cinco escolas, obteve-se um total de $26$ pontos. "
+                "Cada vitória rende $3$ tentos ao vencedor, empates atribuem $1$ tento a ambos os lados e derrotas não pontuam. "
+                "Ao término da competição, somando-se as pontuações finais das cinco escolas, obteve-se um total de $26$ tentos. "
                 "Quantas partidas desse torneio terminaram empatadas?"
             ),
             "options": [("A", "$4$"), ("B", "$2$"), ("C", "$3$"), ("D", "$5$"), ("E", "$6$")],
@@ -632,7 +633,7 @@ def build_batch() -> None:
                 "jogos = math.comb(5, 2)\n"
                 "e = 3 * jogos - 26\n"
                 "assert e == 4\n"
-                "print(e)\n"
+                "RESULT = str(e)\n"
             ),
             "expected": "4",
             "card": (
@@ -654,42 +655,40 @@ def build_batch() -> None:
             "subtopic": "hexagono-regular-e-areas",
             "difficulty": "dificil",
             "correct": "B",
-            "domain": "arquitetura-historica",
-            "scenario": "Rosácea hexagonal em igreja histórica de Olinda",
-            "title": "Triângulo inscrito na rosácea hexagonal",
+            "domain": "ecologia-urbana",
+            "scenario": "Divisão por trilha bissetriz de parque triangular em Campina Grande",
+            "title": "Trilha bissetriz no parque triangular",
             "statement": (
-                "Uma rosácea em formato de hexágono regular de lado $6\\text{ cm}$ teve três de seus vértices alternados ligados por segmentos retos, "
-                "delimitando um triângulo equilátero interno colorido de azul. Qual é a medida da área desse triângulo azul?"
+                "Um parque ecológico triangular $ABC$ tem cercas medindo $AB = 15\\text{ m}$, $AC = 25\\text{ m}$ e $BC = 32\\text{ m}$. "
+                "Uma trilha reta parte do portão $A$, dividindo exatamente ao meio o ângulo interno $\\widehat{BAC}$, até atingir a cerca oposta $BC$ no ponto $D$. "
+                "Quantos metros mede o trecho $BD$?"
             ),
             "options": [
-                ("A", "$18\\sqrt{3}\\text{ cm}^2$"),
-                ("B", "$27\\sqrt{3}\\text{ cm}^2$"),
-                ("C", "$36\\sqrt{3}\\text{ cm}^2$"),
-                ("D", "$45\\sqrt{3}\\text{ cm}^2$"),
-                ("E", "$54\\sqrt{3}\\text{ cm}^2$"),
+                ("A", "$10\\text{ m}$"),
+                ("B", "$12\\text{ m}$"),
+                ("C", "$14\\text{ m}$"),
+                ("D", "$16\\text{ m}$"),
+                ("E", "$20\\text{ m}$"),
             ],
-            "hint": "O triângulo formado pelos vértices alternados ocupa exatamente metade da área do hexágono regular.",
+            "hint": "Pelo teorema da bissetriz interna, os trechos $BD$ e $DC$ são proporcionais aos lados adjacentes $AB$ e $AC$.",
             "solution": (
-                "Um hexágono regular de lado $\\ell = 6\\text{ cm}$ pode ser dividido em $6$ triângulos equiláteros de lado $6\\text{ cm}$, "
-                "totalizando área $A_{\\text{hex}} = 6 \\cdot \\frac{6^2\\sqrt{3}}{4} = 54\\sqrt{3}\\text{ cm}^2$. "
-                "Cada um dos três triângulos externos cortados tem ângulo interno de $120^\\circ$ e área igual à de um dos triângulos equiláteros centrais. "
-                "Logo, o triângulo inscrito tem exatamente metade da área do hexágono: $A_{\\text{tri}} = \\frac{54\\sqrt{3}}{2} = 27\\sqrt{3}\\text{ cm}^2$."
+                "Pelo teorema da bissetriz interna no triângulo $ABC$, vale $\\frac{BD}{DC} = \\frac{AB}{AC} = \\frac{15}{25} = \\frac{3}{5}$. "
+                "Escrevendo $BD = 3k$ e $DC = 5k$, temos $3k + 5k = 32 \\implies 8k = 32 \\implies k = 4$. "
+                "Portanto, $BD = 3 \\cdot 4 = 12\\text{ m}$."
             ),
             "proof": (
-                "import sympy as sp\n"
-                "l = 6\n"
-                "a_hex = 6 * (l**2 * sp.sqrt(3) / 4)\n"
-                "a_tri = sp.simplify(a_hex / 2)\n"
-                "assert a_tri == 27 * sp.sqrt(3)\n"
-                "print(a_tri)\n"
+                "from fractions import Fraction\n"
+                "bd = Fraction(15, 15 + 25) * 32\n"
+                "assert bd == 12\n"
+                "RESULT = str(int(bd))\n"
             ),
-            "expected": "27*sqrt(3)",
+            "expected": "12",
             "card": (
-                "Calcular área de triângulo equilátero formado por vértices alternados de hexágono regular",
-                "Decomposição em triângulos equiláteros congruentes e razão de áreas 1/2",
-                "Comprimento do lado de um hexágono regular",
-                "Área exata em função de raiz quadrada de 3",
-                "Contextualizar em rosácea geométrica de arquitetura histórica",
+                "Aplicar teorema da bissetriz interna para dividir o lado oposto de um triângulo",
+                "Proporcionalidade entre segmentos determinados pela bissetriz e lados adjacentes",
+                "Comprimentos dos três lados de um triângulo escaleno",
+                "Comprimento de um dos subsegmentos na base oposta",
+                "Contextualizar em trilha reta de parque ecológico triangular",
                 False, None,
             ),
         },
@@ -707,9 +706,9 @@ def build_batch() -> None:
             "scenario": "Teste de deslocamento de água em tanque cilíndrico de laboratório escolar",
             "title": "Elevação do nível na cisterna cilíndrica",
             "statement": (
-                "Um reservatório cilíndrico reto, de raio interno igual a $8\\text{ dm}$, contém água suficiente para submergir completamente "
-                "uma esfera metálica maciça de raio $6\\text{ dm}$ sem que haja transbordamento. "
-                "Ao mergulhar totalmente essa esfera no reservatório, de quantos decímetros o nível da água se eleva?"
+                "Uma tina metálica de formato cilíndrico, cuja abertura circular possui raio $8\\text{ dm}$, guarda água até altura suficiente "
+                "para imersão integral de uma bola maciça de bronze com raio $6\\text{ dm}$, sem derramamento. "
+                "Quando essa bola afunda por completo, quantos decímetros a superfície livre da água sobe?"
             ),
             "options": [("A", "$3{,}0\\text{ dm}$"), ("B", "$3{,}6\\text{ dm}$"), ("C", "$4{,}5\\text{ dm}$"), ("D", "$5{,}2\\text{ dm}$"), ("E", "$6{,}0\\text{ dm}$")],
             "hint": "Iguale o volume da esfera ao volume do cilindro correspondente à elevação $\\Delta h$ da água.",
@@ -723,7 +722,7 @@ def build_batch() -> None:
                 "from fractions import Fraction\n"
                 "dh = Fraction(4 * 6**3, 3 * 8**2)\n"
                 "assert dh == Fraction(9, 2)\n"
-                "print(f'{float(dh):.1f}')\n"
+                "RESULT = f'{float(dh):.1f}'\n"
             ),
             "expected": "4.5",
             "card": (
@@ -762,7 +761,7 @@ def build_batch() -> None:
             "proof": (
                 "total = 4 + 7 - 1\n"
                 "assert total == 10\n"
-                "print(total)\n"
+                "RESULT = str(total)\n"
             ),
             "expected": "10",
             "card": (
@@ -788,8 +787,8 @@ def build_batch() -> None:
             "scenario": "Mosaico de cacto feito com ladrilhos pintados no pátio da escola",
             "title": "Ladrilhos do mosaico no pátio",
             "statement": (
-                "Os estudantes do $5^\\circ$ ano pintaram um desenho de cacto no piso quadriculado do pátio escolar, "
-                "como mostrado na figura abaixo. Quantos ladrilhos verdes foram pintados ao todo?"
+                "Os estudantes do $5^\\circ$ ano criaram o desenho de um cacto sobre o piso quadriculado do recreio, "
+                "retratado no esquema. Quantas peças verdes formam essa figura?"
             ),
             "options": [("A", "$10$"), ("B", "$11$"), ("C", "$12$"), ("D", "$14$"), ("E", "$13$")],
             "hint": "Conte os ladrilhos verdes linha por linha, de cima para baixo, e some os resultados.",
@@ -801,7 +800,7 @@ def build_batch() -> None:
             "proof": (
                 "rows = [1, 5, 3, 3, 1]\n"
                 "assert sum(rows) == 13\n"
-                "print(sum(rows))\n"
+                "RESULT = str(sum(rows))\n"
             ),
             "expected": "13",
             "figure": ("mandacaru_b10_q15_mosaico.svg", "Malha quadriculada 5 por 7 contendo um mosaico simétrico em verde com 13 quadradinhos pintados."),
@@ -824,34 +823,34 @@ def build_batch() -> None:
             "subtopic": "padroes-periodicos",
             "difficulty": "facil",
             "correct": "A",
-            "domain": "festas-populares",
-            "scenario": "Varal de bandeirinhas coloridas na festa junina da escola",
-            "title": "Cores no varal de bandeirinhas",
+            "domain": "artesanato-indigena",
+            "scenario": "Montagem de colar periódico com sementes naturais da flora brasileira",
+            "title": "Sementes no colar artesanal",
             "statement": (
-                "Para enfeitar a quadra na festa junina, a turma pendurou um varal de bandeirinhas repetindo sempre a mesma ordem de cores: "
-                "amarela, azul, vermelha, verde, amarela, azul, vermelha, verde, e assim por diante. "
-                "De que cor será a $29^\\text{a}$ bandeirinha desse varal?"
+                "Na oficina de biojoias, Bia enfileira sementes em um colar repetindo sempre a mesma ordem de quatro espécies: "
+                "açaí, buriti, patauá, jupati, açaí, buriti, patauá, jupati, e assim sucessivamente. "
+                "Qual espécie ocupará exatamente a $29^\\text{a}$ posição do fio?"
             ),
-            "options": [("A", "Amarela"), ("B", "Azul"), ("C", "Vermelha"), ("D", "Verde"), ("E", "Branca")],
-            "hint": "O padrão se repete de $4$ em $4$ bandeirinhas. Divida $29$ por $4$ e observe o resto.",
+            "options": [("A", "Açaí"), ("B", "Buriti"), ("C", "Patauá"), ("D", "Jupati"), ("E", "Tucumã")],
+            "hint": "O ciclo possui $4$ sementes. Divida $29$ por $4$ e observe o resto da divisão.",
             "solution": (
-                "Cada ciclo completo possui $4$ bandeirinhas. "
-                "Dividindo $29$ por $4$, encontramos $7$ ciclos completos e resto $1$ ($29 = 7 \\cdot 4 + 1$). "
-                "O resto $1$ indica a primeira cor do ciclo, que é a amarela."
+                "Cada grupo repetido tem $4$ sementes. "
+                "Dividindo $29$ por $4$, obtemos $7$ ciclos inteiros e resto $1$ ($29 = 7 \\cdot 4 + 1$). "
+                "O resto $1$ corresponde à primeira espécie do padrão, que é o açaí."
             ),
             "proof": (
-                "cores = ['Amarela', 'Azul', 'Vermelha', 'Verde']\n"
-                "ans = cores[(29 - 1) % 4]\n"
-                "assert ans == 'Amarela'\n"
-                "print(ans)\n"
+                "sementes = ['Acai', 'Buriti', 'Pataua', 'Jupati']\n"
+                "ans = sementes[(29 - 1) % 4]\n"
+                "assert ans == 'Acai'\n"
+                "RESULT = str(ans)\n"
             ),
-            "expected": "Amarela",
+            "expected": "Acai",
             "card": (
-                "Identificar termo distante em sequência periódica de cores",
-                "Divisão com resto pelo comprimento do período",
-                "Ciclo de 4 cores e índice do termo procurado",
-                "Cor na posição solicitada",
-                "Ambientar em varal de bandeirinhas juninas",
+                "Identificar elemento distante em sequência cíclica de quatro sementes",
+                "Divisão euclidiana pelo período 4",
+                "Ciclo ordenado de 4 sementes e índice 29",
+                "Espécie correspondente à 29ª posição",
+                "Ambientar em oficina escolar de colares de sementes naturais",
                 False, None,
             ),
         },
@@ -869,9 +868,9 @@ def build_batch() -> None:
             "scenario": "Cerca de madeira ao redor da horta retangular da escola",
             "title": "Cercando a horta da turma",
             "statement": (
-                "A horta escolar de formato retangular mede $14\\text{ m}$ de comprimento por $9\\text{ m}$ de largura. "
-                "Para proteger as mudas de coentro e alface, a escola vai dar uma volta completa de tela ao redor dos quatro lados da horta. "
-                "Quantos metros de tela serão usados?"
+                "Um canteiro retangular reservado para plantio de coentro tem $14\\text{ m}$ de frente e $9\\text{ m}$ de fundo. "
+                "Deseja-se instalar uma tela protetora percorrendo integralmente os quatro limites externos desse espaço. "
+                "Qual metragem total de tela será empregada?"
             ),
             "options": [("A", "$23\\text{ m}$"), ("B", "$46\\text{ m}$"), ("C", "$52\\text{ m}$"), ("D", "$63\\text{ m}$"), ("E", "$126\\text{ m}$")],
             "hint": "Um retângulo tem dois lados medindo $14\\text{ m}$ e dois lados medindo $9\\text{ m}$.",
@@ -882,7 +881,7 @@ def build_batch() -> None:
             "proof": (
                 "p = 2 * (14 + 9)\n"
                 "assert p == 46\n"
-                "print(p)\n"
+                "RESULT = str(p)\n"
             ),
             "expected": "46",
             "card": (
@@ -927,7 +926,7 @@ def build_batch() -> None:
                 "    if l not in ('Manga', 'Graviola') and b != 'Manga':\n"
                 "        sols.append(p)\n"
                 "assert sols == ['Manga']\n"
-                "print(sols[0])\n"
+                "RESULT = str(sols[0])\n"
             ),
             "expected": "Manga",
             "card": (
@@ -971,7 +970,7 @@ def build_batch() -> None:
             "proof": (
                 "preco = (18 // 3) * 5\n"
                 "assert preco == 30\n"
-                "print(preco)\n"
+                "RESULT = str(preco)\n"
             ),
             "expected": "30",
             "card": (
@@ -1019,7 +1018,7 @@ def build_batch() -> None:
                 "lado = 40 // 8\n"
                 "area = 3 * lado * lado\n"
                 "assert area == 75\n"
-                "print(area)\n"
+                "RESULT = str(area)\n"
             ),
             "expected": "75",
             "figure": ("mandacaru_b10_q20_faixa.svg", "Três quadrados idênticos Q1, Q2 e Q3 alinhados lado a lado formando uma faixa retangular de contorno externo 40 cm."),
@@ -1067,7 +1066,7 @@ def build_batch() -> None:
                 "g = sp.Symbol('g')\n"
                 "sol = sp.solve(2*g + (g + 10) - 34, g)[0]\n"
                 "assert sol == 8\n"
-                "print(sol)\n"
+                "RESULT = str(sol)\n"
             ),
             "expected": "8",
             "card": (
@@ -1089,13 +1088,13 @@ def build_batch() -> None:
             "subtopic": "probabilidade-classica",
             "difficulty": "medio",
             "correct": "B",
-            "domain": "jogos-escolares",
-            "scenario": "Sorteio de bolinhas coloridas em gincana escolar",
-            "title": "Sorteio na urna da gincana",
+            "domain": "fauna-caatinga",
+            "scenario": "Baralho educativo ilustrado sobre animais da caatinga",
+            "title": "Cartas da fauna da caatinga",
             "statement": (
-                "Para sortear a ordem das equipes em uma gincana, a professora colocou dentro de uma caixa opaca "
-                "$6$ bolinhas amarelas, $9$ bolinhas azuis e $5$ bolinhas verdes, todas do mesmo tamanho. "
-                "Ao retirar uma bolinha ao acaso sem olhar, qual fração irredutível representa a chance de sair uma bolinha amarela?"
+                "Um baralho educativo sobre a fauna da caatinga possui $20$ cartas fechadas: "
+                "$6$ retratam o tatu-bola, $9$ mostram a asa-branca e $5$ exibem o mocó. "
+                "Embaralhando bem o monte e virando apenas uma carta ao acaso, qual fração simplificada expressa a probabilidade de revelar o tatu-bola?"
             ),
             "options": [
                 ("A", "$\\dfrac{1}{4}$"),
@@ -1104,17 +1103,16 @@ def build_batch() -> None:
                 ("D", "$\\dfrac{3}{5}$"),
                 ("E", "$\\dfrac{9}{20}$"),
             ],
-            "hint": "Some todas as bolinhas da caixa para achar o total de casos possíveis e simplifique a fração final.",
+            "hint": "Divida o número de cartas do tatu-bola pelo total de $20$ cartas e simplifique.",
             "solution": (
-                "O total de bolinhas na caixa é $6 + 9 + 5 = 20$. "
-                "Como há $6$ bolinhas amarelas, a probabilidade de sortear uma amarela é "
-                "$\\frac{6}{20} = \\frac{3}{10}$."
+                "O baralho contém $6 + 9 + 5 = 20$ cartas no total, das quais $6$ retratam o tatu-bola. "
+                "Logo, a probabilidade pedida é $\\frac{6}{20} = \\frac{3}{10}$."
             ),
             "proof": (
                 "from fractions import Fraction\n"
                 "p = Fraction(6, 6 + 9 + 5)\n"
                 "assert p == Fraction(3, 10)\n"
-                "print(p)\n"
+                "RESULT = str(p)\n"
             ),
             "expected": "3/10",
             "card": (
@@ -1153,7 +1151,7 @@ def build_batch() -> None:
             "proof": (
                 "comb = 4 * 3\n"
                 "assert comb == 12\n"
-                "print(comb)\n"
+                "RESULT = str(comb)\n"
             ),
             "expected": "12",
             "card": (
@@ -1194,7 +1192,7 @@ def build_batch() -> None:
                 "import itertools\n"
                 "nums = list(itertools.permutations([1, 3, 5, 7, 9], 2))\n"
                 "assert len(nums) == 20\n"
-                "print(len(nums))\n"
+                "RESULT = str(len(nums))\n"
             ),
             "expected": "20",
             "card": (
@@ -1237,7 +1235,7 @@ def build_batch() -> None:
                 "x = sp.Symbol('x')\n"
                 "sol = sp.solve(x + 9 - 4 + 6 - 8 - 27, x)[0]\n"
                 "assert sol == 24\n"
-                "print(sol)\n"
+                "RESULT = str(sol)\n"
             ),
             "expected": "24",
             "card": (
@@ -1322,7 +1320,7 @@ def build_batch() -> None:
         )
 
     CARDS_PATH.write_text(json.dumps(cards, ensure_ascii=False, indent=2), encoding="utf-8")
-    (STAGING_DIR / "candidates.json").write_text(
+    (STAGING_DIR / f"{BATCH_ID}.json").write_text(
         json.dumps(candidates, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     print(f"Built {BATCH_ID}: {len(candidates)} candidates, {len(svg_files)} SVGs")

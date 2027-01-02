@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 320" width="540" height="320" role="img" aria-label="Quadrado interno ligando pontos médios de quadrado maior">
+  <rect width="540" height="320" rx="14" fill="#fffdf5"/>
+  <rect x="14" y="14" width="512" height="292" fill="#fffdf5" stroke="#fde68a" stroke-width="1.5" rx="14"/>
+  <text x="270" y="40" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#1c1917">Mosaico de quadrados com vértices nos pontos médios</text>
+  <rect x="182" y="76" width="176" height="176" fill="#e0f2fe" stroke="#0369a1" stroke-width="2.6"/>
+  <polygon points="270,76 358,164 270,252 182,164" fill="#fef9c3" stroke="#c2410c" stroke-width="2.6" stroke-linejoin="round"/>
+  <circle cx="270" cy="76" r="4" fill="#dc2626"/>
+  <circle cx="358" cy="164" r="4" fill="#dc2626"/>
+  <circle cx="270" cy="252" r="4" fill="#dc2626"/>
+  <circle cx="182" cy="164" r="4" fill="#dc2626"/>
+  <text x="270" y="276" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1c1917">Lado do quadrado externo = 12 cm</text>
+  <text x="270" y="169" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#c2410c">Área ?</text>
+</svg>

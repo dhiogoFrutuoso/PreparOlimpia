@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 320" width="540" height="320" role="img" aria-label="Ilustração geométrica Mandacaru">
+  <rect width="540" height="320" rx="14" fill="#fffdf5"/>
+  <rect x="14" y="14" width="512" height="292" fill="#fffdf5" stroke="#fde68a" stroke-width="1.5" rx="14"/>
+  <text x="270" y="40" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#1c1917">Mosaico de ladrilhos pintados no pátio</text>
+  <rect x="137" y="68" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="175" y="68" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="213" y="68" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="251" y="68" width="38" height="38" fill="#15803d" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="289" y="68" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="327" y="68" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="365" y="68" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="137" y="106" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="175" y="106" width="38" height="38" fill="#15803d" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="213" y="106" width="38" height="38" fill="#15803d" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="251" y="106" width="38" height="38" fill="#15803d" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="289" y="106" width="38" height="38" fill="#15803d" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="327" y="106" width="38" height="38" fill="#15803d" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="365" y="106" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="137" y="144" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="175" y="144" width="38" height="38" fill="#15803d" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="213" y="144" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="251" y="144" width="38" height="38" fill="#15803d" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="289" y="144" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="327" y="144" width="38" height="38" fill="#15803d" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="365" y="144" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="137" y="182" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="175" y="182" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="213" y="182" width="38" height="38" fill="#15803d" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="251" y="182" width="38" height="38" fill="#15803d" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="289" y="182" width="38" height="38" fill="#15803d" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="327" y="182" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="365" y="182" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="137" y="220" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="175" y="220" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="213" y="220" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="251" y="220" width="38" height="38" fill="#15803d" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="289" y="220" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="327" y="220" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="365" y="220" width="38" height="38" fill="#fefce8" stroke="#fde68a" stroke-width="1.5"/>
+  <text x="270" y="286" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="600" fill="#57534e">Cada quadradinho verde representa 1 ladrilho pintado</text>
+</svg>
