@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 256" width="420" height="256" role="img" aria-label="Ilustração isométrica colorida de um sólido em formato de degrau composto por uma base retangular de 10 cm de comprimento, 6 cm de profundidade e 4 cm de altura, com um bloco superior esquerdo de 4 cm de comprimento, 6 cm de profundidade e 5 cm de altura adicional.">
+  <rect width="420" height="256" rx="12" fill="#fbfdff"/>
+  <polygon points="96,198 246,198 246,146 96,146" fill="#93c5fd" stroke="#1e3a8a" stroke-width="2.2" stroke-linejoin="round"/>
+  <polygon points="96,146 156,146 156,81 96,81" fill="#fde68a" stroke="#92400e" stroke-width="2.2" stroke-linejoin="round"/>
+  <polygon points="96,81 156,81 222,45 162,45" fill="#fef3c7" stroke="#92400e" stroke-width="2.2" stroke-linejoin="round"/>
+  <polygon points="156,146 222,110 222,45 156,81" fill="#f59e0b" stroke="#92400e" stroke-width="2.2" stroke-linejoin="round"/>
+  <polygon points="156,146 246,146 312,110 222,110" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2" stroke-linejoin="round"/>
+  <polygon points="246,198 312,162 312,110 246,146" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2.2" stroke-linejoin="round"/>
+  <text x="171" y="218" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1e3a8a">10 cm</text>
+  <text x="313" y="190" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1e3a8a">6 cm</text>
+  <text x="338" y="140" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1e3a8a">4 cm</text>
+  <text x="70" y="117.5" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#92400e">5 cm</text>
+  <text x="70" y="176" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#1e3a8a">4 cm</text>
+  <text x="192" y="35" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#92400e">4 cm</text>
+  <rect x="37" y="227" width="346" height="22" fill="#fef3c7" stroke="#d97706" stroke-width="1.3" rx="10"/>
+  <text x="210" y="242.32" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#92400e">Peça em degrau composta por dois blocos retangulares</text>
+</svg>

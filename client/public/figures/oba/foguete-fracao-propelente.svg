@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 256" width="440" height="256" role="img" aria-label="Ilustração técnica colorida de foguete lançador de dois estágios com massa total de 500 toneladas: carga útil de 10 t na coifa dourada, 2º estágio com 75 t de propelente e 15 t de estrutura, e 1º estágio com 360 t de propelente e 40 t de estrutura.">
+  <defs>
+    <linearGradient id="rocketSky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#071026"/>
+      <stop offset="60%" stop-color="#0f234c"/>
+      <stop offset="100%" stop-color="#1e3a8a"/>
+    </linearGradient>
+    <linearGradient id="rocketHull" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="65%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <linearGradient id="prop1Grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="prop2Grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="flameGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="55%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#ef4444"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="440" height="256" fill="url(#rocketSky)" stroke="#1d4ed8" stroke-width="2" rx="14"/>
+  <circle cx="26" cy="28" r="1.3" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="58" cy="60" r="1" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="156" cy="24" r="1.4" fill="#f8fafc" fill-opacity="0.85"/>
+  <circle cx="412" cy="30" r="1.3" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="38" cy="148" r="1.1" fill="#f8fafc" fill-opacity="0.55"/>
+  <circle cx="168" cy="198" r="1.2" fill="#f8fafc" fill-opacity="0.55"/>
+  <polygon points="93,206 115,206 104,228" fill="url(#flameGrad)"/>
+  <polygon points="99,206 109,206 104,219" fill="#fef9c3"/>
+  <polygon points="76,166 54,198 76,194" fill="#ef4444" stroke="#991b1b" stroke-width="1.8" stroke-linejoin="round"/>
+  <polygon points="132,166 154,198 132,194" fill="#ef4444" stroke="#991b1b" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M 104 18 Q 82 36 82 58 L 126 58 Q 126 36 104 18 Z" fill="url(#prop2Grad)" stroke="#fef08a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="82" y="58" width="44" height="48" fill="url(#rocketHull)" stroke="#475569" stroke-width="1.8" rx="2"/>
+  <rect x="88" y="65" width="32" height="34" fill="url(#prop2Grad)" stroke="#78350f" stroke-width="1.4" rx="5"/>
+  <rect x="79" y="106" width="50" height="9" fill="#334155" stroke="#94a3b8" stroke-width="1.4" rx="2"/>
+  <rect x="76" y="115" width="56" height="80" fill="url(#rocketHull)" stroke="#475569" stroke-width="2" rx="3"/>
+  <rect x="83" y="123" width="42" height="64" fill="url(#prop1Grad)" stroke="#0369a1" stroke-width="1.6" rx="7"/>
+  <polygon points="92,195 116,195 122,207 86,207" fill="#475569" stroke="#cbd5e1" stroke-width="1.5" stroke-linejoin="round"/>
+  <line x1="122" y1="42" x2="174" y2="42" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="4,3"/>
+  <circle cx="122" cy="42" r="3.6" fill="#f59e0b" stroke="#ffffff" stroke-width="1"/>
+  <rect x="174" y="27" width="250" height="30" fill="#0b1736" stroke="#f59e0b" stroke-width="1.4" rx="8"/>
+  <text x="186" y="47" text-anchor="start" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#fde68a">Carga útil (satélite): 10 t</text>
+  <line x1="127" y1="82" x2="174" y2="82" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="4,3"/>
+  <circle cx="127" cy="82" r="3.6" fill="#fbbf24" stroke="#ffffff" stroke-width="1"/>
+  <rect x="174" y="67" width="250" height="30" fill="#0b1736" stroke="#fbbf24" stroke-width="1.4" rx="8"/>
+  <text x="186" y="87" text-anchor="start" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc">2º estágio: 75 t prop. + 15 t estr.</text>
+  <line x1="133" y1="155" x2="174" y2="155" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="4,3"/>
+  <circle cx="133" cy="155" r="3.6" fill="#38bdf8" stroke="#ffffff" stroke-width="1"/>
+  <rect x="174" y="140" width="250" height="30" fill="#0b1736" stroke="#38bdf8" stroke-width="1.4" rx="8"/>
+  <text x="186" y="160" text-anchor="start" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc">1º estágio: 360 t prop. + 40 t estr.</text>
+  <text x="220" y="244" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="600" fill="#cbd5e1">Massa total na decolagem = 500 t · esquema fora de escala</text>
+</svg>

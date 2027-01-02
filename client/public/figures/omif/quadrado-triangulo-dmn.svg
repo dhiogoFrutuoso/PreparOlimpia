@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 256" width="380" height="256" role="img" aria-label="Esquema técnico de um quadrado ABCD de lado 12 cm com M ponto médio de AB e ponto N sobre BC a 4 cm de B, destacando o triângulo interno DMN.">
+  <rect width="380" height="256" rx="10" fill="#f8fafc"/>
+  <rect x="118" y="46" width="144" height="144" fill="#ffffff" stroke="#0f172a" stroke-width="2.4"/>
+  <polygon points="118,46 190,190 262,142" fill="#cffafe" stroke="#0891b2" stroke-width="2.4" stroke-linejoin="round"/>
+  <circle cx="118" cy="190" r="3.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="262" cy="190" r="3.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="262" cy="46" r="3.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="118" cy="46" r="3.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="190" cy="190" r="4.2" fill="#d97706" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="262" cy="142" r="4.2" fill="#d97706" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="103" y="195" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">A</text>
+  <text x="277" y="195" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">B</text>
+  <text x="277" y="50" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">C</text>
+  <text x="103" y="50" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">D</text>
+  <text x="190" y="209" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#d97706">M</text>
+  <text x="278" y="146" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#d97706">N</text>
+  <text x="94" y="122" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">12 cm</text>
+  <text x="154" y="208" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#334155">6</text>
+  <text x="226" y="208" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#334155">6</text>
+  <text x="288" y="170" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#334155">4 cm</text>
+  <text x="288" y="98" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#334155">8 cm</text>
+  <text x="190" y="240" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="600" fill="#334155">Triângulo destacado DMN inscrito na chapa ABCD</text>
+</svg>

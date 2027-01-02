@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" width="400" height="240" role="img" aria-label="Jardim triangular colorido com base horizontal de 14 m e altura tracejada de 9 m perpendicular à base.">
+  <defs>
+    <linearGradient id="jTriG" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#a7f3d0"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <filter id="jTriSh" x="-15%" y="-15%" width="130%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.14"/></filter>
+  </defs>
+  <rect width="400" height="240" rx="12" fill="#fbfdff"/>
+  <polygon points="88,168 312,168 186,42" fill="url(#jTriG)" stroke="#065f46" stroke-width="2.6" stroke-linejoin="round" filter="url(#jTriSh)"/>
+  <line x1="186" y1="42" x2="186" y2="168" stroke="#b45309" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="6,4"/>
+  <rect x="186" y="156" width="12" height="12" fill="none" stroke="#b45309" stroke-width="1.6"/>
+  <circle cx="186" cy="42" r="4" fill="#065f46" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="88" cy="168" r="4" fill="#065f46" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="312" cy="168" r="4" fill="#065f46" stroke="#ffffff" stroke-width="1.2"/>
+  <rect x="190" y="97" width="68" height="22" fill="#fef3c7" stroke="#d97706" stroke-width="1.3" rx="10"/>
+  <text x="224" y="112.68" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#92400e">h = 9 m</text>
+  <text x="200" y="190" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f2452">base = 14 m</text>
+  <rect x="73" y="209" width="254" height="22" fill="#d1fae5" stroke="#059669" stroke-width="1.3" rx="10"/>
+  <text x="200" y="224.32" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#065f46">Canteiro triangular do parque escolar</text>
+</svg>

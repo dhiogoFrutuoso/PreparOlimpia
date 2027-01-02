@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 252" width="380" height="252" role="img" aria-label="Esquema técnico de um triângulo ABC com segmento DE paralelo à base BC dividindo AB na razão AD para DB igual a 2 para 1, e ponto médio F na base BC formando o triângulo destacado DEF.">
+  <rect width="380" height="252" rx="10" fill="#f8fafc"/>
+  <polygon points="168,38 76,194 304,194" fill="#ffffff" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round"/>
+  <polygon points="168,38 106.667,142 258.667,142" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.8" stroke-linejoin="round"/>
+  <polygon points="106.667,142 258.667,142 190,194" fill="#fef3c7" stroke="#d97706" stroke-width="2.4" stroke-linejoin="round"/>
+  <line x1="106.667" y1="142" x2="258.667" y2="142" stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="168" cy="38" r="3.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="76" cy="194" r="3.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="304" cy="194" r="3.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="106.667" cy="142" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="258.667" cy="142" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="190" cy="194" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="168" y="26" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">A</text>
+  <text x="61" y="200" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">B</text>
+  <text x="319" y="200" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">C</text>
+  <text x="90.6667" y="146" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#d97706">D</text>
+  <text x="274.667" y="146" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#d97706">E</text>
+  <text x="190" y="212" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#d97706">F</text>
+  <text x="190" y="236" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="600" fill="#334155">DE ∥ BC · AD : DB = 2 : 1 · F é ponto médio de BC</text>
+</svg>

@@ -9,3 +9,7 @@ blob-report/
 README*.md
 readme*.md
 *.tsbuildinfo
+.pipeline-work/
+tools/question-pipeline/.venv/
+__pycache__/
+*.pyc

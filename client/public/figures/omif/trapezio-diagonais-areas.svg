@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 248" width="380" height="248" role="img" aria-label="Esquema técnico de um trapézio ABCD de bases paralelas AB e CD com diagonais AC e BD cruzando-se em O, indicando áreas 9 cm² em AOB e 25 cm² em COD.">
+  <rect width="380" height="248" rx="10" fill="#f8fafc"/>
+  <polygon points="136,52 244,52 190,103" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.8" stroke-linejoin="round"/>
+  <polygon points="280,188 100,188 190,103" fill="#cffafe" stroke="#0891b2" stroke-width="1.8" stroke-linejoin="round"/>
+  <polygon points="136,52 100,188 190,103" fill="#ffffff" stroke="#475569" stroke-width="1.4" stroke-linejoin="round"/>
+  <polygon points="244,52 280,188 190,103" fill="#ffffff" stroke="#475569" stroke-width="1.4" stroke-linejoin="round"/>
+  <polygon points="136,52 244,52 280,188 100,188" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
+  <line x1="136" y1="52" x2="280" y2="188" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="244" y1="52" x2="100" y2="188" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="136" cy="52" r="3.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="244" cy="52" r="3.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="280" cy="188" r="3.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="100" cy="188" r="3.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="190" cy="103" r="4.2" fill="#d97706" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="122" y="46" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">A</text>
+  <text x="258" y="46" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">B</text>
+  <text x="295" y="193" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">C</text>
+  <text x="85" y="193" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">D</text>
+  <text x="206" y="107" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#d97706">O</text>
+  <text x="190" y="74" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">9 cm²</text>
+  <text x="190" y="162" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0e7490">25 cm²</text>
+  <rect x="75" y="213" width="230" height="22" fill="#fef3c7" stroke="#d97706" stroke-width="1.3" rx="10"/>
+  <text x="190" y="228.32" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#92400e">Trapézio ABCD com AB ∥ CD</text>
+</svg>

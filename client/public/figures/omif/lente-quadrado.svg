@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 252" width="380" height="252" role="img" aria-label="Esquema técnico de um quadrado ABCD de lado 6 cm contendo dois arcos de quarto de círculo centrados nos vértices opostos A e C que delimitam uma lente central destacada.">
+  <rect width="380" height="252" rx="10" fill="#f8fafc"/>
+  <rect x="118" y="44" width="144" height="144" fill="#ffffff" stroke="#0f172a" stroke-width="2.4"/>
+  <path d="M 118.0 44.0 A 144.0 144.0 0 0 1 262.0 188.0 A 144.0 144.0 0 0 1 118.0 44.0 Z" fill="#cffafe" stroke="#0891b2" stroke-width="2.4"/>
+  <circle cx="118" cy="188" r="3.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="262" cy="188" r="3.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="262" cy="44" r="3.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="118" cy="44" r="3.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="103" y="193" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">A</text>
+  <text x="277" y="193" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">B</text>
+  <text x="277" y="48" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">C</text>
+  <text x="103" y="48" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">D</text>
+  <text x="190" y="207" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">6 cm</text>
+  <text x="94" y="120" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">6 cm</text>
+  <text x="190" y="120" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0e7490">Lente</text>
+  <rect x="45" y="219" width="290" height="22" fill="#cffafe" stroke="#0891b2" stroke-width="1.3" rx="10"/>
+  <text x="190" y="234.32" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#155e75">Arcos de raio 6 cm centrados em A e C</text>
+</svg>

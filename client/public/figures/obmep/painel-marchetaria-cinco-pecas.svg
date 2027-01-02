@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 244" width="380" height="244" role="img" aria-label="Painel de marchetaria retangular WXYZ formado por cinco peças retangulares idênticas de madeira: duas peças claras na horizontal no topo e três peças em tom âmbar-escuro na vertical na base.">
+  <defs>
+    <linearGradient id="woodOak" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="woodTeal" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#5eead4"/>
+      <stop offset="55%" stop-color="#14b8a6"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+    <filter id="marchetariaShadow" x="-15%" y="-15%" width="130%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.16"/></filter>
+  </defs>
+  <rect width="380" height="244" rx="12" fill="#fdfcf9"/>
+  <rect x="94" y="28" width="192" height="162" fill="#78350f" stroke="#451a03" stroke-width="2" rx="7" filter="url(#marchetariaShadow)"/>
+  <rect x="100" y="34" width="90" height="60" fill="url(#woodOak)" stroke="#78350f" stroke-width="2.2"/>
+  <path d="M 108 54 Q 145.0 48 182 54" fill="none" stroke="#b45309" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.45"/>
+  <path d="M 108 74 Q 145.0 80 182 74" fill="none" stroke="#b45309" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.45"/>
+  <rect x="190" y="34" width="90" height="60" fill="url(#woodOak)" stroke="#78350f" stroke-width="2.2"/>
+  <path d="M 198 54 Q 235.0 48 272 54" fill="none" stroke="#b45309" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.45"/>
+  <path d="M 198 74 Q 235.0 80 272 74" fill="none" stroke="#b45309" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.45"/>
+  <rect x="100" y="94" width="60" height="90" fill="url(#woodTeal)" stroke="#134e4a" stroke-width="2.2"/>
+  <path d="M 120 102 Q 115 139.0 120 176" fill="none" stroke="#115e59" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.45"/>
+  <path d="M 140 102 Q 145 139.0 140 176" fill="none" stroke="#115e59" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.45"/>
+  <rect x="160" y="94" width="60" height="90" fill="url(#woodTeal)" stroke="#134e4a" stroke-width="2.2"/>
+  <path d="M 180 102 Q 175 139.0 180 176" fill="none" stroke="#115e59" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.45"/>
+  <path d="M 200 102 Q 205 139.0 200 176" fill="none" stroke="#115e59" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.45"/>
+  <rect x="220" y="94" width="60" height="90" fill="url(#woodTeal)" stroke="#134e4a" stroke-width="2.2"/>
+  <path d="M 240 102 Q 235 139.0 240 176" fill="none" stroke="#115e59" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.45"/>
+  <path d="M 260 102 Q 265 139.0 260 176" fill="none" stroke="#115e59" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.45"/>
+  <rect x="100" y="34" width="180" height="150" fill="none" stroke="#0f2452" stroke-width="2.8"/>
+  <circle cx="100" cy="34" r="4" fill="#0f2452" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="280" cy="34" r="4" fill="#0f2452" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="280" cy="184" r="4" fill="#0f2452" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="100" cy="184" r="4" fill="#0f2452" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="82" y="39" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f2452">W</text>
+  <text x="298" y="39" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f2452">X</text>
+  <text x="298" y="189" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f2452">Y</text>
+  <text x="82" y="189" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f2452">Z</text>
+  <text x="145" y="22" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#92400e">b</text>
+  <text x="82" y="69" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#92400e">a</text>
+  <text x="130" y="204" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0d9488">a</text>
+  <text x="82" y="144" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0d9488">b</text>
+  <rect x="85" y="211" width="210" height="22" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.3" rx="10"/>
+  <text x="190" y="226.32" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#115e59">5 peças retangulares idênticas</text>
+</svg>

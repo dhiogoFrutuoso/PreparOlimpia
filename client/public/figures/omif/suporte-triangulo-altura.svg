@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 248" width="380" height="248" role="img" aria-label="Esquema técnico de uma treliça triangular isósceles ABC com base BC de 16 cm, duas barras laterais AB e AC de 10 cm cada e eixo central perpendicular AM.">
+  <rect width="380" height="248" rx="10" fill="#f8fafc"/>
+  <polygon points="190,72 78,186 302,186" fill="#dbeafe" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round"/>
+  <line x1="190" y1="72" x2="190" y2="186" stroke="#d97706" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="5,3"/>
+  <rect x="190" y="174" width="12" height="12" fill="none" stroke="#d97706" stroke-width="1.6"/>
+  <circle cx="190" cy="72" r="3.6" fill="#0f172a" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="78" cy="186" r="3.6" fill="#0f172a" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="302" cy="186" r="3.6" fill="#0f172a" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="190" cy="186" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="190" y="60" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">A</text>
+  <text x="64" y="192" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">B</text>
+  <text x="316" y="192" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">C</text>
+  <text x="190" y="204" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#d97706">M</text>
+  <text x="112" y="118" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">10 cm</text>
+  <text x="268" y="118" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">10 cm</text>
+  <text x="204" y="134" text-anchor="start" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#d97706">h</text>
+  <text x="134" y="204" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#334155">8 cm</text>
+  <text x="246" y="204" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#334155">8 cm</text>
+  <rect x="40" y="215" width="300" height="22" fill="#fef3c7" stroke="#d97706" stroke-width="1.3" rx="10"/>
+  <text x="190" y="230.32" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#92400e">Treliça isósceles · Base total BC = 16 cm</text>
+</svg>

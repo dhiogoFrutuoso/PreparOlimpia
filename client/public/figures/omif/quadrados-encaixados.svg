@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 250" width="380" height="250" role="img" aria-label="Esquema técnico de quatro quadrados concêntricos encaixados onde cada quadrado interno tem seus vértices nos centros das arestas do quadrado anterior, começando em lado 8 cm.">
+  <rect width="380" height="250" rx="10" fill="#f8fafc"/>
+  <polygon points="118,42 262,42 262,186 118,186" fill="#dbeafe" stroke="#0f172a" stroke-width="2.3" stroke-linejoin="round"/>
+  <polygon points="190,42 262,114 190,186 118,114" fill="#ffffff" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="226,78 226,150 154,150 154,78" fill="#fef3c7" stroke="#d97706" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="226,114 190,150 154,114 190,78" fill="#cffafe" stroke="#0891b2" stroke-width="1.8" stroke-linejoin="round"/>
+  <text x="190" y="205" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">lado inicial = 8 cm</text>
+  <text x="190" y="118" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#0e7490">Q4</text>
+  <rect x="13" y="217" width="354" height="22" fill="#fef3c7" stroke="#d97706" stroke-width="1.3" rx="10"/>
+  <text x="190" y="231.96" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#92400e">4 quadrados encaixados (cada área = metade da anterior)</text>
+</svg>

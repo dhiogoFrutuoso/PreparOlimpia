@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" width="400" height="244" role="img" aria-label="Planta baixa colorida de um pátio escolar de 24 m por 16 m contendo um palco quadrado de lado 9 m no canto superior esquerdo.">
+  <defs>
+    <linearGradient id="stageG" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="244" rx="12" fill="#fbfdff"/>
+  <rect x="52" y="26" width="288" height="160" fill="#f1f5f9" stroke="#0f2452" stroke-width="2.5" rx="4"/>
+  <rect x="52" y="26" width="90" height="90" fill="url(#stageG)" stroke="#92400e" stroke-width="2.4"/>
+  <text x="97" y="75" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#78350f">Palco</text>
+  <rect x="142" y="26" width="198" height="160" fill="#dbeafe" fill-opacity="0.6" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="4,3"/>
+  <text x="241" y="110" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="600" fill="#1e40af">Área de plateia</text>
+  <text x="97" y="18" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#92400e">9 m</text>
+  <text x="32" y="74" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#92400e">9 m</text>
+  <text x="196" y="204" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">24 m</text>
+  <text x="360" y="110" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2452">16 m</text>
+  <rect x="43" y="215" width="314" height="22" fill="#fef3c7" stroke="#d97706" stroke-width="1.3" rx="10"/>
+  <text x="200" y="230.32" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#92400e">Planta do espaço cultural · setor quadrado do palco</text>
+</svg>

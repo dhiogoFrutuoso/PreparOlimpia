@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 248" width="380" height="248" role="img" aria-label="Esquema técnico de um triângulo ABC com ponto D na base BC dividindo-a na razão BD para DC igual a 2 para 3 e ponto médio E sobre a ceviana AD, destacando o triângulo ABE.">
+  <rect width="380" height="248" rx="10" fill="#f8fafc"/>
+  <polygon points="156,42 74,190 304,190" fill="#ffffff" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round"/>
+  <polygon points="156,42 74,190 166,190" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.6" stroke-linejoin="round"/>
+  <polygon points="156,42 74,190 161,116" fill="#fef3c7" stroke="#d97706" stroke-width="2.4" stroke-linejoin="round"/>
+  <line x1="156" y1="42" x2="166" y2="190" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round"/>
+  <line x1="74" y1="190" x2="161" y2="116" stroke="#d97706" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="156" cy="42" r="3.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="74" cy="190" r="3.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="304" cy="190" r="3.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="166" cy="190" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="161" cy="116" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="156" y="30" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">A</text>
+  <text x="59" y="196" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">B</text>
+  <text x="319" y="196" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">C</text>
+  <text x="166" y="208" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#d97706">D</text>
+  <text x="177" y="118" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#d97706">E</text>
+  <text x="120" y="208" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#334155">2k</text>
+  <text x="235" y="208" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#334155">3k</text>
+  <rect x="22" y="217" width="336" height="22" fill="#fef3c7" stroke="#d97706" stroke-width="1.3" rx="10"/>
+  <text x="190" y="231.96" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#92400e">E é ponto médio de AD · Área total ABC = 90 cm²</text>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 244" width="380" height="244" role="img" aria-label="Esquema técnico de uma placa triangular PQR formada por duas hastes PQ de 12 cm e PR de 10 cm articuladas sob ângulo de 60 graus no pino P.">
+  <rect width="380" height="244" rx="10" fill="#f8fafc"/>
+  <polygon points="96,184 288,184 176,45.4359" fill="#cffafe" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M 128.0 184.0 A 32.0 32.0 0 0 0 112.0 156.3" fill="none" stroke="#d97706" stroke-width="2.2"/>
+  <circle cx="96" cy="184" r="3.8" fill="#0f172a" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="288" cy="184" r="3.8" fill="#0f172a" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="176" cy="45.4359" r="3.8" fill="#0f172a" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="81" y="190" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">P</text>
+  <text x="303" y="190" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">Q</text>
+  <text x="176" y="33.4359" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">R</text>
+  <text x="138" y="170" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#d97706">60°</text>
+  <text x="192" y="203" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">12 cm</text>
+  <text x="108" y="114.718" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">10 cm</text>
+  <rect x="60" y="213" width="260" height="22" fill="#fef3c7" stroke="#d97706" stroke-width="1.3" rx="10"/>
+  <text x="190" y="228.32" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#92400e">Placa triangular PQR · ∠QPR = 60°</text>
+</svg>
